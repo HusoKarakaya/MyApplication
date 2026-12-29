@@ -12,8 +12,8 @@ android {
         applicationId = "com.example.tarimpazari"
         minSdk = 24
         targetSdk = 36
-        versionCode = 2
-        versionName = "1.1"
+        versionCode = 3
+        versionName = "1.2"
     }
 
     compileOptions {
@@ -49,8 +49,10 @@ dependencies {
     implementation("androidx.coordinatorlayout:coordinatorlayout:1.2.0")
     implementation("androidx.swiperefreshlayout:swiperefreshlayout:1.1.0")
     implementation("androidx.viewpager2:viewpager2:1.1.0")
-    // lifecycleScope, activity-ktx üzerinden gelen lifecycle-runtime-ktx ile sağlanıyor
-    // (ayrıca daha yeni bir lifecycle sürümü eklemek AndroidX sürümlerini karıştırıyordu).
+    // MVVM: ViewModel (viewModelScope) ve ekranlarda lifecycleScope/repeatOnLifecycle.
+    // 2.6.2 bilerek seçildi: AGP 8.7.3 ve Kotlin 2.0 ile uyumlu, eski ama kararlı sürüm.
+    implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.6.2")
+    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.6.2")
     implementation("androidx.exifinterface:exifinterface:1.3.7")
 
     // Coroutine'ler ve Firebase Task'larını await() ile beklemek için

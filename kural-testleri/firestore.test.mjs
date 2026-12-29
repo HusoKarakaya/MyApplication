@@ -1,6 +1,6 @@
 import { initializeTestEnvironment, assertSucceeds, assertFails } from '@firebase/rules-unit-testing';
 import { readFileSync } from 'node:fs';
-import { doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, writeBatch, addDoc, collection, query, where } from 'firebase/firestore';
+import { doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, writeBatch, addDoc, collection, query, where, increment, deleteField, documentId, orderBy } from 'firebase/firestore';
 
 const env = await initializeTestEnvironment({
   projectId: 'demo-tarim',
@@ -113,6 +113,69 @@ await t('kendi ilanına sohbet açılamaz', assertFails(setDoc(doc(ali, 'sohbetl
   sohbet({ aliciId: 'ali', katilimcilar: ['ali', 'ali'], sonGonderen: 'ali' }))));
 await t('sohbetin tarafları değiştirilemez', assertFails(updateDoc(doc(veli, 'sohbetler/m1_veli'), { katilimcilar: ['veli', 'ayse'] })));
 await t('mesaj silinemez', assertFails(deleteDoc(doc(veli, 'sohbetler/m1_veli/mesajlar/a1'))));
+// ---------------- Teklifler ----------------
+await env.withSecurityRulesDisabled(async c => {
+  await setDoc(doc(c.firestore(), 'ilanlar/t1'), ilan('ali'));
+});
+const teklif = (extra = {}) => ({ ilanId: 't1', ilanAdi: 'Domates', birim: 'Kg', saticiId: 'ali', aliciId: 'veli',
+  aliciAdi: 'Veli', fiyat: 22.5, miktar: 100, aciklama: 'Hafta sonu alırım', durum: 'bekliyor', tarih: Date.now(), ...extra });
+const ayseT = env.authenticatedContext('ayse').firestore();
+await t('olmayan teklif sorgulanabilir', assertSucceeds(getDoc(doc(veli, 'teklifler/t1_veli'))));
+await t('alıcı teklif verir', assertSucceeds(setDoc(doc(veli, 'teklifler/t1_veli'), teklif())));
+await t('miktarsız teklif verilebilir', assertSucceeds((async () => { const v = teklif({ aliciId: 'ayse', aliciAdi: 'Ayşe' }); delete v.miktar;
+  return setDoc(doc(ayseT, 'teklifler/t1_ayse'), v); })()));
+await t('başkası adına teklif verilemez', assertFails(setDoc(doc(ayseT, 'teklifler/t1_veli'), teklif())));
+await t('yanlış kimlikle teklif verilemez', assertFails(setDoc(doc(veli, 'teklifler/baska_veli'), teklif())));
+await t('kendi ilanına teklif verilemez', assertFails(setDoc(doc(ali, 'teklifler/t1_ali'), teklif({ aliciId: 'ali', aliciAdi: 'Ali' }))));
+await t('satıcıyı yanlış gösteren teklif reddedilir', assertFails(setDoc(doc(ayseT, 'teklifler/t1_ayse2'), teklif({ aliciId: 'ayse', saticiId: 'veli' }))));
+await t('sıfır fiyatlı teklif reddedilir', assertFails(setDoc(doc(env.authenticatedContext('can').firestore(), 'teklifler/t1_can'), teklif({ aliciId: 'can', fiyat: 0 }))));
+await t('kabul edilmiş olarak teklif verilemez', assertFails(setDoc(doc(env.authenticatedContext('can').firestore(), 'teklifler/t1_can'), teklif({ aliciId: 'can', durum: 'kabul' }))));
+await t('uzun not reddedilir', assertFails(setDoc(doc(env.authenticatedContext('can').firestore(), 'teklifler/t1_can'), teklif({ aliciId: 'can', aciklama: 'x'.repeat(301) }))));
+await t('satıcı teklifi okur', assertSucceeds(getDoc(doc(ali, 'teklifler/t1_veli'))));
+await t('üçüncü kişi teklifi okuyamaz', assertFails(getDoc(doc(ayseT, 'teklifler/t1_veli'))));
+await t('satıcı gelen teklifleri listeler', assertSucceeds(getDocs(query(collection(ali, 'teklifler'), where('saticiId', '==', 'ali')))));
+await t('alıcı verdiği teklifleri listeler', assertSucceeds(getDocs(query(collection(veli, 'teklifler'), where('aliciId', '==', 'veli')))));
+await t('herkes tüm teklifleri listeleyemez', assertFails(getDocs(collection(veli, 'teklifler'))));
+await t('alıcı teklifi günceller', assertSucceeds(updateDoc(doc(veli, 'teklifler/t1_veli'), { fiyat: 23, miktar: deleteField(), aciklama: '', durum: 'bekliyor', tarih: Date.now() })));
+await t('alıcı kendi teklifini kabul edemez', assertFails(updateDoc(doc(veli, 'teklifler/t1_veli'), { durum: 'kabul', yanitTarihi: 1 })));
+await t('alıcı satıcıyı değiştiremez', assertFails(updateDoc(doc(veli, 'teklifler/t1_veli'), { saticiId: 'ayse' })));
+await t('satıcı fiyatı değiştiremez', assertFails(updateDoc(doc(ali, 'teklifler/t1_veli'), { fiyat: 50 })));
+await t('üçüncü kişi yanıtlayamaz', assertFails(updateDoc(doc(ayseT, 'teklifler/t1_veli'), { durum: 'red', yanitTarihi: 1 })));
+await t('satıcı teklifi kabul eder', assertSucceeds(updateDoc(doc(ali, 'teklifler/t1_veli'), { durum: 'kabul', yanitTarihi: Date.now() })));
+await t('kabul edilen teklif tekrar yanıtlanamaz', assertFails(updateDoc(doc(ali, 'teklifler/t1_veli'), { durum: 'red', yanitTarihi: Date.now() })));
+await t('kabul edilen teklifin fiyatı değişmez', assertFails(updateDoc(doc(veli, 'teklifler/t1_veli'), { fiyat: 10, durum: 'bekliyor', tarih: Date.now() })));
+await t('kabul edilen teklif geri çekilemez', assertFails(updateDoc(doc(veli, 'teklifler/t1_veli'), { durum: 'geri_cekildi' })));
+await t('alıcı bekleyen teklifi geri çeker', assertSucceeds(updateDoc(doc(ayseT, 'teklifler/t1_ayse'), { durum: 'geri_cekildi' })));
+await t('geri çekilen teklif satıcıca kabul edilemez', assertFails(updateDoc(doc(ali, 'teklifler/t1_ayse'), { durum: 'kabul', yanitTarihi: 1 })));
+await t('geri çekilen teklif yeniden verilebilir', assertSucceeds(updateDoc(doc(ayseT, 'teklifler/t1_ayse'), { fiyat: 21, aciklama: 'Yeni', durum: 'bekliyor', tarih: Date.now() })));
+await t('satıcı teklifi reddeder', assertSucceeds(updateDoc(doc(ali, 'teklifler/t1_ayse'), { durum: 'red', yanitTarihi: Date.now() })));
+await t('reddedilen teklife yeni fiyat verilebilir', assertSucceeds(updateDoc(doc(ayseT, 'teklifler/t1_ayse'), { fiyat: 24, aciklama: '', durum: 'bekliyor', tarih: Date.now() })));
+await t('teklif silinemez', assertFails(deleteDoc(doc(veli, 'teklifler/t1_veli'))));
+// ---------------- İlan istatistikleri ----------------
+const goruntule = (db, gun = '20261229') => { const b = writeBatch(db);
+  b.set(doc(db, 'ilanIstatistikleri/t1'), { saticiId: 'ali', goruntulenme: increment(1) }, { merge: true });
+  b.set(doc(db, `ilanIstatistikleri/t1/gunler/${gun}`), { sayi: increment(1) }, { merge: true });
+  return b.commit(); };
+await t('ziyaretçi ilk görüntülenmeyi yazar', assertSucceeds(goruntule(veli)));
+await t('ikinci ziyaretçi görüntülenme ekler', assertSucceeds(goruntule(ayseT)));
+await t('ilan sahibi kendi görüntülenmesini yazamaz', assertFails(goruntule(ali)));
+await t('sayaç birden fazla artırılamaz', assertFails(setDoc(doc(veli, 'ilanIstatistikleri/t1'), { goruntulenme: increment(5) }, { merge: true })));
+await t('sayaç azaltılamaz', assertFails(setDoc(doc(veli, 'ilanIstatistikleri/t1'), { goruntulenme: increment(-1) }, { merge: true })));
+await t('satıcı değiştirilemez', assertFails(setDoc(doc(veli, 'ilanIstatistikleri/t1'), { saticiId: 'veli' }, { merge: true })));
+await t('günlük sayaç fazla artırılamaz', assertFails(setDoc(doc(veli, 'ilanIstatistikleri/t1/gunler/20261229'), { sayi: increment(3) }, { merge: true })));
+await t('geçersiz gün anahtarı reddedilir', assertFails(goruntule(veli, 'dun')));
+await t('favori +1', assertSucceeds(setDoc(doc(veli, 'ilanIstatistikleri/t1'), { saticiId: 'ali', favori: increment(1) }, { merge: true })));
+await t('favori -1', assertSucceeds(setDoc(doc(veli, 'ilanIstatistikleri/t1'), { saticiId: 'ali', favori: increment(-1) }, { merge: true })));
+await t('başkasının ilanına sahte satıcıyla istatistik açılamaz', assertFails(setDoc(doc(veli, 'ilanIstatistikleri/i_yok'), { saticiId: 'veli', goruntulenme: 1 })));
+await t('satıcı kendi istatistiklerini listeler', assertSucceeds(getDocs(query(collection(ali, 'ilanIstatistikleri'), where('saticiId', '==', 'ali')))));
+await t('satıcı günlük sayıları okur', assertSucceeds(getDocs(query(collection(ali, 'ilanIstatistikleri/t1/gunler'), where(documentId(), '>=', '20261216')))));
+await t('başkası istatistik okuyamaz', assertFails(getDoc(doc(veli, 'ilanIstatistikleri/t1'))));
+await t('başkası günlük sayıları okuyamaz', assertFails(getDocs(collection(veli, 'ilanIstatistikleri/t1/gunler'))));
+await t('olmayan istatistik sorgulanabilir', assertSucceeds(getDoc(doc(ali, 'ilanIstatistikleri/yok'))));
+await t('başkası istatistik silemez', assertFails(deleteDoc(doc(veli, 'ilanIstatistikleri/t1'))));
+await t('satıcı istatistiği siler', (async () => { const b = writeBatch(ali);
+  b.delete(doc(ali, 'ilanIstatistikleri/t1/gunler/20261229')); b.delete(doc(ali, 'ilanIstatistikleri/t1'));
+  return assertSucceeds(b.commit()); })());
 // Yönetici
 await env.withSecurityRulesDisabled(async c => {
   const db = c.firestore();

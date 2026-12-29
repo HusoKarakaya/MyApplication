@@ -14,6 +14,10 @@ rules_version = '2';
 //  - sikayetler/{id}: kullanıcı şikâyetleri; herkes oluşturur, sadece yöneticiler okur/kapatır.
 //  - yoneticiler/{uid}: yönetici listesi; sadece Firebase konsolundan eklenir.
 //  - ilanlar/{ilanId}/fotolar/{n}: ilanın büyük fotoğrafları (en fazla 5); sadece ilan sahibi yazar/siler.
+//  - teklifler/{ilanId}_{aliciId}: fiyat teklifleri; sadece alıcı ve satıcı görür.
+//    Alıcı teklif verir/günceller/geri çeker, satıcı kabul eder ya da reddeder.
+//  - ilanIstatistikleri/{ilanId} (+ gunler/{yyyyMMdd}): görüntülenme ve favori sayaçları;
+//    sadece ilan sahibi okur, diğer kullanıcılar sayaçları sadece birer birer değiştirebilir.
 //
 // Yayınlamak için: Firebase konsolu > Firestore Database > Kurallar sekmesine bu dosyanın
 // içeriğini yapıştırıp "Yayınla" deyin, ya da `firebase deploy --only firestore:rules`.
@@ -164,6 +168,116 @@ service cloud.firestore {
         && request.resource.data.inceleyen == request.auth.uid
         && request.resource.data.incelemeTarihi is int;
       allow delete: if false;
+    }
+
+    // ---------------- Fiyat teklifleri ----------------
+    // teklifler/{ilanId}_{aliciId}: bir alıcının bir ilana tek teklifi olur.
+    match /teklifler/{teklifId} {
+      function taraflardan(d) {
+        return request.auth.uid == d.aliciId || request.auth.uid == d.saticiId;
+      }
+
+      // Teklifin değişebilen alanları (fiyat birim başına TL, miktar isteğe bağlı)
+      function gecerliTeklifAlanlari(d) {
+        return d.fiyat is number && d.fiyat > 0 && d.fiyat <= 10000000
+          && (!('miktar' in d) || (d.miktar is number && d.miktar > 0 && d.miktar <= 1000000))
+          && d.aciklama is string && d.aciklama.size() <= 300
+          && d.tarih is int;
+      }
+
+      // Var olmayan teklifi sorgulamak bir şey göstermez; "teklifim var mı?" kontrolü için izinli.
+      allow read: if girisYapti() && (resource == null || taraflardan(resource.data));
+
+      // Teklifi alıcı verir; satıcı ilanın gerçek sahibi olmalı, kendi ilanına teklif verilemez.
+      allow create: if girisYapti()
+        && request.resource.data.keys().hasOnly(['ilanId', 'ilanAdi', 'birim', 'saticiId', 'aliciId',
+                                                 'aliciAdi', 'fiyat', 'miktar', 'aciklama', 'durum', 'tarih'])
+        && request.resource.data.aliciId == request.auth.uid
+        && request.resource.data.saticiId != request.auth.uid
+        && teklifId == request.resource.data.ilanId + '_' + request.auth.uid
+        && get(/databases/$(database)/documents/ilanlar/$(request.resource.data.ilanId)).data.kullaniciId
+             == request.resource.data.saticiId
+        && metin(request.resource.data.ilanAdi, 100)
+        && request.resource.data.birim in ['Kg', 'Ton', 'Çuval', 'Kasa']
+        && metin(request.resource.data.aliciAdi, 100)
+        && request.resource.data.durum == 'bekliyor'
+        && gecerliTeklifAlanlari(request.resource.data);
+
+      // Alıcı: yeni fiyatla tekrar teklif verir (kabul edilmiş teklif değişmez) ya da bekleyen teklifini geri çeker.
+      // Satıcı: bekleyen teklifi kabul eder ya da reddeder.
+      allow update: if girisYapti() && (
+        (request.auth.uid == resource.data.aliciId
+          && resource.data.durum != 'kabul'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['fiyat', 'miktar', 'aciklama', 'durum', 'tarih'])
+          && request.resource.data.durum == 'bekliyor'
+          && gecerliTeklifAlanlari(request.resource.data))
+        ||
+        (request.auth.uid == resource.data.aliciId
+          && resource.data.durum == 'bekliyor'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['durum'])
+          && request.resource.data.durum == 'geri_cekildi')
+        ||
+        (request.auth.uid == resource.data.saticiId
+          && resource.data.durum == 'bekliyor'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['durum', 'yanitTarihi'])
+          && request.resource.data.durum in ['kabul', 'red']
+          && request.resource.data.yanitTarihi is int)
+      );
+
+      allow delete: if false;
+    }
+
+    // ---------------- İlan istatistikleri ----------------
+    // ilanIstatistikleri/{ilanId}: {saticiId, goruntulenme, favori}
+    // Sadece ilan sahibi okur. Diğer kullanıcılar sayaçları sadece birer birer değiştirebilir
+    // (görüntülenme +1, favori +1/-1). Sahibinin kendi bakışları sayılmaz.
+    match /ilanIstatistikleri/{ilanId} {
+      function sayacFarki(alan) {
+        return request.resource.data.get(alan, 0) - resource.data.get(alan, 0);
+      }
+
+      allow read: if girisYapti() && (resource == null || resource.data.saticiId == request.auth.uid);
+
+      allow create: if girisYapti()
+        && request.resource.data.keys().hasOnly(['saticiId', 'goruntulenme', 'favori'])
+        && request.resource.data.saticiId == get(/databases/$(database)/documents/ilanlar/$(ilanId)).data.kullaniciId
+        && request.resource.data.saticiId != request.auth.uid
+        && request.resource.data.get('goruntulenme', 0) in [0, 1]
+        && request.resource.data.get('favori', 0) in [-1, 0, 1];
+
+      allow update: if girisYapti()
+        && resource.data.saticiId != request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['goruntulenme', 'favori'])
+        && request.resource.data.get('goruntulenme', 0) is int
+        && request.resource.data.get('favori', 0) is int
+        && sayacFarki('goruntulenme') in [0, 1]
+        && sayacFarki('favori') in [-1, 0, 1];
+
+      // İlan silinince sahibi istatistikleri de siler
+      allow delete: if (girisYapti() && resource.data.saticiId == request.auth.uid) || yonetici();
+
+      // Günlük görüntülenme: gunler/{yyyyMMdd} -> {sayi}
+      // Yazarken üst belge aynı batch içinde oluşturulabildiği için getAfter() kullanılır.
+      match /gunler/{gun} {
+        function ustBelge() {
+          return getAfter(/databases/$(database)/documents/ilanIstatistikleri/$(ilanId)).data;
+        }
+
+        allow read: if girisYapti()
+          && get(/databases/$(database)/documents/ilanIstatistikleri/$(ilanId)).data.saticiId == request.auth.uid;
+        allow create: if girisYapti()
+          && gun.matches('^[0-9]{8}$')
+          && ustBelge().saticiId != request.auth.uid
+          && request.resource.data.keys().hasOnly(['sayi'])
+          && request.resource.data.sayi == 1;
+        allow update: if girisYapti()
+          && ustBelge().saticiId != request.auth.uid
+          && request.resource.data.keys().hasOnly(['sayi'])
+          && request.resource.data.sayi == resource.data.sayi + 1;
+        allow delete: if (girisYapti()
+            && get(/databases/$(database)/documents/ilanIstatistikleri/$(ilanId)).data.saticiId == request.auth.uid)
+          || yonetici();
+      }
     }
 
     // ---------------- İlanlar ----------------

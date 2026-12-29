@@ -1,7 +1,8 @@
 # Tarım Pazarı
 
-Çiftçilerin ürünlerini ilan olarak yayınladığı, alıcıların arayıp satıcıya telefon ya da
-WhatsApp ile ulaştığı bir Android uygulaması (Kotlin, Firebase).
+Çiftçilerin ürünlerini ilan olarak yayınladığı, alıcıların arayıp fiyat teklif ettiği ve satıcıya
+mesaj, telefon ya da WhatsApp ile ulaştığı bir Android uygulaması (Kotlin, Firebase, MVVM).
+Satış ve teslimat uygulama dışında, iki tarafın anlaşmasıyla yapılır.
 
 ## Özellikler
 
@@ -10,6 +11,14 @@ WhatsApp ile ulaştığı bir Android uygulaması (Kotlin, Firebase).
 - Pazar yeri: Türkçe karakterlere duyarlı arama, kategori çipleri, aranabilir şehir seçici,
   fiyata/tarihe göre sıralama, aşağı çekerek yenileme
 - İlan detayı: kaydırılabilir fotoğraf galerisi, satıcıyı ara, WhatsApp'tan yaz
+- **Fiyat teklifi:** alıcı ilana kendi fiyatını (isteğe bağlı miktar ve notla) önerir; satıcı
+  kabul eder ya da reddeder; alıcı bekleyen teklifini geri çekebilir, reddedilen teklife yeni
+  fiyat verebilir. Teklif ve yanıt iki taraf arasındaki sohbete de yazılır. "Gelen Teklifler"
+  (satıcı) ve "Tekliflerim" (alıcı) ekranları anlık güncellenir.
+- **Satıcı istatistikleri:** ilan başına görüntülenme (kişi başı günde bir), favoriye ekleme,
+  teklif ve mesajlaşan alıcı sayıları; son 14 günün çubuk grafiği, tekliflerin durum halkası,
+  en çok bakılan ilanlar ve teklife dönüşme oranı. Grafikler kütüphane kullanmadan Canvas ile
+  çizilir.
 - Favorilerim ve ilan şikâyeti
 - Satıcı profili: 1-5 yıldız puan ve yorumlar (yorumlar da yapay zekayla denetlenir)
 - Uygulama içi mesajlaşma: telefon numarası paylaşmadan alıcı ile satıcı yazışır (anlık)
@@ -21,7 +30,46 @@ WhatsApp ile ulaştığı bir Android uygulaması (Kotlin, Firebase).
 - **Yapay zeka denetimi:** ilan yayınlanmadan önce fotoğraflar ve yazılar Gemini ile kontrol
   edilir; müstehcen, şiddet içeren, tarımla alakasız fotoğraflar ve küfür/hakaret/dolandırıcılık
   içeren yazılar yayınlanmaz
+- Material 3 tasarım: tarla yeşili, buğday sarısı ve toprak kiremidi paleti, açık ve **koyu
+  tema** (telefonun ayarını izler), ortak üst çubuk, kartlar ve simgeler
 - Firestore güvenlik kuralları ve emülatörde çalışan kural testleri
+
+## Mimari
+
+Uygulama **MVVM** (Model-View-ViewModel) ve **depo (repository)** düzeniyle yazıldı; kod
+özelliklere göre paketlere ayrıldı:
+
+```
+com.example.tarimpazari
+├── veri            Model sınıfları ve iş kuralları (Urun, Teklif, IlanFiltresi,
+│                   TeklifKurallari, IstatistikHesaplayici). Android'e bağlı değil, birim testli.
+├── veri.depo       Firestore ve dış servislerle konuşan depolar (IlanDeposu, TeklifDeposu,
+│                   IstatistikDeposu, MesajDeposu, FavoriDeposu, HalFiyatlari, Moderasyon ...)
+├── ortak           Ortak yardımcılar ve TemelActivity, EkranDurumu, ortak.grafik (çizimler)
+└── ui.<özellik>    Ekranlar: giris, anamenu, pazar, satici, teklif, istatistik, mesaj,
+                    profil, hal, yonetici
+```
+
+```mermaid
+flowchart LR
+    A[Activity<br/>ekranı çizer] -- dokunuşlar --> V[ViewModel<br/>ekran durumu]
+    V -- StateFlow --> A
+    V --> D[Depo<br/>veri.depo]
+    D --> F[(Cloud Firestore)]
+    V --> K[İş kuralları<br/>veri]
+```
+
+- **Activity** sadece ekranı çizer ve dokunuşları ViewModel'e iletir.
+- **ViewModel** ekran durumunu `StateFlow` ile yayınlar; ekran döndürülünce veri yeniden
+  indirilmez. Örnekler: `AnaSayfaViewModel`, `UrunDetayViewModel`, `TekliflerViewModel`,
+  `IstatistikViewModel`.
+- **Depolar** Firestore erişimini tek yerde toplar; anlık listeler `Flow` olarak gelir
+  (ör. `TeklifDeposu.gelenTeklifler()`).
+- **İş kuralları** (arama/sıralama, teklif doğrulama, istatistik hesaplama) saf Kotlin'dir ve
+  `app/src/test` altındaki birim testleriyle denetlenir.
+
+Eski ekranların bir kısmı hâlâ depoları doğrudan çağırıyor; yeni ekranlar ve en çok kullanılan
+ekranlar (pazar, ilan detayı, teklifler, istatistikler) ViewModel'e taşındı.
 
 ## Veri yapısı (Cloud Firestore)
 
@@ -35,6 +83,9 @@ WhatsApp ile ulaştığı bir Android uygulaması (Kotlin, Firebase).
 | `degerlendirmeler/{saticiId}_{puanlayanId}` | puan ve yorum | giriş yapan herkes okur, yazan kendisi |
 | `sohbetler/{ilanId}_{aliciId}` | sohbet özeti | sadece iki taraf |
 | `sohbetler/{id}/mesajlar/{id}` | mesajlar | sadece iki taraf; değiştirilemez |
+| `teklifler/{ilanId}_{aliciId}` | fiyat teklifi (fiyat, miktar, not, durum) | sadece alıcı ve satıcı; alıcı verir/geri çeker, satıcı yanıtlar |
+| `ilanIstatistikleri/{ilanId}` | görüntülenme ve favori sayaçları | sadece ilan sahibi okur; diğerleri sadece +1/-1 yazar |
+| `ilanIstatistikleri/{ilanId}/gunler/{yyyyMMdd}` | günlük görüntülenme | sadece ilan sahibi okur; diğerleri sadece +1 yazar |
 | `sikayetler/{id}` | kullanıcı şikâyetleri | herkes oluşturur, sadece yöneticiler okur/kapatır |
 | `yoneticiler/{uid}` | yönetici listesi | sadece Firebase konsolundan eklenir |
 
@@ -85,7 +136,8 @@ Node.js 20+ ve Java 21 gerekir. Testler gerçek projeye dokunmaz, yerel emülat�
 
 ## Birim testleri
 
-Android Studio'da `app/src/test` klasörüne sağ tıklayıp *Run Tests* (Türkçe arama ve fiyat okuma testleri).
+Android Studio'da `app/src/test` klasörüne sağ tıklayıp *Run Tests*: Türkçe arama ve fiyat
+okuma, ilan filtresi ve sıralama, teklif doğrulama, istatistik hesaplama.
 
 ## Bilinen sınırlar ve sonraki adımlar
 
@@ -100,3 +152,6 @@ Android Studio'da `app/src/test` klasörüne sağ tıklayıp *Run Tests* (Türk�
   anlık güncellenir.
 - Değerlendirme yapan kişinin gerçekten alışveriş yaptığı doğrulanmıyor (bunun için sipariş
   sistemi gerekir).
+- İstatistik sayaçlarını kurallar sadece birer birer artmaya izin verecek şekilde korur, ama
+  uygulamayı değiştiren biri sayacı tekrar tekrar artırabilir; kesin sayım için Cloud Functions
+  gerekir. Görüntülenme ve favori sayımı bu sürümle başladı; önceki favoriler sayılmaz.
