@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="104dp"
+    android:layout_height="104dp"
+    android:layout_marginEnd="8dp">
+
+    <ImageView
+        android:id="@+id/imgSeciliFoto"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/kart_arkaplan"
+        android:contentDescription="Seçilen fotoğraf"
+        android:scaleType="centerCrop" />
+
+    <TextView
+        android:id="@+id/txtKapakEtiketi"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|start"
+        android:layout_margin="4dp"
+        android:background="@drawable/etiket_koyu"
+        android:paddingHorizontal="6dp"
+        android:paddingVertical="2dp"
+        android:text="Kapak"
+        android:textColor="@color/white"
+        android:textSize="11sp"
+        android:visibility="gone" />
+
+    <ImageButton
+        android:id="@+id/btnFotoKaldir"
+        android:layout_width="28dp"
+        android:layout_height="28dp"
+        android:layout_gravity="top|end"
+        android:layout_margin="4dp"
+        android:background="@drawable/daire_koyu"
+        android:contentDescription="Fotoğrafı kaldır"
+        android:padding="4dp"
+        android:scaleType="fitCenter"
+        android:src="@drawable/ic_kapat" />
+</FrameLayout>

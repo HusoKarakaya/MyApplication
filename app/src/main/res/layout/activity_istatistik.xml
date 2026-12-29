@@ -1,0 +1,424 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/arkaplan"
+    android:orientation="vertical">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/ustCubuk"
+        style="@style/UstCubuk"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:navigationIcon="@drawable/ic_geri"
+        app:subtitle="İlanlarının ne kadar ilgi gördüğü"
+        app:title="İstatistiklerim" />
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+    <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+        android:id="@+id/swipeIstatistik"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/kaydirIstatistik"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <LinearLayout
+            android:id="@+id/layoutIstatistikIcerik"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="11dp"
+            android:paddingTop="10dp"
+            android:paddingBottom="24dp"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_margin="5dp"
+                android:layout_weight="1">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="14dp">
+
+                    <ImageView
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
+                        android:background="@drawable/simge_kutusu"
+                        android:backgroundTint="@color/kutu_yesil"
+                        android:contentDescription="@null"
+                        android:padding="8dp"
+                        android:src="@drawable/ic_goz"
+                        android:tint="@color/yesil_acik_ustu" />
+
+                    <TextView
+                        android:id="@+id/txtIstGoruntulenme"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:text="0"
+                        android:textAppearance="@style/Yazi.Sayi" />
+
+                    <TextView
+                        android:id="@+id/txtIstGoruntulenmeEtiket"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Görüntülenme"
+                        android:textAppearance="@style/Yazi.Ikincil" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_margin="5dp"
+                android:layout_weight="1">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="14dp">
+
+                    <ImageView
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
+                        android:background="@drawable/simge_kutusu"
+                        android:backgroundTint="@color/kutu_kiremit"
+                        android:contentDescription="@null"
+                        android:padding="8dp"
+                        android:src="@drawable/ic_favori"
+                        android:tint="@color/turuncu_acik_ustu" />
+
+                    <TextView
+                        android:id="@+id/txtIstFavori"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:text="0"
+                        android:textAppearance="@style/Yazi.Sayi" />
+
+                    <TextView
+                        android:id="@+id/txtIstFavoriEtiket"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Favoriye ekleme"
+                        android:textAppearance="@style/Yazi.Ikincil" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_margin="5dp"
+                android:layout_weight="1">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="14dp">
+
+                    <ImageView
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
+                        android:background="@drawable/simge_kutusu"
+                        android:backgroundTint="@color/kutu_bugday"
+                        android:contentDescription="@null"
+                        android:padding="8dp"
+                        android:src="@drawable/ic_teklif"
+                        android:tint="@color/bugday_acik_ustu" />
+
+                    <TextView
+                        android:id="@+id/txtIstTeklif"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:text="0"
+                        android:textAppearance="@style/Yazi.Sayi" />
+
+                    <TextView
+                        android:id="@+id/txtIstTeklifEtiket"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Teklif"
+                        android:textAppearance="@style/Yazi.Ikincil" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_margin="5dp"
+                android:layout_weight="1">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="14dp">
+
+                    <ImageView
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
+                        android:background="@drawable/simge_kutusu"
+                        android:backgroundTint="@color/kutu_mavi"
+                        android:contentDescription="@null"
+                        android:padding="8dp"
+                        android:src="@drawable/ic_mesaj"
+                        android:tint="@color/kutu_mavi_ustu" />
+
+                    <TextView
+                        android:id="@+id/txtIstMesaj"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:text="0"
+                        android:textAppearance="@style/Yazi.Sayi" />
+
+                    <TextView
+                        android:id="@+id/txtIstMesajEtiket"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Mesajlaşan alıcı"
+                        android:textAppearance="@style/Yazi.Ikincil" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+            </LinearLayout>
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="5dp"
+                android:layout_marginTop="10dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Son 14 gün"
+                        android:textAppearance="@style/Yazi.Bolum" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="10dp"
+                        android:text="Günlük görüntülenme (bugün sarı)"
+                        android:textAppearance="@style/Yazi.Kucuk" />
+                    <com.example.tarimpazari.ortak.grafik.CubukGrafikView
+                        android:id="@+id/grafikGunluk"
+                        android:layout_width="match_parent"
+                        android:layout_height="180dp" />
+
+                    <TextView
+                        android:id="@+id/txtGunlukBos"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:paddingVertical="8dp"
+                        android:text="Son 14 günde görüntülenme yok"
+                        android:textAppearance="@style/Yazi.Ikincil"
+                        android:visibility="gone" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="5dp"
+                android:layout_marginTop="10dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Teklifler"
+                        android:textAppearance="@style/Yazi.Bolum" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="10dp"
+                        android:text="Gelen tekliflerin durumu"
+                        android:textAppearance="@style/Yazi.Kucuk" />
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <com.example.tarimpazari.ortak.grafik.HalkaGrafikView
+                            android:id="@+id/grafikTeklif"
+                            android:layout_width="140dp"
+                            android:layout_height="140dp" />
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="16dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+                        <TextView
+                            android:id="@+id/txtLejantBekleyen"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:drawableStart="@drawable/lejant_noktasi"
+                            android:drawablePadding="8dp"
+                            android:gravity="center_vertical"
+                            android:text="Yanıt bekleyen: 0"
+                            android:textAppearance="@style/Yazi.Govde" />
+                        <TextView
+                            android:id="@+id/txtLejantKabul"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:drawableStart="@drawable/lejant_noktasi"
+                            android:drawablePadding="8dp"
+                            android:gravity="center_vertical"
+                            android:text="Kabul edilen: 0"
+                            android:textAppearance="@style/Yazi.Govde" />
+                        <TextView
+                            android:id="@+id/txtLejantRed"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:drawableStart="@drawable/lejant_noktasi"
+                            android:drawablePadding="8dp"
+                            android:gravity="center_vertical"
+                            android:text="Reddedilen: 0"
+                            android:textAppearance="@style/Yazi.Govde" />
+                        <TextView
+                            android:id="@+id/txtLejantGeriCekilen"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="6dp"
+                            android:drawableStart="@drawable/lejant_noktasi"
+                            android:drawablePadding="8dp"
+                            android:gravity="center_vertical"
+                            android:text="Geri çekilen: 0"
+                            android:textAppearance="@style/Yazi.Govde" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/txtTeklifOrani"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:textAppearance="@style/Yazi.Ikincil" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnIstTeklifler"
+                        style="@style/TonluButon"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:text="Gelen Teklifleri Aç"
+                        app:icon="@drawable/ic_teklif"
+                        app:iconGravity="textStart" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="5dp"
+                android:layout_marginTop="10dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="En çok bakılan ilanlar"
+                        android:textAppearance="@style/Yazi.Bolum" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="10dp"
+                        android:text="Toplam görüntülenme"
+                        android:textAppearance="@style/Yazi.Kucuk" />
+                    <com.example.tarimpazari.ortak.grafik.YatayCubukGrafikView
+                        android:id="@+id/grafikIlanlar"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="5dp"
+                android:layout_marginTop="10dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="İlan bazında"
+                        android:textAppearance="@style/Yazi.Bolum" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="10dp"
+                        android:text="Görüntülenme · favori · teklif · mesajlaşan alıcı"
+                        android:textAppearance="@style/Yazi.Kucuk" />
+                    <LinearLayout
+                        android:id="@+id/layoutIlanSatirlari"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="8dp"
+                android:layout_marginTop="14dp"
+                android:text="Görüntülenme: bir kişinin bir ilanı aynı gün içinde açması bir kez sayılır, kendi bakışların sayılmaz. Sayım bu sürümle başladı."
+                android:textAppearance="@style/Yazi.Kucuk" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+    </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+
+        <include
+            android:id="@+id/layoutBosDurum"
+            layout="@layout/bos_durum" />
+    </FrameLayout>
+</LinearLayout>

@@ -1,0 +1,378 @@
+rules_version = '2';
+
+// Tarım Pazarı – Cloud Firestore güvenlik kuralları
+//
+// Özet:
+//  - Giriş yapmamış kimse hiçbir veriyi okuyamaz/yazamaz.
+//  - kullanicilar/{uid}: kişinin tüm bilgileri (adres, e-posta dahil). Sadece sahibi okur/yazar.
+//  - saticilar/{uid}: ilan sayfasında alıcıya gösterilen herkese açık kısım (ad soyad + telefon).
+//    Giriş yapan herkes okur, sadece sahibi yazar.
+//  - ilanlar/{ilanId}: giriş yapan herkes okur; sadece ilanın sahibi oluşturur, düzenler, siler.
+//  - kullanicilar/{uid}/favoriler/{ilanId}: favori ilanlar, sadece sahibi.
+//  - degerlendirmeler/{saticiId}_{puanlayanId}: satıcı puanları ve yorumları.
+//  - sohbetler/{ilanId}_{aliciId} (+ mesajlar): uygulama içi mesajlaşma, sadece iki taraf.
+//  - sikayetler/{id}: kullanıcı şikâyetleri; herkes oluşturur, sadece yöneticiler okur/kapatır.
+//  - yoneticiler/{uid}: yönetici listesi; sadece Firebase konsolundan eklenir.
+//  - ilanlar/{ilanId}/fotolar/{n}: ilanın büyük fotoğrafları (en fazla 5); sadece ilan sahibi yazar/siler.
+//  - profilFotolari/{uid}: küçük profil fotoğrafı; giriş yapan herkes görür, sadece sahibi değiştirir.
+//  - teklifler/{ilanId}_{aliciId}: fiyat teklifleri; sadece alıcı ve satıcı görür.
+//    Alıcı teklif verir/günceller/geri çeker, satıcı kabul eder ya da reddeder.
+//  - ilanIstatistikleri/{ilanId} (+ gunler/{yyyyMMdd}): görüntülenme ve favori sayaçları;
+//    sadece ilan sahibi okur, diğer kullanıcılar sayaçları sadece birer birer değiştirebilir.
+//
+// Yayınlamak için: Firebase konsolu > Firestore Database > Kurallar sekmesine bu dosyanın
+// içeriğini yapıştırıp "Yayınla" deyin, ya da `firebase deploy --only firestore:rules`.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function girisYapti() {
+      return request.auth != null;
+    }
+
+    function sahibi(uid) {
+      return girisYapti() && request.auth.uid == uid;
+    }
+
+    // Yönetici: Firebase konsolunda yoneticiler/{uid} belgesi olan kullanıcı.
+    // Uygulamadan kimse yoneticiler koleksiyonuna yazamaz.
+    function yonetici() {
+      return girisYapti() && exists(/databases/$(database)/documents/yoneticiler/$(request.auth.uid));
+    }
+
+    // Boş olmayan ve makul uzunlukta metin
+    function metin(deger, enFazla) {
+      return deger is string && deger.size() > 0 && deger.size() <= enFazla;
+    }
+
+    // ---------------- Yöneticiler ----------------
+    match /yoneticiler/{uid} {
+      allow read: if sahibi(uid);   // kişi sadece kendisinin yönetici olup olmadığını görebilir
+      allow write: if false;        // sadece Firebase konsolundan eklenir
+    }
+
+    // ---------------- Kullanıcılar (özel) ----------------
+    match /kullanicilar/{uid} {
+      allow read: if sahibi(uid);
+      allow create, update: if sahibi(uid) && gecerliKullanici(request.resource.data);
+      allow delete: if sahibi(uid);
+
+      // Favori ilanlar: sadece kullanıcının kendisi görür ve değiştirir
+      match /favoriler/{ilanId} {
+        allow read, delete: if sahibi(uid);
+        allow create, update: if sahibi(uid)
+          && request.resource.data.keys().hasOnly(['eklenmeTarihi'])
+          && request.resource.data.eklenmeTarihi is int;
+      }
+
+      // Kayıtlı aramalar: sadece kullanıcının kendisi görür ve değiştirir
+      match /kayitliAramalar/{aramaId} {
+        allow read, delete: if sahibi(uid);
+        allow create: if sahibi(uid) && gecerliArama(request.resource.data);
+        allow update: if sahibi(uid)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['sonBakis'])
+          && gecerliArama(request.resource.data);
+      }
+
+      function gecerliArama(d) {
+        return d.keys().hasOnly(['aranan', 'kategori', 'sehir', 'olusturma', 'sonBakis'])
+          && d.keys().hasAll(['aranan', 'kategori', 'sehir', 'olusturma', 'sonBakis'])
+          && d.aranan is string && d.aranan.size() <= 200
+          && metin(d.kategori, 50)
+          && metin(d.sehir, 50)
+          && d.olusturma is int
+          && d.sonBakis is int
+          && d.sonBakis <= request.time.toMillis() + 300000;
+      }
+
+      function gecerliKullanici(d) {
+        return d.keys().hasOnly(['adSoyad', 'telefon', 'email', 'adres'])
+          && metin(d.adSoyad, 100)
+          && metin(d.telefon, 25)
+          && (!('email' in d) || metin(d.email, 200))
+          && metin(d.adres, 500);
+      }
+    }
+
+    // ---------------- Satıcı profili (herkese açık kısım) ----------------
+    match /saticilar/{uid} {
+      allow read: if girisYapti();
+      allow create, update: if sahibi(uid)
+        && request.resource.data.keys().hasOnly(['adSoyad', 'telefon'])
+        && metin(request.resource.data.adSoyad, 100)
+        && metin(request.resource.data.telefon, 25);
+      allow delete: if sahibi(uid);
+    }
+
+    // ---------------- Profil fotoğrafları ----------------
+    match /profilFotolari/{uid} {
+      allow read: if girisYapti();
+      allow create, update: if sahibi(uid)
+        && request.resource.data.keys().hasOnly(['veri', 'tarih'])
+        && request.resource.data.veri is string
+        && request.resource.data.veri.size() > 0
+        && request.resource.data.veri.size() <= 100000
+        && request.resource.data.tarih is int;
+      allow delete: if sahibi(uid) || yonetici();
+    }
+
+    // ---------------- Satıcı değerlendirmeleri ----------------
+    // Belge kimliği "{saticiId}_{puanlayanId}": herkes bir satıcıya tek değerlendirme yapar.
+    match /degerlendirmeler/{degerlendirmeId} {
+      allow read: if girisYapti();
+      allow create, update: if girisYapti()
+        && request.resource.data.keys().hasOnly(['saticiId', 'puanlayanId', 'puanlayanAdi', 'puan', 'yorum', 'tarih'])
+        && request.resource.data.puanlayanId == request.auth.uid
+        && request.resource.data.saticiId != request.auth.uid
+        && degerlendirmeId == request.resource.data.saticiId + '_' + request.auth.uid
+        && metin(request.resource.data.saticiId, 128)
+        && metin(request.resource.data.puanlayanAdi, 100)
+        && request.resource.data.puan is int
+        && request.resource.data.puan >= 1 && request.resource.data.puan <= 5
+        && request.resource.data.yorum is string && request.resource.data.yorum.size() <= 500
+        && request.resource.data.tarih is int;
+      allow delete: if (girisYapti() && resource.data.puanlayanId == request.auth.uid) || yonetici();
+    }
+
+    // ---------------- Mesajlaşma ----------------
+    // sohbetler/{ilanId}_{aliciId}: sadece iki taraf (katilimcilar) görür.
+    match /sohbetler/{sohbetId} {
+      // Var olmayan sohbeti sorgulamak bir şey göstermez; "var mı?" kontrolü için izinli.
+      allow read: if girisYapti()
+        && (resource == null || request.auth.uid in resource.data.katilimcilar);
+
+      // Sohbeti alıcı açar; satıcı ilanın gerçek sahibi olmalı.
+      allow create: if girisYapti()
+        && request.resource.data.keys().hasOnly(['ilanId', 'ilanAdi', 'saticiId', 'aliciId', 'saticiAdi',
+                                                 'aliciAdi', 'katilimcilar', 'sonMesaj', 'sonTarih', 'sonGonderen'])
+        && request.resource.data.aliciId == request.auth.uid
+        && request.resource.data.saticiId != request.auth.uid
+        && sohbetId == request.resource.data.ilanId + '_' + request.auth.uid
+        && request.resource.data.katilimcilar == [request.resource.data.saticiId, request.auth.uid]
+        && get(/databases/$(database)/documents/ilanlar/$(request.resource.data.ilanId)).data.kullaniciId
+             == request.resource.data.saticiId
+        && metin(request.resource.data.ilanAdi, 100)
+        && metin(request.resource.data.saticiAdi, 100)
+        && metin(request.resource.data.aliciAdi, 100)
+        && metin(request.resource.data.sonMesaj, 1000)
+        && request.resource.data.sonTarih is int
+        && request.resource.data.sonGonderen == request.auth.uid;
+
+      // Taraflar sadece "son mesaj" özetini güncelleyebilir.
+      allow update: if girisYapti()
+        && request.auth.uid in resource.data.katilimcilar
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['sonMesaj', 'sonTarih', 'sonGonderen'])
+        && metin(request.resource.data.sonMesaj, 1000)
+        && request.resource.data.sonTarih is int
+        && request.resource.data.sonGonderen == request.auth.uid;
+
+      allow delete: if false;
+
+      match /mesajlar/{mesajId} {
+        allow read: if girisYapti()
+          && request.auth.uid in get(/databases/$(database)/documents/sohbetler/$(sohbetId)).data.katilimcilar;
+        // İlk mesaj sohbetle aynı batch'te yazıldığı için getAfter kullanılır.
+        allow create: if girisYapti()
+          && request.auth.uid in getAfter(/databases/$(database)/documents/sohbetler/$(sohbetId)).data.katilimcilar
+          && request.resource.data.keys().hasOnly(['gonderen', 'metin', 'tarih'])
+          && request.resource.data.gonderen == request.auth.uid
+          && metin(request.resource.data.metin, 1000)
+          && request.resource.data.tarih is int;
+        allow update, delete: if false;
+      }
+    }
+
+    // ---------------- Şikâyetler ----------------
+    // Giriş yapan herkes kendi adına şikâyet oluşturabilir; kimse uygulamadan okuyamaz
+    // (şikâyetler Firebase konsolundan incelenir).
+    match /sikayetler/{sikayetId} {
+      allow create: if girisYapti()
+        && request.resource.data.keys().hasOnly(['ilanId', 'sikayetEden', 'sebep', 'tarih'])
+        && request.resource.data.sikayetEden == request.auth.uid
+        && metin(request.resource.data.ilanId, 100)
+        && request.resource.data.sebep in ['Uygunsuz veya alakasız fotoğraf', 'Yanıltıcı ya da sahte ilan',
+                                           'Dolandırıcılık şüphesi', 'Hakaret veya uygunsuz yazı', 'Diğer']
+        && request.resource.data.tarih is int;
+      // Şikâyetleri sadece yöneticiler okur ve "incelendi" olarak kapatır
+      allow read: if yonetici();
+      allow update: if yonetici()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['durum', 'inceleyen', 'incelemeTarihi'])
+        && request.resource.data.durum == 'incelendi'
+        && request.resource.data.inceleyen == request.auth.uid
+        && request.resource.data.incelemeTarihi is int;
+      allow delete: if false;
+    }
+
+    // ---------------- Fiyat teklifleri ----------------
+    // teklifler/{ilanId}_{aliciId}: bir alıcının bir ilana tek teklifi olur.
+    match /teklifler/{teklifId} {
+      function taraflardan(d) {
+        return request.auth.uid == d.aliciId || request.auth.uid == d.saticiId;
+      }
+
+      // Teklifin değişebilen alanları (fiyat birim başına TL, miktar isteğe bağlı)
+      function gecerliTeklifAlanlari(d) {
+        return d.fiyat is number && d.fiyat > 0 && d.fiyat <= 10000000
+          && (!('miktar' in d) || (d.miktar is number && d.miktar > 0 && d.miktar <= 1000000))
+          && d.aciklama is string && d.aciklama.size() <= 300
+          && d.tarih is int;
+      }
+
+      // Var olmayan teklifi sorgulamak bir şey göstermez; "teklifim var mı?" kontrolü için izinli.
+      // Yönetici sadece istatistik için okur (teklifleri değiştiremez).
+      allow read: if girisYapti() && (resource == null || taraflardan(resource.data) || yonetici());
+
+      // Teklifi alıcı verir; satıcı ilanın gerçek sahibi olmalı, kendi ilanına teklif verilemez.
+      allow create: if girisYapti()
+        && request.resource.data.keys().hasOnly(['ilanId', 'ilanAdi', 'birim', 'saticiId', 'aliciId',
+                                                 'aliciAdi', 'fiyat', 'miktar', 'aciklama', 'durum', 'tarih'])
+        && request.resource.data.aliciId == request.auth.uid
+        && request.resource.data.saticiId != request.auth.uid
+        && teklifId == request.resource.data.ilanId + '_' + request.auth.uid
+        && get(/databases/$(database)/documents/ilanlar/$(request.resource.data.ilanId)).data.kullaniciId
+             == request.resource.data.saticiId
+        && metin(request.resource.data.ilanAdi, 100)
+        && request.resource.data.birim in ['Kg', 'Ton', 'Çuval', 'Kasa']
+        && metin(request.resource.data.aliciAdi, 100)
+        && request.resource.data.durum == 'bekliyor'
+        && gecerliTeklifAlanlari(request.resource.data);
+
+      // Alıcı: yeni fiyatla tekrar teklif verir (kabul edilmiş teklif değişmez) ya da bekleyen teklifini geri çeker.
+      // Satıcı: bekleyen teklifi kabul eder ya da reddeder.
+      allow update: if girisYapti() && (
+        (request.auth.uid == resource.data.aliciId
+          && resource.data.durum != 'kabul'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['fiyat', 'miktar', 'aciklama', 'durum', 'tarih'])
+          && request.resource.data.durum == 'bekliyor'
+          && gecerliTeklifAlanlari(request.resource.data))
+        ||
+        (request.auth.uid == resource.data.aliciId
+          && resource.data.durum == 'bekliyor'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['durum'])
+          && request.resource.data.durum == 'geri_cekildi')
+        ||
+        (request.auth.uid == resource.data.saticiId
+          && resource.data.durum == 'bekliyor'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['durum', 'yanitTarihi'])
+          && request.resource.data.durum in ['kabul', 'red']
+          && request.resource.data.yanitTarihi is int)
+      );
+
+      allow delete: if false;
+    }
+
+    // ---------------- İlan istatistikleri ----------------
+    // ilanIstatistikleri/{ilanId}: {saticiId, goruntulenme, favori}
+    // Sadece ilan sahibi okur. Diğer kullanıcılar sayaçları sadece birer birer değiştirebilir
+    // (görüntülenme +1, favori +1/-1). Sahibinin kendi bakışları sayılmaz.
+    match /ilanIstatistikleri/{ilanId} {
+      function sayacFarki(alan) {
+        return request.resource.data.get(alan, 0) - resource.data.get(alan, 0);
+      }
+
+      allow read: if girisYapti() && (resource == null || resource.data.saticiId == request.auth.uid);
+
+      allow create: if girisYapti()
+        && request.resource.data.keys().hasOnly(['saticiId', 'goruntulenme', 'favori'])
+        && request.resource.data.saticiId == get(/databases/$(database)/documents/ilanlar/$(ilanId)).data.kullaniciId
+        && request.resource.data.saticiId != request.auth.uid
+        && request.resource.data.get('goruntulenme', 0) in [0, 1]
+        && request.resource.data.get('favori', 0) in [-1, 0, 1];
+
+      allow update: if girisYapti()
+        && resource.data.saticiId != request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['goruntulenme', 'favori'])
+        && request.resource.data.get('goruntulenme', 0) is int
+        && request.resource.data.get('favori', 0) is int
+        && sayacFarki('goruntulenme') in [0, 1]
+        && sayacFarki('favori') in [-1, 0, 1];
+
+      // İlan silinince sahibi istatistikleri de siler
+      allow delete: if (girisYapti() && resource.data.saticiId == request.auth.uid) || yonetici();
+
+      // Günlük görüntülenme: gunler/{yyyyMMdd} -> {sayi}
+      // Yazarken üst belge aynı batch içinde oluşturulabildiği için getAfter() kullanılır.
+      match /gunler/{gun} {
+        function ustBelge() {
+          return getAfter(/databases/$(database)/documents/ilanIstatistikleri/$(ilanId)).data;
+        }
+
+        allow read: if girisYapti()
+          && get(/databases/$(database)/documents/ilanIstatistikleri/$(ilanId)).data.saticiId == request.auth.uid;
+        allow create: if girisYapti()
+          && gun.matches('^[0-9]{8}$')
+          && ustBelge().saticiId != request.auth.uid
+          && request.resource.data.keys().hasOnly(['sayi'])
+          && request.resource.data.sayi == 1;
+        allow update: if girisYapti()
+          && ustBelge().saticiId != request.auth.uid
+          && request.resource.data.keys().hasOnly(['sayi'])
+          && request.resource.data.sayi == resource.data.sayi + 1;
+        allow delete: if (girisYapti()
+            && get(/databases/$(database)/documents/ilanIstatistikleri/$(ilanId)).data.saticiId == request.auth.uid)
+          || yonetici();
+      }
+    }
+
+    // ---------------- İlanlar ----------------
+    match /ilanlar/{ilanId} {
+      allow read: if girisYapti();
+
+      allow create: if girisYapti()
+        && request.resource.data.kullaniciId == request.auth.uid
+        && gecerliIlan(request.resource.data);
+
+      // Sahibi sadece stok/fiyat/açıklama/fotoğraf alanlarını değiştirebilir;
+      // ilanın sahibi (kullaniciId), ürün adı, kategori vb. değiştirilemez.
+      allow update: if sahibi(resource.data.kullaniciId)
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['miktar', 'birim', 'fiyat', 'aciklama', 'guncellemeTarihi', 'yenilenmeTarihi'])
+        && gecerliIlan(request.resource.data);
+
+      // İlanı sahibi ya da (şikâyet üzerine) bir yönetici silebilir
+      allow delete: if sahibi(resource.data.kullaniciId) || yonetici();
+
+      // ---- İlanın büyük fotoğrafları: ilanlar/{ilanId}/fotolar/{0..4} ----
+      // Yazarken ilan da aynı batch içinde oluşturulduğu için getAfter() ile
+      // "işlemden sonraki" ilanın sahibine bakılır; silerken get() ile mevcut ilana.
+      match /fotolar/{fotoId} {
+        allow read: if girisYapti();
+        allow create: if sahibi(getAfter(/databases/$(database)/documents/ilanlar/$(ilanId)).data.kullaniciId)
+          && fotoId in ['0', '1', '2', '3', '4']
+          && request.resource.data.keys().hasOnly(['veri', 'sira'])
+          && request.resource.data.veri is string
+          && request.resource.data.veri.size() > 0
+          && request.resource.data.veri.size() <= 1000000
+          && request.resource.data.sira is int
+          && fotoId == string(request.resource.data.sira);
+        allow delete: if sahibi(get(/databases/$(database)/documents/ilanlar/$(ilanId)).data.kullaniciId)
+          || yonetici();
+        allow update: if false;
+      }
+
+      function gecerliIlan(d) {
+        return d.keys().hasOnly(['kullaniciId', 'urunAdi', 'urunCinsi', 'kategori', 'miktar',
+                                 'birim', 'sehir', 'fiyat', 'aciklama', 'ilanTarihi',
+                                 'guncellemeTarihi', 'fotoOnizleme', 'fotoSayisi', 'fotoBase64',
+                                 'yenilenmeTarihi'])
+          && metin(d.urunAdi, 100)
+          && metin(d.urunCinsi, 100)
+          && d.kategori in ['Sebze', 'Meyve', 'Tahıl', 'Bakliyat', 'Diğer']
+          && metin(d.miktar, 20)
+          && d.birim in ['Kg', 'Ton', 'Çuval', 'Kasa']
+          && metin(d.sehir, 50)
+          && metin(d.fiyat, 20)
+          && metin(d.aciklama, 2000)
+          && d.ilanTarihi is int
+          // İlk fotoğrafın küçük önizlemesi (~60 KB) ve fotoğraf sayısı
+          && (!('fotoOnizleme' in d) || (d.fotoOnizleme is string && d.fotoOnizleme.size() <= 100000))
+          && (!('fotoSayisi' in d) || (d.fotoSayisi is int && d.fotoSayisi >= 0 && d.fotoSayisi <= 5))
+          // 30 günlük süreyi yenileme anı; ileri bir tarih yazılamaz (5 dk saat farkı payı)
+          && (!('yenilenmeTarihi' in d) || (d.yenilenmeTarihi is int
+               && d.yenilenmeTarihi <= request.time.toMillis() + 300000))
+          // Eski sürümden kalan Base64 fotoğraflar için üst sınır (~300 KB)
+          && (!('fotoBase64' in d) || (d.fotoBase64 is string && d.fotoBase64.size() <= 400000));
+      }
+    }
+  }
+}

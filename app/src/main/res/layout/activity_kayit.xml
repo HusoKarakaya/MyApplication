@@ -4,7 +4,7 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F4F6F3">
+    android:background="@color/arkaplan">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -16,7 +16,7 @@
             android:layout_height="190dp"
             android:orientation="vertical"
             android:gravity="center"
-            android:background="#2E7D32"
+            android:background="@color/ust_cubuk"
             android:padding="24dp">
 
             <TextView
@@ -32,14 +32,14 @@
                 android:text="Hesap Oluştur"
                 android:textSize="30sp"
                 android:textStyle="bold"
-                android:textColor="#FFFFFF"/>
+                android:textColor="@color/ust_cubuk_metin"/>
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Tarım Pazarı'na kayıt olun"
                 android:textSize="16sp"
-                android:textColor="#E8F5E9"
+                android:textColor="@color/ust_cubuk_ikincil"
                 android:layout_marginTop="6dp"/>
 
         </LinearLayout>
@@ -55,7 +55,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="58dp"
                 android:hint="Ad Soyad"
-                android:background="#FFFFFF"
+                android:background="@color/yuzey"
                 android:padding="14dp"
                 android:layout_marginBottom="14dp"/>
 
@@ -65,7 +65,7 @@
                 android:layout_height="58dp"
                 android:hint="Telefon Numarası"
                 android:inputType="phone"
-                android:background="#FFFFFF"
+                android:background="@color/yuzey"
                 android:padding="14dp"
                 android:layout_marginBottom="14dp"/>
             <EditText
@@ -74,7 +74,7 @@
                 android:layout_height="90dp"
                 android:hint="Adres"
                 android:gravity="top"
-                android:background="#FFFFFF"
+                android:background="@color/yuzey"
                 android:padding="14dp"
                 android:layout_marginBottom="14dp"/>
 
@@ -84,7 +84,7 @@
                 android:layout_height="58dp"
                 android:hint="E-posta"
                 android:inputType="textEmailAddress"
-                android:background="#FFFFFF"
+                android:background="@color/yuzey"
                 android:padding="14dp"
                 android:layout_marginBottom="14dp"/>
 
@@ -94,7 +94,7 @@
                 android:layout_height="58dp"
                 android:hint="Şifre"
                 android:inputType="textPassword"
-                android:background="#FFFFFF"
+                android:background="@color/yuzey"
                 android:padding="14dp"
                 android:layout_marginBottom="22dp"/>
 

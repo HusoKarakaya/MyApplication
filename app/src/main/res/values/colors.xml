@@ -1,5 +1,73 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!--
+        Tarım Pazarı renk paleti (açık tema). Koyu tema karşılıkları values-night/colors.xml'de,
+        aynı isimlerle. Ekranlar renkleri bu isimlerle kullanır; böylece koyu mod kendiliğinden çalışır.
+        Ana renkler: tarla yeşili (birincil), buğday sarısı (ikincil), toprak kiremidi (üçüncül).
+    -->
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <!-- Birincil: tarla yeşili -->
+    <color name="yesil">#2E7D32</color>
+    <color name="yesil_ustu">#FFFFFF</color>
+    <color name="yesil_koyu">#1B5E20</color>
+    <color name="yesil_acik">#DCEFD6</color>
+    <color name="yesil_acik_ustu">#0B3A10</color>
+
+    <!-- İkincil: buğday / hasat sarısı -->
+    <color name="bugday">#8A5A00</color>
+    <color name="bugday_ustu">#FFFFFF</color>
+    <color name="bugday_acik">#FFE3B0</color>
+    <color name="bugday_acik_ustu">#2B1C00</color>
+
+    <!-- Üçüncül: toprak kiremidi (fiyat vurgusu) -->
+    <color name="turuncu">#B8461B</color>
+    <color name="turuncu_ustu">#FFFFFF</color>
+    <color name="turuncu_acik">#FFDBCD</color>
+    <color name="turuncu_acik_ustu">#3A0B00</color>
+
+    <!-- Zemin ve yüzeyler -->
+    <color name="arkaplan">#F4F7F0</color>
+    <color name="yuzey">#FFFFFF</color>
+    <color name="yuzey_ikincil">#E9EEE4</color>
+    <color name="metin">#1A1C18</color>
+    <color name="metin_ikincil">#53604F</color>
+    <color name="cizgi">#D3DACC</color>
+    <color name="hata">#BA1A1A</color>
+    <color name="hata_acik">#FFDAD6</color>
+
+    <!-- Üst çubuk ve durum çubuğu (kenardan kenara ekranda ikisi birleşik görünür) -->
+    <color name="ust_cubuk">#1F5F24</color>
+    <color name="ust_cubuk_metin">#FFFFFF</color>
+    <color name="ust_cubuk_ikincil">#C9E8C4</color>
+    <color name="ust_cubuk_gecis">#2E7D32</color>
+
+    <!-- Durum rozetleri -->
+    <color name="durum_bekliyor">#FFE3B0</color>
+    <color name="durum_bekliyor_metin">#5C3D00</color>
+    <color name="durum_kabul">#C8EBC4</color>
+    <color name="durum_kabul_metin">#0B3A10</color>
+    <color name="durum_red">#FFDAD6</color>
+    <color name="durum_red_metin">#7A0E0E</color>
+    <color name="durum_pasif">#E4E6E0</color>
+    <color name="durum_pasif_metin">#4A4F46</color>
+
+    <!-- Grafikler -->
+    <color name="grafik_cubuk">#43A047</color>
+    <color name="grafik_vurgu">#E0A000</color>
+    <color name="grafik_zemin">#EAF0E5</color>
+    <color name="grafik_dilim_1">#E0A000</color>
+    <color name="grafik_dilim_2">#2E7D32</color>
+    <color name="grafik_dilim_3">#C62828</color>
+    <color name="grafik_dilim_4">#9E9E9E</color>
+
+    <!-- Menü kutucuklarının simge zeminleri -->
+    <color name="kutu_yesil">#DCEFD6</color>
+    <color name="kutu_bugday">#FFE3B0</color>
+    <color name="kutu_kiremit">#FFDBCD</color>
+    <color name="kutu_mavi">#D6E6F5</color>
+    <color name="kutu_mavi_ustu">#0D3B66</color>
+    <color name="kutu_mor">#E8DEF4</color>
+    <color name="kutu_mor_ustu">#3E2463</color>
 </resources>

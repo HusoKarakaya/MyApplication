@@ -1,19 +1,156 @@
-
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
+    <!--
+        Uygulama teması: Material 3, açık ve koyu mod (DayNight). Koyu mod telefonun ayarını izler.
+        Renkler values/colors.xml (açık) ve values-night/colors.xml (koyu) dosyalarından gelir.
+    -->
     <style name="Base.Theme.MyApplication" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
-        <item name="android:textColor">#222222</item>
-        <item name="android:fontFamily">sans</item>
-        <item name="android:editTextColor">#222222</item>
-        <item name="android:textColorHint">#666666</item>
-        <item name="android:buttonStyle">@style/KalinButton</item>
+        <item name="colorPrimary">@color/yesil</item>
+        <item name="colorOnPrimary">@color/yesil_ustu</item>
+        <item name="colorPrimaryContainer">@color/yesil_acik</item>
+        <item name="colorOnPrimaryContainer">@color/yesil_acik_ustu</item>
+        <item name="colorSecondary">@color/bugday</item>
+        <item name="colorOnSecondary">@color/bugday_ustu</item>
+        <item name="colorSecondaryContainer">@color/bugday_acik</item>
+        <item name="colorOnSecondaryContainer">@color/bugday_acik_ustu</item>
+        <item name="colorTertiary">@color/turuncu</item>
+        <item name="colorOnTertiary">@color/turuncu_ustu</item>
+        <item name="colorTertiaryContainer">@color/turuncu_acik</item>
+        <item name="colorOnTertiaryContainer">@color/turuncu_acik_ustu</item>
+        <item name="colorError">@color/hata</item>
+        <item name="colorErrorContainer">@color/hata_acik</item>
+        <item name="android:colorBackground">@color/arkaplan</item>
+        <item name="colorOnBackground">@color/metin</item>
+        <item name="colorSurface">@color/yuzey</item>
+        <item name="colorOnSurface">@color/metin</item>
+        <item name="colorSurfaceVariant">@color/yuzey_ikincil</item>
+        <item name="colorOnSurfaceVariant">@color/metin_ikincil</item>
+        <item name="colorOutline">@color/cizgi</item>
+
+        <!-- Durum çubuğu arkası (kenardan kenara ekran): üst çubukla aynı renk -->
+        <item name="android:windowBackground">@color/ust_cubuk</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">false</item>
+
+        <item name="android:textColor">@color/metin</item>
+        <item name="android:textColorPrimary">@color/metin</item>
+        <item name="android:textColorSecondary">@color/metin_ikincil</item>
+        <item name="android:editTextColor">@color/metin</item>
+        <item name="android:textColorHint">@color/metin_ikincil</item>
+
+        <item name="materialButtonStyle">@style/KalinButon</item>
+        <item name="materialCardViewStyle">@style/Kart</item>
+        <item name="textInputStyle">@style/MetinAlani</item>
+        <item name="bottomSheetDialogTheme">@style/AltSayfaTemasi</item>
     </style>
 
     <style name="Theme.MyApplication" parent="Base.Theme.MyApplication" />
-    <style name="KalinButton" parent="@android:style/Widget.Button">
+
+    <!-- ====== Butonlar ====== -->
+    <style name="KalinButon" parent="Widget.Material3.Button">
         <item name="android:textStyle">bold</item>
-        <item name="android:textColor">#FFFFFF</item>
+        <item name="cornerRadius">14dp</item>
+        <item name="android:minHeight">52dp</item>
+    </style>
+
+    <!-- İkincil (çerçeveli) buton -->
+    <style name="CerceveliButon" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:textStyle">bold</item>
+        <item name="cornerRadius">14dp</item>
+        <item name="android:minHeight">52dp</item>
+        <item name="strokeColor">@color/yesil</item>
+    </style>
+
+    <!-- Açık zeminli dolgu buton (ör. "Teklif Ver") -->
+    <style name="TonluButon" parent="Widget.Material3.Button.TonalButton">
+        <item name="android:textStyle">bold</item>
+        <item name="cornerRadius">14dp</item>
+        <item name="android:minHeight">52dp</item>
+    </style>
+
+    <style name="MetinButon" parent="Widget.Material3.Button.TextButton">
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <!-- ====== Kartlar ====== -->
+    <style name="Kart" parent="Widget.Material3.CardView.Elevated">
+        <item name="cardCornerRadius">18dp</item>
+        <item name="cardElevation">2dp</item>
+        <item name="cardBackgroundColor">@color/yuzey</item>
+    </style>
+
+    <!-- Menüdeki kutucuklar: çerçeveli, gölgesiz -->
+    <style name="KutuKart" parent="Widget.Material3.CardView.Outlined">
+        <item name="cardCornerRadius">20dp</item>
+        <item name="cardBackgroundColor">@color/yuzey</item>
+        <item name="strokeColor">@color/cizgi</item>
+        <item name="strokeWidth">1dp</item>
+    </style>
+
+    <!-- ====== Metin alanları ====== -->
+    <style name="MetinAlani" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="boxCornerRadiusTopStart">14dp</item>
+        <item name="boxCornerRadiusTopEnd">14dp</item>
+        <item name="boxCornerRadiusBottomStart">14dp</item>
+        <item name="boxCornerRadiusBottomEnd">14dp</item>
+        <item name="boxBackgroundColor">@color/yuzey</item>
+    </style>
+
+    <!-- ====== Üst çubuk ====== -->
+    <style name="UstCubuk" parent="Widget.Material3.Toolbar">
+        <item name="android:background">@color/ust_cubuk</item>
+        <item name="titleTextColor">@color/ust_cubuk_metin</item>
+        <item name="subtitleTextColor">@color/ust_cubuk_ikincil</item>
+        <item name="navigationIconTint">@color/ust_cubuk_metin</item>
+        <item name="android:minHeight">60dp</item>
+    </style>
+
+    <!-- ====== Yazı biçimleri ====== -->
+    <style name="Yazi.Baslik" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="android:textColor">@color/metin</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="Yazi.Bolum" parent="TextAppearance.Material3.TitleMedium">
+        <item name="android:textColor">@color/metin</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="Yazi.Govde" parent="TextAppearance.Material3.BodyLarge">
+        <item name="android:textColor">@color/metin</item>
+    </style>
+
+    <style name="Yazi.Ikincil" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:textColor">@color/metin_ikincil</item>
+    </style>
+
+    <style name="Yazi.Kucuk" parent="TextAppearance.Material3.LabelMedium">
+        <item name="android:textColor">@color/metin_ikincil</item>
+    </style>
+
+    <style name="Yazi.Fiyat" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:textColor">@color/turuncu</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="Yazi.Sayi" parent="TextAppearance.Material3.HeadlineMedium">
+        <item name="android:textColor">@color/metin</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <!-- Küçük durum rozeti (ör. "Yanıt bekleniyor") -->
+    <style name="Rozet">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:paddingStart">10dp</item>
+        <item name="android:paddingEnd">10dp</item>
+        <item name="android:paddingTop">3dp</item>
+        <item name="android:paddingBottom">3dp</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:background">@drawable/rozet_arkaplan</item>
+    </style>
+
+    <style name="AltSayfaTemasi" parent="ThemeOverlay.Material3.BottomSheetDialog">
+        <item name="android:windowSoftInputMode">adjustResize</item>
     </style>
 </resources>
