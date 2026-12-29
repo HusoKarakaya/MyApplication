@@ -13,7 +13,7 @@
         android:layout_height="wrap_content"
         android:layout_gravity="center_horizontal"
         android:numStars="5"
-        android:progressTint="#F9A825"
+        android:progressTint="@color/grafik_vurgu"
         android:rating="5"
         android:stepSize="1" />
 

@@ -45,7 +45,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Pazar Yeri"
-                    android:textColor="#FFFFFF"
+                    android:textColor="@color/ust_cubuk_metin"
                     android:textSize="26sp"
                     android:textStyle="bold" />
 
@@ -54,7 +54,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
                     android:text="Taze ürünleri üreticisinden bulun"
-                    android:textColor="@color/yesil_acik"
+                    android:textColor="@color/ust_cubuk_ikincil"
                     android:textSize="15sp" />
             </LinearLayout>
 
@@ -73,7 +73,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="14dp"
                 android:hint="Ürün, cins veya şehir ara"
-                app:boxBackgroundColor="#FFFFFF"
+                app:boxBackgroundColor="@color/yuzey"
                 app:endIconMode="clear_text"
                 app:startIconDrawable="@drawable/ic_ara">
 

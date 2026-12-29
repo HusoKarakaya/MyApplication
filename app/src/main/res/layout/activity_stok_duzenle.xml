@@ -1,9 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F4F6F3">
+    android:background="@color/arkaplan"
+    android:orientation="vertical">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/ustCubuk"
+        style="@style/UstCubuk"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:navigationIcon="@drawable/ic_geri"
+        app:title="İlanı Düzenle" />
+
+<ScrollView
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -18,7 +32,7 @@
             android:text="Ürün Adı"
             android:textSize="28sp"
             android:textStyle="bold"
-            android:textColor="#1B5E20"
+            android:textColor="@color/yesil"
             android:layout_marginBottom="8dp"/>
 
         <TextView
@@ -28,7 +42,7 @@
             android:text="Ürün Cinsi"
             android:textSize="18sp"
             android:textStyle="bold"
-            android:textColor="#333333"
+            android:textColor="@color/metin"
             android:layout_marginBottom="22dp"/>
 
         <TextView
@@ -37,7 +51,7 @@
             android:text="Miktar ve Fiyat"
             android:textSize="20sp"
             android:textStyle="bold"
-            android:textColor="#333333"
+            android:textColor="@color/metin"
             android:layout_marginBottom="10dp"/>
 
         <EditText
@@ -46,10 +60,10 @@
             android:layout_height="58dp"
             android:hint="Miktar"
             android:inputType="numberDecimal"
-            android:textColor="#222222"
-            android:textColorHint="#666666"
+            android:textColor="@color/metin"
+            android:textColorHint="@color/metin_ikincil"
             android:textStyle="bold"
-            android:background="#FFFFFF"
+            android:background="@color/yuzey"
             android:padding="14dp"
             android:layout_marginBottom="12dp"/>
 
@@ -57,7 +71,7 @@
             android:id="@+id/spinnerYeniBirim"
             android:layout_width="match_parent"
             android:layout_height="58dp"
-            android:background="#FFFFFF"
+            android:background="@color/yuzey"
             android:layout_marginBottom="12dp"/>
 
         <EditText
@@ -66,10 +80,10 @@
             android:layout_height="58dp"
             android:hint="Fiyat"
             android:inputType="numberDecimal"
-            android:textColor="#222222"
-            android:textColorHint="#666666"
+            android:textColor="@color/metin"
+            android:textColorHint="@color/metin_ikincil"
             android:textStyle="bold"
-            android:background="#FFFFFF"
+            android:background="@color/yuzey"
             android:padding="14dp"
             android:layout_marginBottom="22dp"/>
 
@@ -79,7 +93,7 @@
             android:text="Açıklama"
             android:textSize="20sp"
             android:textStyle="bold"
-            android:textColor="#333333"
+            android:textColor="@color/metin"
             android:layout_marginBottom="10dp"/>
 
         <EditText
@@ -88,10 +102,10 @@
             android:layout_height="120dp"
             android:hint="Açıklama"
             android:gravity="top"
-            android:textColor="#222222"
-            android:textColorHint="#666666"
+            android:textColor="@color/metin"
+            android:textColorHint="@color/metin_ikincil"
             android:textStyle="bold"
-            android:background="#FFFFFF"
+            android:background="@color/yuzey"
             android:padding="14dp"
             android:layout_marginBottom="24dp"/>
 
@@ -102,8 +116,9 @@
             android:text="Değişiklikleri Kaydet"
             android:textSize="18sp"
             android:textStyle="bold"
-            android:textColor="#FFFFFF"/>
+            android:textColor="@color/yesil_ustu"/>
 
     </LinearLayout>
 
 </ScrollView>
+</LinearLayout>

@@ -22,7 +22,7 @@
         android:paddingHorizontal="6dp"
         android:paddingVertical="2dp"
         android:text="Kapak"
-        android:textColor="#FFFFFF"
+        android:textColor="@color/white"
         android:textSize="11sp"
         android:visibility="gone" />
 

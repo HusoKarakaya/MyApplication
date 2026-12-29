@@ -40,17 +40,17 @@ class UrunAdapter(
         val urun = urunListesi[position]
 
         holder.txtUrunAdi.text = urun.urunAdi
-        holder.txtUrunCinsi.text = "Cinsi: ${urun.urunCinsi}"
-        holder.txtKategori.text = "Kategori: ${urun.kategori}"
-        holder.txtMiktar.text = "Miktar: ${urun.miktar} ${urun.birim}"
-        holder.txtSehir.text = "Şehir: ${urun.sehir}"
+        holder.txtUrunCinsi.text = urun.urunCinsi
+        holder.txtKategori.text = urun.kategori
+        holder.txtMiktar.text = "${urun.miktar} ${urun.birim}"
+        holder.txtSehir.text = urun.sehir
         holder.txtFiyat.text = "${urun.fiyat} TL / ${urun.birim}"
         if (urun.ilanTarihi != 0L) {
             val tarihFormat = SimpleDateFormat("dd.MM.yyyy", Locale.getDefault())
             val tarihYazisi = tarihFormat.format(Date(urun.ilanTarihi))
-            holder.txtIlanTarihi.text = "İlan Tarihi: $tarihYazisi"
+            holder.txtIlanTarihi.text = "İlan tarihi: $tarihYazisi"
         } else {
-            holder.txtIlanTarihi.text = "İlan Tarihi: Belirtilmemiş"
+            holder.txtIlanTarihi.text = ""
         }
         FotoGosterici.goster(holder.imgUrunKartFoto, urun)
 

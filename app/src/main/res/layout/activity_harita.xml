@@ -18,7 +18,7 @@
         android:layout_margin="16dp"
         android:text="Konumum"
         app:icon="@drawable/ic_konum"
-        app:iconTint="#FFFFFF" />
+        app:iconTint="@color/yesil_ustu" />
 
     <LinearLayout
         android:id="@+id/layoutHaritaKart"

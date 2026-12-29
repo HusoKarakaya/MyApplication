@@ -1,28 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/arkaplan"
-    android:orientation="vertical"
-    android:paddingHorizontal="16dp"
-    android:paddingTop="20dp">
+    android:orientation="vertical">
 
-    <TextView
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/ustCubuk"
+        style="@style/UstCubuk"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Yönetici Paneli"
-        android:textColor="@color/yesil"
-        android:textSize="28sp"
-        android:textStyle="bold" />
+        app:navigationIcon="@drawable/ic_geri"
+        app:title="Yönetici Paneli" />
 
     <TextView
+        android:layout_marginHorizontal="16dp"
         android:id="@+id/txtYoneticiOzet"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
+        android:layout_marginTop="12dp"
         android:textColor="@color/metin_ikincil" />
 
     <com.google.android.material.materialswitch.MaterialSwitch
+        android:layout_marginHorizontal="16dp"
         android:id="@+id/swKapaliSikayetler"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -30,6 +31,7 @@
         android:text="İncelenmiş şikâyetleri de göster" />
 
     <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+        android:layout_marginHorizontal="16dp"
         android:id="@+id/swipeYonetici"
         android:layout_width="match_parent"
         android:layout_height="match_parent">

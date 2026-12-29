@@ -1,105 +1,281 @@
 <?xml version="1.0" encoding="utf-8"?>
-
-<LinearLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Çiftçi paneli: ilan ve teklif yönetimi -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:background="#F4F6F3">
+    android:background="@color/arkaplan"
+    android:orientation="vertical">
 
-    <LinearLayout
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/ustCubuk"
+        style="@style/UstCubuk"
         android:layout_width="match_parent"
-        android:layout_height="190dp"
-        android:orientation="vertical"
-        android:gravity="center"
-        android:background="#2E7D32"
-        android:padding="24dp">
+        android:layout_height="wrap_content"
+        app:navigationIcon="@drawable/ic_geri"
+        app:subtitle="İlanlarını ve tekliflerini yönet"
+        app:title="Çiftçi Paneli" />
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="👨‍🌾"
-            android:textSize="54sp"
-            android:layout_marginBottom="6dp"/>
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="İlan Yönetimi"
-            android:textSize="30sp"
-            android:textStyle="bold"
-            android:textColor="#FFFFFF"/>
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Ürünlerinizi kolayca yönetin"
-            android:textSize="16sp"
-            android:textColor="#E8F5E9"
-            android:layout_marginTop="6dp"/>
-
-    </LinearLayout>
-
-    <LinearLayout
+    <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:orientation="vertical"
-        android:padding="26dp"
-        android:gravity="center">
+        android:layout_height="match_parent">
 
-        <TextView
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Yapmak istediğiniz işlemi seçiniz"
-            android:textSize="22sp"
-            android:textStyle="bold"
-            android:textColor="#333333"
-            android:gravity="center"
-            android:layout_marginBottom="26dp"/>
+            android:orientation="vertical"
+            android:padding="16dp">
 
-        <Button
-            android:id="@+id/btnUrunEkle"
-            android:layout_width="match_parent"
-            android:layout_height="64dp"
-            android:text="Yeni İlan Ver"
-            android:textSize="18sp"
-            android:layout_marginBottom="16dp"/>
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnUrunEkle"
+                android:layout_width="match_parent"
+                android:layout_height="60dp"
+                android:text="Yeni İlan Ver"
+                android:textSize="17sp"
+                app:icon="@drawable/ic_ekle"
+                app:iconGravity="textStart" />
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/btnUrunlerim"
+                style="@style/KutuKart"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:clickable="true"
+                android:focusable="true">
 
-        <Button
-            android:id="@+id/btnUrunlerim"
-            android:layout_width="match_parent"
-            android:layout_height="64dp"
-            android:text="İlanlarım"
-            android:textSize="18sp"
-            android:layout_marginBottom="16dp"/>
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="16dp">
 
-        <Button
-            android:id="@+id/btnStokGuncelle"
-            android:layout_width="match_parent"
-            android:layout_height="64dp"
-            android:text="İlan Düzenle"
-            android:textSize="18sp"/>
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="İpucu"
-            android:textSize="18sp"
-            android:textStyle="bold"
-            android:textColor="#2E7D32"
-            android:gravity="center"
-            android:layout_marginTop="30dp"
-            android:layout_marginBottom="8dp"/>
+                    <ImageView
+                        android:layout_width="46dp"
+                        android:layout_height="46dp"
+                        android:background="@drawable/simge_kutusu"
+                        android:backgroundTint="@color/kutu_yesil"
+                        android:contentDescription="@null"
+                        android:padding="11dp"
+                        android:src="@drawable/ic_liste"
+                        android:tint="@color/yesil_acik_ustu" />
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="İlanlarınızı güncel tutarsanız alıcılar size daha kolay ulaşır."
-            android:textSize="16sp"
-            android:textColor="#666666"
-            android:gravity="center"
-            android:padding="14dp"
-            android:background="@drawable/kart_arkaplan"/>
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="14dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
 
-    </LinearLayout>
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="İlanlarım"
+                            android:textAppearance="@style/Yazi.Bolum" />
 
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Yayındaki ilanlarını gör, sil"
+                            android:textAppearance="@style/Yazi.Ikincil" />
+                    </LinearLayout>
+
+                    <ImageView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_ileri"
+                        android:tint="@color/metin_ikincil" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/btnStokGuncelle"
+                style="@style/KutuKart"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:clickable="true"
+                android:focusable="true">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="16dp">
+
+                    <ImageView
+                        android:layout_width="46dp"
+                        android:layout_height="46dp"
+                        android:background="@drawable/simge_kutusu"
+                        android:backgroundTint="@color/kutu_mavi"
+                        android:contentDescription="@null"
+                        android:padding="11dp"
+                        android:src="@drawable/ic_duzenle"
+                        android:tint="@color/kutu_mavi_ustu" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="14dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Stok ve Fiyat Güncelle"
+                            android:textAppearance="@style/Yazi.Bolum" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Miktar, fiyat ve açıklamayı değiştir"
+                            android:textAppearance="@style/Yazi.Ikincil" />
+                    </LinearLayout>
+
+                    <ImageView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_ileri"
+                        android:tint="@color/metin_ikincil" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/btnGelenTeklifler"
+                style="@style/KutuKart"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:clickable="true"
+                android:focusable="true">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="16dp">
+
+                    <ImageView
+                        android:layout_width="46dp"
+                        android:layout_height="46dp"
+                        android:background="@drawable/simge_kutusu"
+                        android:backgroundTint="@color/kutu_bugday"
+                        android:contentDescription="@null"
+                        android:padding="11dp"
+                        android:src="@drawable/ic_teklif"
+                        android:tint="@color/bugday_acik_ustu" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="14dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Gelen Teklifler"
+                            android:textAppearance="@style/Yazi.Bolum" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Alıcıların fiyat tekliflerini yanıtla"
+                            android:textAppearance="@style/Yazi.Ikincil" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/txtBekleyenTeklif"
+                        style="@style/Rozet"
+                        android:layout_marginEnd="6dp"
+                        android:visibility="gone" />
+
+                    <ImageView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_ileri"
+                        android:tint="@color/metin_ikincil" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/btnIstatistiklerim"
+                style="@style/KutuKart"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:clickable="true"
+                android:focusable="true">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="16dp">
+
+                    <ImageView
+                        android:layout_width="46dp"
+                        android:layout_height="46dp"
+                        android:background="@drawable/simge_kutusu"
+                        android:backgroundTint="@color/kutu_mor"
+                        android:contentDescription="@null"
+                        android:padding="11dp"
+                        android:src="@drawable/ic_istatistik"
+                        android:tint="@color/kutu_mor_ustu" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="14dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="İstatistiklerim"
+                            android:textAppearance="@style/Yazi.Bolum" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Görüntülenme, favori ve teklif grafikleri"
+                            android:textAppearance="@style/Yazi.Ikincil" />
+                    </LinearLayout>
+
+                    <ImageView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_ileri"
+                        android:tint="@color/metin_ikincil" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
+                app:cardBackgroundColor="@color/yesil_acik"
+                app:cardElevation="0dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:drawableStart="@drawable/ic_yaprak"
+                    android:drawablePadding="12dp"
+                    android:drawableTint="@color/yesil_acik_ustu"
+                    android:gravity="center_vertical"
+                    android:padding="16dp"
+                    android:text="İpucu: Stok ve fiyatını güncel tutarsan ve teklifleri hızlı yanıtlarsan alıcılar sana daha kolay ulaşır."
+                    android:textAppearance="@style/Yazi.Govde"
+                    android:textColor="@color/yesil_acik_ustu" />
+            </com.google.android.material.card.MaterialCardView>
+        </LinearLayout>
+    </ScrollView>
 </LinearLayout>

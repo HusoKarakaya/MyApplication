@@ -24,7 +24,7 @@
             android:id="@+id/txtYorumPuan"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textColor="#F9A825"
+            android:textColor="@color/grafik_vurgu"
             android:textSize="16sp" />
     </LinearLayout>
 

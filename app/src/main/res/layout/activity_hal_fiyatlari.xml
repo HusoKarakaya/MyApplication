@@ -4,31 +4,31 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/arkaplan"
-    android:orientation="vertical"
-    android:paddingHorizontal="16dp"
-    android:paddingTop="20dp">
+    android:orientation="vertical">
 
-    <TextView
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/ustCubuk"
+        style="@style/UstCubuk"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Hal Fiyatları"
-        android:textColor="@color/yesil"
-        android:textSize="28sp"
-        android:textStyle="bold" />
+        app:navigationIcon="@drawable/ic_geri"
+        app:title="Hal Fiyatları" />
 
     <TextView
+        android:layout_marginHorizontal="16dp"
         android:id="@+id/txtHalTarih"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:textColor="@color/metin_ikincil" />
 
     <com.google.android.material.textfield.TextInputLayout
+        android:layout_marginHorizontal="16dp"
         style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="10dp"
         android:hint="Ürün ara (ör. domates)"
-        app:boxBackgroundColor="#FFFFFF"
+        app:boxBackgroundColor="@color/yuzey"
         app:endIconMode="clear_text"
         app:startIconDrawable="@drawable/ic_ara">
 
@@ -41,6 +41,7 @@
     </com.google.android.material.textfield.TextInputLayout>
 
     <HorizontalScrollView
+        android:layout_marginHorizontal="16dp"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:scrollbars="none">
@@ -55,6 +56,7 @@
     </HorizontalScrollView>
 
     <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+        android:layout_marginHorizontal="16dp"
         android:id="@+id/swipeHal"
         android:layout_width="match_parent"
         android:layout_height="0dp"
@@ -78,6 +80,7 @@
     </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
     <TextView
+        android:layout_marginHorizontal="16dp"
         android:id="@+id/txtHalKaynak"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

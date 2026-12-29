@@ -1,10 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 
-<ScrollView
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F4F6F3">
+    android:background="@color/arkaplan"
+    android:orientation="vertical">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/ustCubuk"
+        style="@style/UstCubuk"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:navigationIcon="@drawable/ic_geri"
+        app:title="Yeni İlan Ver" />
+
+<ScrollView
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -12,14 +25,6 @@
         android:orientation="vertical"
         android:padding="22dp">
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Yeni İlan Ver"
-            android:textSize="26sp"
-            android:textStyle="bold"
-            android:textColor="#1B5E20"
-            android:layout_marginBottom="18dp"/>
 
         <TextView
             android:layout_width="match_parent"
@@ -27,7 +32,7 @@
             android:text="Fotoğraflar"
             android:textSize="18sp"
             android:textStyle="bold"
-            android:textColor="#333333"
+            android:textColor="@color/metin"
             android:layout_marginBottom="4dp"/>
 
         <TextView
@@ -36,7 +41,7 @@
             android:layout_height="wrap_content"
             android:text="En fazla 5 fotoğraf ekleyebilirsiniz. İlk fotoğraf kapak olur."
             android:textSize="14sp"
-            android:textColor="#666666"
+            android:textColor="@color/metin_ikincil"
             android:layout_marginBottom="10dp"/>
 
         <androidx.recyclerview.widget.RecyclerView
@@ -62,7 +67,7 @@
             android:text="Ürün Bilgileri"
             android:textSize="18sp"
             android:textStyle="bold"
-            android:textColor="#333333"
+            android:textColor="@color/metin"
             android:layout_marginBottom="10dp"/>
 
         <EditText
@@ -71,10 +76,10 @@
             android:layout_height="58dp"
             android:hint="Ürün adı"
             android:textSize="16sp"
-            android:textColor="#222222"
-            android:textColorHint="#666666"
+            android:textColor="@color/metin"
+            android:textColorHint="@color/metin_ikincil"
             android:textStyle="bold"
-            android:background="#FFFFFF"
+            android:background="@color/yuzey"
             android:padding="14dp"
             android:layout_marginBottom="12dp"/>
 
@@ -84,10 +89,10 @@
             android:layout_height="58dp"
             android:hint="Ürün cinsi"
             android:textSize="16sp"
-            android:textColor="#222222"
-            android:textColorHint="#666666"
+            android:textColor="@color/metin"
+            android:textColorHint="@color/metin_ikincil"
             android:textStyle="bold"
-            android:background="#FFFFFF"
+            android:background="@color/yuzey"
             android:padding="14dp"
             android:layout_marginBottom="12dp"/>
 
@@ -95,7 +100,7 @@
             android:id="@+id/spinnerKategori"
             android:layout_width="match_parent"
             android:layout_height="58dp"
-            android:background="#FFFFFF"
+            android:background="@color/yuzey"
             android:padding="10dp"
             android:layout_marginBottom="18dp"/>
 
@@ -105,7 +110,7 @@
             android:text="Miktar ve Fiyat"
             android:textSize="18sp"
             android:textStyle="bold"
-            android:textColor="#333333"
+            android:textColor="@color/metin"
             android:layout_marginBottom="10dp"/>
 
         <EditText
@@ -115,10 +120,10 @@
             android:hint="Miktar"
             android:inputType="numberDecimal"
             android:textSize="16sp"
-            android:textColor="#222222"
-            android:textColorHint="#666666"
+            android:textColor="@color/metin"
+            android:textColorHint="@color/metin_ikincil"
             android:textStyle="bold"
-            android:background="#FFFFFF"
+            android:background="@color/yuzey"
             android:padding="14dp"
             android:layout_marginBottom="12dp"/>
 
@@ -126,7 +131,7 @@
             android:id="@+id/spinnerBirim"
             android:layout_width="match_parent"
             android:layout_height="58dp"
-            android:background="#FFFFFF"
+            android:background="@color/yuzey"
             android:padding="10dp"
             android:layout_marginBottom="12dp"/>
 
@@ -137,10 +142,10 @@
             android:hint="Fiyat"
             android:inputType="numberDecimal"
             android:textSize="16sp"
-            android:textColor="#222222"
-            android:textColorHint="#666666"
+            android:textColor="@color/metin"
+            android:textColorHint="@color/metin_ikincil"
             android:textStyle="bold"
-            android:background="#FFFFFF"
+            android:background="@color/yuzey"
             android:padding="14dp"
             android:layout_marginBottom="18dp"/>
 
@@ -161,7 +166,7 @@
             android:text="Konum"
             android:textSize="18sp"
             android:textStyle="bold"
-            android:textColor="#333333"
+            android:textColor="@color/metin"
             android:layout_marginBottom="10dp"/>
 
         <AutoCompleteTextView
@@ -170,10 +175,10 @@
             android:layout_height="58dp"
             android:hint="Şehir seçiniz"
             android:textSize="16sp"
-            android:textColor="#222222"
-            android:textColorHint="#666666"
+            android:textColor="@color/metin"
+            android:textColorHint="@color/metin_ikincil"
             android:textStyle="bold"
-            android:background="#FFFFFF"
+            android:background="@color/yuzey"
             android:padding="14dp"
             android:layout_marginBottom="18dp"/>
 
@@ -183,7 +188,7 @@
             android:text="Açıklama"
             android:textSize="18sp"
             android:textStyle="bold"
-            android:textColor="#333333"
+            android:textColor="@color/metin"
             android:layout_marginBottom="10dp"/>
 
         <EditText
@@ -193,10 +198,10 @@
             android:hint="Açıklama yazınız"
             android:gravity="top"
             android:textSize="16sp"
-            android:textColor="#222222"
-            android:textColorHint="#666666"
+            android:textColor="@color/metin"
+            android:textColorHint="@color/metin_ikincil"
             android:textStyle="bold"
-            android:background="#FFFFFF"
+            android:background="@color/yuzey"
             android:padding="14dp"
             android:layout_marginBottom="22dp"/>
 
@@ -207,9 +212,10 @@
             android:text="İlanı Yayınla"
             android:textSize="18sp"
             android:textStyle="bold"
-            android:textColor="#FFFFFF"
+            android:textColor="@color/yesil_ustu"
             android:layout_marginBottom="20dp"/>
 
     </LinearLayout>
 
 </ScrollView>
+</LinearLayout>

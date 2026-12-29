@@ -10,6 +10,7 @@ import com.example.tarimpazari.ui.pazar.FavorilerimActivity
 import com.example.tarimpazari.ui.pazar.HaritaActivity
 import com.example.tarimpazari.ui.profil.ProfilActivity
 import com.example.tarimpazari.ui.satici.CiftciPanelActivity
+import com.example.tarimpazari.ui.teklif.TekliflerActivity
 import com.example.tarimpazari.ui.yonetici.YoneticiActivity
 import com.example.tarimpazari.veri.depo.YoneticiDeposu
 import android.content.Intent
@@ -29,7 +30,7 @@ class RolSecimActivity : TemelActivity() {
         setContentView(R.layout.activity_rol_secim)
 
         fun ac(dugme: Int, ekran: Class<*>) {
-            findViewById<Button>(dugme).setOnClickListener { startActivity(Intent(this, ekran)) }
+            findViewById<View>(dugme).setOnClickListener { startActivity(Intent(this, ekran)) }
         }
         ac(R.id.btnRolCiftci, CiftciPanelActivity::class.java)
         ac(R.id.btnRolAlici, AliciAnaSayfaActivity::class.java)
@@ -39,6 +40,7 @@ class RolSecimActivity : TemelActivity() {
         ac(R.id.btnMenuHal, HalFiyatlariActivity::class.java)
         ac(R.id.btnProfilim, ProfilActivity::class.java)
         ac(R.id.btnMenuYonetici, YoneticiActivity::class.java)
+        findViewById<View>(R.id.btnMenuTekliflerim).setOnClickListener { TekliflerActivity.verdiklerimiAc(this) }
 
         findViewById<Button>(R.id.btnCikisYap).setOnClickListener {
             MaterialAlertDialogBuilder(this)
