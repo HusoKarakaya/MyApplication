@@ -157,7 +157,34 @@ class UrunEkleActivity : TemelActivity() {
                     ilan["fotoOnizleme"] = FotoIsleyici.onizlemeOlustur(this@UrunEkleActivity, fotolar.first())
                 }
 
-                // 2) Kaydet
+                // 2) Yapay zeka denetimi: uygunsuz fotoğraf veya yazı varsa yayınlama
+                yukleniyor.goster("Yapay zeka ilanınızı kontrol ediyor...")
+                val denetim = Moderasyon.kontrolEt(metin, hazirFotolar.map { it.denetimBitmap })
+                when (denetim) {
+                    is Moderasyon.Sonuc.Uygun -> Unit
+                    is Moderasyon.Sonuc.Uygunsuz -> {
+                        yukleniyor.kapat()
+                        btnKaydet.isEnabled = true
+                        MaterialAlertDialogBuilder(this@UrunEkleActivity)
+                            .setTitle("İlan yayınlanamadı")
+                            .setMessage(denetim.sebep)
+                            .setPositiveButton("Düzenle", null)
+                            .show()
+                        return@launch
+                    }
+                    is Moderasyon.Sonuc.Hata -> if (!Moderasyon.HATADA_YAYINLA) {
+                        yukleniyor.kapat()
+                        btnKaydet.isEnabled = true
+                        MaterialAlertDialogBuilder(this@UrunEkleActivity)
+                            .setTitle("İlan kontrol edilemedi")
+                            .setMessage("İlanınız şu an kontrol edilemediği için yayınlanmadı. İnternet bağlantınızı kontrol edip tekrar deneyin.\n\n(${denetim.mesaj})")
+                            .setPositiveButton("Tamam", null)
+                            .show()
+                        return@launch
+                    }
+                }
+
+                // 3) Kaydet
                 yukleniyor.goster("İlan yayınlanıyor...")
                 val ilanId = IlanDeposu.yeniIlanId()
                 IlanDeposu.ilanEkle(ilanId, ilan, hazirFotolar.map { it.tamBase64 })

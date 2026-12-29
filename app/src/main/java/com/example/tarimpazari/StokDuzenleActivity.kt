@@ -8,18 +8,25 @@ import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.firebase.firestore.FirebaseFirestore
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.tasks.await
 
 class StokDuzenleActivity : TemelActivity() {
 
     private lateinit var db: FirebaseFirestore
+    private lateinit var yukleniyor: YukleniyorDialog
     private var ilanId: String = ""
+    private var mevcutMetin: IlanMetni? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_stok_duzenle)
 
         db = FirebaseFirestore.getInstance()
+        yukleniyor = YukleniyorDialog(this)
         ilanId = intent.getStringExtra("ilanId") ?: ""
 
         val txtStokUrunAdi = findViewById<TextView>(R.id.txtStokUrunAdi)
@@ -32,7 +39,7 @@ class StokDuzenleActivity : TemelActivity() {
 
         val btnStokKaydet = findViewById<Button>(R.id.btnStokKaydet)
 
-        val birimler = arrayOf("Kg", "Ton", "Çuval", "Kasa")
+        val birimler = Sabitler.BIRIMLER
 
         val birimAdapter = ArrayAdapter(
             this,
@@ -66,6 +73,12 @@ class StokDuzenleActivity : TemelActivity() {
                 val birim = document.getString("birim") ?: ""
                 val fiyat = document.getString("fiyat") ?: ""
                 val aciklama = document.getString("aciklama") ?: ""
+                mevcutMetin = IlanMetni(
+                    urunAdi = urunAdi,
+                    urunCinsi = urunCinsi,
+                    kategori = document.getString("kategori") ?: "",
+                    aciklama = aciklama
+                )
 
                 txtStokUrunAdi.text = urunAdi
                 txtStokUrunCinsi.text = "Cinsi: $urunCinsi"
@@ -108,16 +121,49 @@ class StokDuzenleActivity : TemelActivity() {
                 "guncellemeTarihi" to System.currentTimeMillis()
             )
 
-            db.collection("ilanlar")
-                .document(ilanId)
-                .update(guncelBilgiler)
-                .addOnSuccessListener {
-                    Toast.makeText(this, "İlan başarıyla güncellendi", Toast.LENGTH_SHORT).show()
+            btnStokKaydet.isEnabled = false
+            lifecycleScope.launch {
+                // Açıklama değiştiyse yeni açıklamayı da yapay zekaya kontrol ettir
+                val eski = mevcutMetin
+                if (eski != null && eski.aciklama != yeniAciklama) {
+                    yukleniyor.goster("Yapay zeka açıklamayı kontrol ediyor...")
+                    val denetim = Moderasyon.kontrolEt(eski.copy(aciklama = yeniAciklama), emptyList())
+                    yukleniyor.kapat()
+                    val engelMesaji = when (denetim) {
+                        is Moderasyon.Sonuc.Uygun -> null
+                        is Moderasyon.Sonuc.Uygunsuz -> denetim.sebep
+                        is Moderasyon.Sonuc.Hata ->
+                            if (Moderasyon.HATADA_YAYINLA) null
+                            else "Açıklama şu an kontrol edilemedi. Lütfen tekrar deneyin.\n\n(${denetim.mesaj})"
+                    }
+                    if (engelMesaji != null) {
+                        btnStokKaydet.isEnabled = true
+                        MaterialAlertDialogBuilder(this@StokDuzenleActivity)
+                            .setTitle("İlan güncellenemedi")
+                            .setMessage(engelMesaji)
+                            .setPositiveButton("Tamam", null)
+                            .show()
+                        return@launch
+                    }
+                }
+
+                yukleniyor.goster("Kaydediliyor...")
+                try {
+                    db.collection("ilanlar").document(ilanId).update(guncelBilgiler).await()
+                    yukleniyor.kapat()
+                    Toast.makeText(this@StokDuzenleActivity, "İlan başarıyla güncellendi", Toast.LENGTH_SHORT).show()
                     finish()
+                } catch (e: Exception) {
+                    yukleniyor.kapat()
+                    btnStokKaydet.isEnabled = true
+                    Toast.makeText(this@StokDuzenleActivity, "İlan güncellenemedi", Toast.LENGTH_LONG).show()
                 }
-                .addOnFailureListener {
-                    Toast.makeText(this, "İlan güncellenemedi", Toast.LENGTH_LONG).show()
-                }
+            }
         }
+    }
+
+    override fun onDestroy() {
+        yukleniyor.kapat()
+        super.onDestroy()
     }
 }
