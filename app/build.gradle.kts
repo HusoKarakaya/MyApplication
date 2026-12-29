@@ -1,5 +1,3 @@
-import java.util.Properties
-
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -16,13 +14,6 @@ android {
         targetSdk = 36
         versionCode = 4
         versionName = "1.3"
-
-        // Harita için isteğe bağlı CARTO anahtarı: local.properties dosyasına
-        // carto.anahtar=... satırı eklenir (bu dosya GitHub'a gönderilmez).
-        val yerel = Properties()
-        val yerelDosya = rootProject.file("local.properties")
-        if (yerelDosya.exists()) yerelDosya.inputStream().use { yerel.load(it) }
-        manifestPlaceholders["cartoAnahtari"] = yerel.getProperty("carto.anahtar", "")
     }
 
     compileOptions {
@@ -71,8 +62,7 @@ dependencies {
     // Fotoğrafları arka planda çözüp önbellekleyen resim kütüphanesi
     implementation("com.github.bumptech.glide:glide:4.16.0")
 
-    // Harita: OpenStreetMap (API anahtarı ve faturalandırma gerektirmez)
-    implementation("org.osmdroid:osmdroid-android:6.1.20")
+    // Harita kütüphane kullanmadan çiziliyor (assets/iller.json); osmdroid kaldırıldı.
 
     testImplementation("junit:junit:4.13.2")
 }

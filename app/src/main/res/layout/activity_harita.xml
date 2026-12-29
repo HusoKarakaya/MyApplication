@@ -5,10 +5,13 @@
     android:layout_height="match_parent"
     android:background="@color/arkaplan">
 
-    <org.osmdroid.views.MapView
-        android:id="@+id/haritaGorunumu"
+    <com.example.tarimpazari.ortak.grafik.TurkiyeHaritasiView
+        android:id="@+id/haritaTurkiye"
         android:layout_width="match_parent"
-        android:layout_height="match_parent" />
+        android:layout_height="match_parent"
+        android:layout_marginTop="72dp"
+        android:layout_marginBottom="150dp"
+        android:contentDescription="İl ilan sayılarını gösteren Türkiye haritası" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnKonumum"

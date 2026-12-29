@@ -1,11 +1,11 @@
 package com.example.tarimpazari.ui.pazar
 
 import com.example.tarimpazari.R
-import com.example.tarimpazari.ortak.HaritaKaynagi
 import com.example.tarimpazari.ortak.HataYardimcisi
 import com.example.tarimpazari.ortak.KonumYardimcisi
-import com.example.tarimpazari.ortak.SehirKoordinatlari
 import com.example.tarimpazari.ortak.TemelActivity
+import com.example.tarimpazari.ortak.grafik.TurkiyeHaritasiView
+import com.example.tarimpazari.veri.IlSinirlari
 import com.example.tarimpazari.veri.depo.IlanDeposu
 import android.content.Intent
 import android.os.Bundle
@@ -16,28 +16,25 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import org.osmdroid.config.Configuration
-import org.osmdroid.util.GeoPoint
-import org.osmdroid.views.MapView
-import org.osmdroid.views.overlay.CopyrightOverlay
-import org.osmdroid.views.overlay.Marker
-import java.io.File
+import kotlinx.coroutines.withContext
 
 /**
- * İlanların haritası: her ilde kaç ilan olduğunu gösterir, "Konumum" ile en yakın illeri listeler.
- * Harita CARTO Voyager altlığından gelir (OpenStreetMap verisi, osmdroid ile): faturalandırma gerektirmez.
+ * İlanların Türkiye haritası: 81 il sınırlarıyla internetsiz çizilir, ilan olan iller
+ * yeşille boyanır ve ilan sayısı yazar. Bir ile dokununca o ilin ilanları açılabilir;
+ * "Konumum" en yakın illeri listeler. Harita sunucusu ya da API anahtarı gerekmez.
  */
 class HaritaActivity : TemelActivity() {
 
-    private lateinit var harita: MapView
+    private lateinit var harita: TurkiyeHaritasiView
     private lateinit var kartBaslik: TextView
     private lateinit var kartAciklama: TextView
     private lateinit var btnKartIlanlar: Button
     private lateinit var kart: LinearLayout
 
     private val sehirIlanSayilari = HashMap<String, Int>()
-    private var konumIsareti: Marker? = null
+    private var toplamIlan = 0
 
     private val izinIste = registerForActivityResult(ActivityResultContracts.RequestPermission()) { verildi ->
         if (verildi) konumumuBul()
@@ -46,80 +43,72 @@ class HaritaActivity : TemelActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
-        // osmdroid ayarları: OpenStreetMap kuralları gereği uygulama kendini tanıtmalı;
-        // harita parçaları uygulamanın kendi önbellek klasöründe tutulur (depolama izni gerekmez).
-        val ayar = Configuration.getInstance()
-        // Harita sunucusu istemciyi tanıyabilsin diye uygulama kendini adıyla tanıtır.
-        ayar.userAgentValue = "TarimPazari-Android/1.3 (+https://github.com/HusoKarakaya/MyApplication)"
-        ayar.osmdroidBasePath = File(cacheDir, "osmdroid")
-        ayar.osmdroidTileCache = File(ayar.osmdroidBasePath, "tiles")
-
         setContentView(R.layout.activity_harita)
 
-        harita = findViewById(R.id.haritaGorunumu)
+        harita = findViewById(R.id.haritaTurkiye)
         kart = findViewById(R.id.layoutHaritaKart)
         kartBaslik = findViewById(R.id.txtHaritaKartBaslik)
         kartAciklama = findViewById(R.id.txtHaritaKartAciklama)
         btnKartIlanlar = findViewById(R.id.btnHaritaIlanlar)
 
-        harita.setTileSource(HaritaKaynagi.olustur(this))
-        harita.setMultiTouchControls(true)
-        harita.minZoomLevel = 5.0
-        harita.controller.setZoom(6.0)
-        harita.controller.setCenter(GeoPoint(39.0, 35.2)) // Türkiye'nin ortası
-        harita.overlays.add(CopyrightOverlay(this))
-
+        harita.ilSecildi = { il -> ilSecildi(il) }
         findViewById<Button>(R.id.btnKonumum).setOnClickListener {
             if (KonumYardimcisi.izinVarMi(this)) konumumuBul() else izinIste.launch(KonumYardimcisi.IZIN)
         }
 
-        ilanlariYukle()
-    }
-
-    private fun ilanlariYukle() {
         lifecycleScope.launch {
+            // İl sınırları uygulamanın içinde (assets/iller.json); internet gerekmez
             try {
-                // Süresi dolan ilanlar haritada da sayılmaz
-                val belgeler = IlanDeposu.tumIlanlar().filter { it.aktifMi() }
-                sehirIlanSayilari.clear()
-                belgeler.map { it.sehir }.filter { it.isNotBlank() }.forEach { sehir ->
-                    sehirIlanSayilari[sehir] = (sehirIlanSayilari[sehir] ?: 0) + 1
+                val iller = withContext(Dispatchers.Default) {
+                    IlSinirlari.coz(assets.open("iller.json").bufferedReader().use { it.readText() })
                 }
-                isaretleriCiz()
-                kartiGoster(
-                    "Türkiye geneli",
-                    "${belgeler.size} ilan, ${sehirIlanSayilari.size} ilde. Bir ile dokun ya da \"Konumum\" ile yakınındakileri gör.",
-                    null
-                )
+                harita.illeriAyarla(iller)
             } catch (e: Exception) {
-                kartiGoster("İlanlar yüklenemedi", HataYardimcisi.aciklama(e, "İlanları yükleme"), null)
+                kartiGoster("Harita açılamadı", HataYardimcisi.aciklama(e, "Haritayı yükleme"), null)
+                return@launch
             }
+            ilanlariYukle()
         }
     }
 
-    private fun isaretleriCiz() {
-        harita.overlays.removeAll { it is Marker && it != konumIsareti }
-        sehirIlanSayilari.forEach { (sehir, sayi) ->
-            val konum = SehirKoordinatlari.KONUMLAR[sehir] ?: return@forEach
-            val isaret = Marker(harita)
-            isaret.position = GeoPoint(konum.enlem, konum.boylam)
-            isaret.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
-            isaret.title = sehir
-            isaret.snippet = "$sayi ilan"
-            isaret.setOnMarkerClickListener { _, _ ->
-                kartiGoster(sehir, "$sayi ilan", sehir)
-                true
+    private suspend fun ilanlariYukle() {
+        try {
+            // Süresi dolan ilanlar haritada da sayılmaz
+            val ilanlar = IlanDeposu.tumIlanlar().filter { it.aktifMi() }
+            sehirIlanSayilari.clear()
+            ilanlar.map { it.sehir }.filter { it.isNotBlank() }.forEach { sehir ->
+                sehirIlanSayilari[sehir] = (sehirIlanSayilari[sehir] ?: 0) + 1
             }
-            harita.overlays.add(isaret)
+            toplamIlan = ilanlar.size
+            harita.sayilariAyarla(sehirIlanSayilari)
+            genelKart()
+        } catch (e: Exception) {
+            kartiGoster("İlanlar yüklenemedi", HataYardimcisi.aciklama(e, "İlanları yükleme"), null)
         }
-        harita.invalidate()
+    }
+
+    private fun genelKart() {
+        kartiGoster(
+            "Türkiye geneli",
+            "$toplamIlan ilan, ${sehirIlanSayilari.size} ilde. Bir ile dokun; iki parmakla yakınlaştırabilirsin.",
+            null
+        )
+    }
+
+    private fun ilSecildi(il: String) {
+        val sayi = sehirIlanSayilari[il] ?: 0
+        if (sayi == 0) {
+            kartiGoster(il, "Bu ilde henüz ilan yok.", null)
+        } else {
+            kartiGoster(il, "$sayi ilan", il)
+        }
     }
 
     private fun kartiGoster(baslik: String, aciklama: String, sehir: String?) {
         kart.visibility = View.VISIBLE
         kartBaslik.text = baslik
         kartAciklama.text = aciklama
+        kartAciklama.visibility = if (aciklama.isBlank()) View.GONE else View.VISIBLE
         if (sehir == null) {
             btnKartIlanlar.visibility = View.GONE
         } else {
@@ -142,16 +131,7 @@ class HaritaActivity : TemelActivity() {
                 kartiGoster("Konum alınamadı", "Telefonun konum servisinin açık olduğundan emin ol.", null)
                 return@launch
             }
-            val nokta = GeoPoint(konum.enlem, konum.boylam)
-            konumIsareti?.let { harita.overlays.remove(it) }
-            val benimIsaretim = Marker(harita).apply {
-                position = nokta
-                title = "Konumun"
-                setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
-            }
-            konumIsareti = benimIsaretim
-            harita.overlays.add(benimIsaretim)
-            harita.controller.animateTo(nokta, 8.0, 1200L)
+            harita.konumuAyarla(konum.enlem, konum.boylam)
 
             // İlan olan illeri uzaklığa göre sırala
             val yakinlar = sehirIlanSayilari.keys
@@ -164,18 +144,9 @@ class HaritaActivity : TemelActivity() {
                 val metin = yakinlar.joinToString("\n") { (s, km) ->
                     "$s: ${sehirIlanSayilari[s]} ilan (~${km.toInt()} km)"
                 }
+                harita.seciliyiAyarla(yakinlar.first().first)
                 kartiGoster("Yakınındaki ilanlar", metin, yakinlar.first().first)
             }
         }
-    }
-
-    override fun onResume() {
-        super.onResume()
-        harita.onResume()
-    }
-
-    override fun onPause() {
-        harita.onPause()
-        super.onPause()
     }
 }

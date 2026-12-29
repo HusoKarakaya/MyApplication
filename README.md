@@ -38,8 +38,9 @@ Satış ve teslimat uygulama dışında, iki tarafın anlaşmasıyla yapılır.
   Mesajlar gönderilmeden önce denetlenir: açık küfürler internetsiz bir ön filtreyle hemen,
   hakaret, tehdit ve dolandırıcılık yapay zekayla yakalanır. Yapay zekaya ulaşılamazsa mesaj
   yine gönderilir (ön filtre çalışmaya devam eder). Tekliflerin otomatik mesajları denetlenmez.
-- Yakındaki ilanlar: OpenStreetMap haritasında il başına ilan sayısı, "Konumum" ve
-  "Bana en yakın" sıralaması (API anahtarı ve kart gerekmez)
+- Türkiye haritası: 81 il sınırlarıyla çizilir, ilan olan iller ilan sayısına göre yeşile
+  boyanır; ile dokununca o ilin ilanları açılır, iki parmakla yakınlaştırılır. "Konumum" ve
+  "Bana en yakın" sıralaması (internetsiz, API anahtarı gerekmez)
 - Hal fiyatları: İzmir Hali'nin günlük fiyatları, ilan detayında hal ortalamasıyla
   karşılaştırma, ilan verirken fiyat önerisi
 - Yönetici paneli: şikâyetleri inceleme, kapatma ve ilanı kaldırma
@@ -141,11 +142,9 @@ yalnızca ~60 KB'lık önizleme indirilir.
 
 ## Kullanılan ücretsiz servisler
 
-- **Harita:** osmdroid ile CARTO Voyager altlığı (OpenStreetMap verisi). OpenStreetMap'in gönüllü
-  sunucuları uygulamaları "403 Access blocked" ile engellediği için CARTO kullanılıyor; ticari
-  olmayan kullanımda ücretsiz. Anahtarsız da çalışır ama haritada "API key required" filigranı
-  görünür. Filigranı kaldırmak için carto.com'dan ücretsiz anahtar alıp `local.properties`
-  dosyasına `carto.anahtar=ANAHTAR` satırını ekleyin (bu dosya GitHub'a gönderilmez).
+- **Harita:** 81 ilin sınırları uygulamanın içinde (`app/src/main/assets/iller.json`, Natural
+  Earth 1:10m verisinden sadeleştirildi; Natural Earth kamu malıdır). Harita kütüphanesiz,
+  internetsiz çizilir; harita sunucusu ya da API anahtarı gerekmez.
 - **Hal fiyatları:** İzmir Büyükşehir Belediyesi Açık Veri Portalı, "Sebze ve Meyve Hal
   Fiyatları" servisi. Anahtar gerekmez. Türkiye geneli için ücretsiz ve güvenilir bir servis
   bulunmadığından İzmir Hali referans alınır.
