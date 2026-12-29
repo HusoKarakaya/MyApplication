@@ -23,6 +23,17 @@ object IlanDeposu {
 
     fun yeniIlanId(): String = db.collection(ILANLAR).document().id
 
+    /** Tüm ilanlar, en yeni en üstte (pazar ana sayfası). */
+    suspend fun tumIlanlar(): List<Urun> =
+        db.collection(ILANLAR).orderBy("ilanTarihi", Query.Direction.DESCENDING).get().await()
+            .documents.map { Urun.belgedenOlustur(it) }
+
+    /** Bir satıcının ilanları, en yeni en üstte (sıralama cihazda; ek dizin gerekmez). */
+    suspend fun kullanicininIlanlari(kullaniciId: String): List<Urun> =
+        db.collection(ILANLAR).whereEqualTo("kullaniciId", kullaniciId).get().await()
+            .documents.map { Urun.belgedenOlustur(it) }
+            .sortedByDescending { it.ilanTarihi }
+
     suspend fun ilanGetir(ilanId: String): Urun? {
         val belge = db.collection(ILANLAR).document(ilanId).get().await()
         return if (belge.exists()) Urun.belgedenOlustur(belge) else null
@@ -58,5 +69,6 @@ object IlanDeposu {
         fotolar.documents.forEach { batch.delete(it.reference) }
         batch.delete(ref)
         batch.commit().await()
+        IstatistikDeposu.ilanIstatistikleriniSil(ilanId)
     }
 }

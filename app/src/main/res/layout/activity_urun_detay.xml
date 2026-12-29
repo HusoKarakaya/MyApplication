@@ -1,14 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F4F6F3">
+    android:background="@color/arkaplan"
+    android:orientation="vertical">
 
-    <LinearLayout
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/ustCubuk"
+        style="@style/UstCubuk"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical">
+        app:navigationIcon="@drawable/ic_geri"
+        app:title="İlan Detayı" />
 
     <com.google.android.material.progressindicator.LinearProgressIndicator
         android:id="@+id/progressDetay"
@@ -16,226 +20,361 @@
         android:layout_height="wrap_content"
         android:indeterminate="true" />
 
-    <LinearLayout
-        android:id="@+id/layoutDetayIcerik"
+    <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:visibility="invisible"
-        android:padding="24dp">
-
-        <FrameLayout
-            android:layout_width="match_parent"
-            android:layout_height="280dp"
-            android:layout_marginBottom="16dp"
-            android:background="@drawable/foto_yer_tutucu">
-
-            <androidx.viewpager2.widget.ViewPager2
-                android:id="@+id/pagerFotolar"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent" />
-
-            <TextView
-                android:id="@+id/txtFotoSayac"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="bottom|end"
-                android:layout_margin="10dp"
-                android:background="@drawable/etiket_koyu"
-                android:paddingHorizontal="10dp"
-                android:paddingVertical="4dp"
-                android:textColor="#FFFFFF"
-                android:textSize="13sp"
-                android:visibility="gone" />
-        </FrameLayout>
+        android:layout_height="match_parent">
 
         <LinearLayout
+            android:id="@+id/layoutDetayIcerik"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="12dp"
-            android:orientation="horizontal">
+            android:orientation="vertical"
+            android:paddingBottom="24dp"
+            android:visibility="invisible">
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnFavori"
-                style="@style/CerceveliButon"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="8dp"
-                android:layout_weight="1"
-                android:text="Favorilere Ekle"
-                android:visibility="gone" />
+            <!-- Fotoğraflar (kaydırılabilir) -->
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="300dp"
+                android:background="@drawable/foto_yer_tutucu">
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnSikayet"
-                style="@style/Widget.Material3.Button.TextButton"
-                android:layout_width="wrap_content"
+                <androidx.viewpager2.widget.ViewPager2
+                    android:id="@+id/pagerFotolar"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent" />
+
+                <TextView
+                    android:id="@+id/txtFotoSayac"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="bottom|end"
+                    android:layout_margin="12dp"
+                    android:background="@drawable/etiket_koyu"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="4dp"
+                    android:textColor="@color/white"
+                    android:textSize="13sp"
+                    android:visibility="gone" />
+            </FrameLayout>
+
+            <!-- Ürün bilgileri -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Şikâyet Et"
-                android:textColor="@color/hata"
-                android:visibility="gone" />
+                android:layout_marginHorizontal="12dp"
+                android:layout_marginTop="-24dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="18dp">
+
+                    <TextView
+                        android:id="@+id/txtDetayUrunAdi"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Ürün Adı"
+                        android:textAppearance="@style/Yazi.Baslik" />
+
+                    <TextView
+                        android:id="@+id/txtDetayUrunCinsi"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Cinsi"
+                        android:textAppearance="@style/Yazi.Ikincil" />
+
+                    <TextView
+                        android:id="@+id/txtDetayFiyat"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:text="Fiyat"
+                        android:textAppearance="@style/Yazi.Fiyat"
+                        android:textSize="26sp" />
+
+                    <TextView
+                        android:id="@+id/txtDetayKategori"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:drawableStart="@drawable/ic_yaprak"
+                        android:drawablePadding="10dp"
+                        android:drawableTint="@color/yesil"
+                        android:gravity="center_vertical"
+                        android:text="Kategori"
+                        android:textAppearance="@style/Yazi.Govde" />
+
+                    <TextView
+                        android:id="@+id/txtDetayMiktar"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:drawableStart="@drawable/ic_sepet"
+                        android:drawablePadding="10dp"
+                        android:drawableTint="@color/yesil"
+                        android:gravity="center_vertical"
+                        android:text="Miktar"
+                        android:textAppearance="@style/Yazi.Govde" />
+
+                    <TextView
+                        android:id="@+id/txtDetaySehir"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:drawableStart="@drawable/ic_konum"
+                        android:drawablePadding="10dp"
+                        android:drawableTint="@color/yesil"
+                        android:gravity="center_vertical"
+                        android:text="Şehir"
+                        android:textAppearance="@style/Yazi.Govde" />
+
+                    <TextView
+                        android:id="@+id/txtDetayIlanTarihi"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:drawableStart="@drawable/ic_saat"
+                        android:drawablePadding="10dp"
+                        android:drawableTint="@color/yesil"
+                        android:gravity="center_vertical"
+                        android:text="İlan Tarihi"
+                        android:textAppearance="@style/Yazi.Govde" />
+
+                    <TextView
+                        android:id="@+id/txtDetayHal"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:background="@drawable/kart_arkaplan"
+                        android:backgroundTint="@color/bugday_acik"
+                        android:padding="12dp"
+                        android:textAppearance="@style/Yazi.Govde"
+                        android:textColor="@color/bugday_acik_ustu"
+                        android:visibility="gone" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnFavori"
+                            style="@style/CerceveliButon"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="6dp"
+                            android:layout_weight="1"
+                            android:text="Favorilere Ekle"
+                            android:visibility="gone"
+                            app:icon="@drawable/ic_favori"
+                            app:iconGravity="textStart" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnSikayet"
+                            style="@style/MetinButon"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Şikâyet Et"
+                            android:textColor="@color/hata"
+                            android:visibility="gone"
+                            app:icon="@drawable/ic_bayrak"
+                            app:iconTint="@color/hata" />
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Fiyat teklifi (alıcı) / gelen teklifler (satıcı) -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/kartDetayTeklif"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="12dp"
+                android:layout_marginTop="12dp"
+                android:visibility="gone"
+                app:cardBackgroundColor="@color/yesil_acik">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="18dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:drawableStart="@drawable/ic_teklif"
+                            android:drawablePadding="10dp"
+                            android:drawableTint="@color/yesil_acik_ustu"
+                            android:gravity="center_vertical"
+                            android:text="Fiyat teklifi"
+                            android:textAppearance="@style/Yazi.Bolum"
+                            android:textColor="@color/yesil_acik_ustu" />
+
+                        <TextView
+                            android:id="@+id/txtDetayTeklifDurum"
+                            style="@style/Rozet"
+                            android:visibility="gone" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/txtDetayTeklif"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:text="Fiyatta anlaşmak için satıcıya kendi fiyatını önerebilirsin."
+                        android:textAppearance="@style/Yazi.Govde"
+                        android:textColor="@color/yesil_acik_ustu" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnTeklifGeriCek"
+                            style="@style/CerceveliButon"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="6dp"
+                            android:layout_weight="1"
+                            android:text="Geri Çek"
+                            android:visibility="gone" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnTeklifVer"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Teklif Ver"
+                            app:icon="@drawable/ic_teklif"
+                            app:iconGravity="textStart" />
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Açıklama -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="12dp"
+                android:layout_marginTop="12dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="18dp">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Açıklama"
+                        android:textAppearance="@style/Yazi.Bolum" />
+
+                    <TextView
+                        android:id="@+id/txtDetayAciklama"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:lineSpacingExtra="3dp"
+                        android:text="Açıklama"
+                        android:textAppearance="@style/Yazi.Govde" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Satıcı -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="12dp"
+                android:layout_marginTop="12dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="18dp">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Satıcı"
+                        android:textAppearance="@style/Yazi.Bolum" />
+
+                    <TextView
+                        android:id="@+id/txtDetaySatici"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:drawableStart="@drawable/ic_profil"
+                        android:drawablePadding="10dp"
+                        android:drawableTint="@color/yesil"
+                        android:gravity="center_vertical"
+                        android:lineSpacingExtra="2dp"
+                        android:text="Satıcı bilgileri yükleniyor..."
+                        android:textAppearance="@style/Yazi.Govde" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnSaticiProfili"
+                        style="@style/MetinButon"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="Satıcının Profili ve Yorumları"
+                        android:visibility="gone"
+                        app:icon="@drawable/ic_yildiz" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnDetayMesaj"
+                        style="@style/TonluButon"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="Mesaj Gönder"
+                        android:visibility="gone"
+                        app:icon="@drawable/ic_mesaj"
+                        app:iconGravity="textStart" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnSaticiyiAra"
+                            style="@style/CerceveliButon"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="6dp"
+                            android:layout_weight="1"
+                            android:text="Ara"
+                            app:icon="@drawable/ic_telefon"
+                            app:iconGravity="textStart" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnWhatsapp"
+                            style="@style/CerceveliButon"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="6dp"
+                            android:layout_weight="1"
+                            android:text="WhatsApp"
+                            app:icon="@drawable/ic_mesaj"
+                            app:iconGravity="textStart" />
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
-
-        <TextView
-            android:id="@+id/txtDetayUrunAdi"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Ürün Adı"
-            android:textSize="30sp"
-            android:textStyle="bold"
-            android:textColor="#1B5E20"
-            android:layout_marginBottom="18dp"/>
-
-        <TextView
-            android:id="@+id/txtDetayUrunCinsi"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Cinsi"
-            android:textSize="19sp"
-            android:textStyle="bold"
-            android:textColor="#222222"
-            android:layout_marginBottom="10dp"/>
-
-        <TextView
-            android:id="@+id/txtDetayKategori"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Kategori"
-            android:textSize="19sp"
-            android:textStyle="bold"
-            android:textColor="#222222"
-            android:layout_marginBottom="10dp"/>
-
-        <TextView
-            android:id="@+id/txtDetayMiktar"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Miktar"
-            android:textSize="19sp"
-            android:textStyle="bold"
-            android:textColor="#222222"
-            android:layout_marginBottom="10dp"/>
-
-        <TextView
-            android:id="@+id/txtDetaySehir"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Şehir"
-            android:textSize="19sp"
-            android:textStyle="bold"
-            android:textColor="#222222"
-            android:layout_marginBottom="10dp"/>
-
-        <TextView
-            android:id="@+id/txtDetayFiyat"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Fiyat"
-            android:textSize="24sp"
-            android:textStyle="bold"
-            android:textColor="#D84315"
-            android:layout_marginBottom="12dp"/>
-
-        <TextView
-            android:id="@+id/txtDetayHal"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="12dp"
-            android:background="@drawable/kart_arkaplan"
-            android:padding="12dp"
-            android:textColor="@color/metin"
-            android:textSize="15sp"
-            android:visibility="gone"/>
-
-        <TextView
-            android:id="@+id/txtDetayIlanTarihi"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="İlan Tarihi"
-            android:textSize="17sp"
-            android:textStyle="bold"
-            android:textColor="#555555"
-            android:layout_marginBottom="18dp"/>
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Açıklama"
-            android:textSize="20sp"
-            android:textStyle="bold"
-            android:textColor="#333333"
-            android:layout_marginBottom="8dp"/>
-
-        <TextView
-            android:id="@+id/txtDetayAciklama"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Açıklama"
-            android:textSize="18sp"
-            android:textStyle="bold"
-            android:textColor="#222222"
-            android:padding="16dp"
-            android:background="@drawable/kart_arkaplan"/>
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Satıcı Bilgileri"
-            android:textSize="20sp"
-            android:textStyle="bold"
-            android:textColor="#333333"
-            android:layout_marginTop="22dp"
-            android:layout_marginBottom="8dp"/>
-
-        <TextView
-            android:id="@+id/txtDetaySatici"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Satıcı bilgileri yükleniyor..."
-            android:textSize="18sp"
-            android:textStyle="bold"
-            android:textColor="#222222"
-            android:padding="16dp"
-            android:background="@drawable/kart_arkaplan"/>
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnSaticiProfili"
-            style="@style/CerceveliButon"
-            android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:layout_marginTop="10dp"
-            android:text="Satıcının Profili ve Yorumları"
-            android:visibility="gone" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnDetayMesaj"
-            android:layout_width="match_parent"
-            android:layout_height="58dp"
-            android:layout_marginTop="14dp"
-            android:text="Mesaj Gönder"
-            android:textSize="18sp"
-            android:visibility="gone" />
-
-        <Button
-            android:id="@+id/btnSaticiyiAra"
-            android:layout_width="match_parent"
-            android:layout_height="58dp"
-            android:text="Satıcıyı Ara"
-            android:textSize="18sp"
-            android:textStyle="bold"
-            android:textColor="#FFFFFF"
-            android:layout_marginTop="14dp"/>
-
-        <Button
-            android:id="@+id/btnWhatsapp"
-            android:layout_width="match_parent"
-            android:layout_height="58dp"
-            android:text="WhatsApp'tan Yaz"
-            android:textSize="18sp"
-            android:textStyle="bold"
-            android:textColor="#FFFFFF"
-            android:layout_marginTop="10dp"/>
-
-    </LinearLayout>
-    </LinearLayout>
-
-</ScrollView>
+    </ScrollView>
+</LinearLayout>

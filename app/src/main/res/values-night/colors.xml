@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Koyu tema renkleri (isimler values/colors.xml ile aynı) -->
+    <color name="yesil">#8FD48A</color>
+    <color name="yesil_ustu">#003908</color>
+    <color name="yesil_koyu">#A9E3A3</color>
+    <color name="yesil_acik">#1F4D22</color>
+    <color name="yesil_acik_ustu">#C4EEBD</color>
+
+    <color name="bugday">#F2BE55</color>
+    <color name="bugday_ustu">#432C00</color>
+    <color name="bugday_acik">#5E4200</color>
+    <color name="bugday_acik_ustu">#FFE3B0</color>
+
+    <color name="turuncu">#FFB59A</color>
+    <color name="turuncu_ustu">#5C1900</color>
+    <color name="turuncu_acik">#7D2C0C</color>
+    <color name="turuncu_acik_ustu">#FFDBCD</color>
+
+    <color name="arkaplan">#10140F</color>
+    <color name="yuzey">#1B2019</color>
+    <color name="yuzey_ikincil">#262C23</color>
+    <color name="metin">#E2E6DC</color>
+    <color name="metin_ikincil">#B9C3B2</color>
+    <color name="cizgi">#3A4236</color>
+    <color name="hata">#FFB4AB</color>
+    <color name="hata_acik">#690005</color>
+
+    <color name="ust_cubuk">#15241A</color>
+    <color name="ust_cubuk_metin">#E2F2DC</color>
+    <color name="ust_cubuk_ikincil">#A9C9A4</color>
+    <color name="ust_cubuk_gecis">#24452A</color>
+
+    <color name="durum_bekliyor">#5E4200</color>
+    <color name="durum_bekliyor_metin">#FFE3B0</color>
+    <color name="durum_kabul">#1F4D22</color>
+    <color name="durum_kabul_metin">#C4EEBD</color>
+    <color name="durum_red">#690005</color>
+    <color name="durum_red_metin">#FFDAD6</color>
+    <color name="durum_pasif">#33382F</color>
+    <color name="durum_pasif_metin">#C4C9BD</color>
+
+    <color name="grafik_cubuk">#7CC877</color>
+    <color name="grafik_vurgu">#F2BE55</color>
+    <color name="grafik_zemin">#262C23</color>
+    <color name="grafik_dilim_1">#F2BE55</color>
+    <color name="grafik_dilim_2">#7CC877</color>
+    <color name="grafik_dilim_3">#FF8A80</color>
+    <color name="grafik_dilim_4">#8D958A</color>
+
+    <color name="kutu_yesil">#1F4D22</color>
+    <color name="kutu_bugday">#5E4200</color>
+    <color name="kutu_kiremit">#7D2C0C</color>
+    <color name="kutu_mavi">#1C3550</color>
+    <color name="kutu_mavi_ustu">#D6E6F5</color>
+    <color name="kutu_mor">#3A2B52</color>
+    <color name="kutu_mor_ustu">#E8DEF4</color>
+</resources>

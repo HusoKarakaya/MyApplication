@@ -1,3 +1,3 @@
-<resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Koyu modda da aynı açık tema kullanılır (bkz. values/themes.xml). -->
+<resources>
+    <!-- Koyu mod: tema aynı (values/themes.xml), sadece renkler values-night/colors.xml'den gelir. -->
 </resources>

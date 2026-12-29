@@ -2,6 +2,7 @@ package com.example.tarimpazari.ui.mesaj
 
 import com.example.tarimpazari.R
 import com.example.tarimpazari.ortak.TemelActivity
+import com.example.tarimpazari.veri.Teklif
 import com.example.tarimpazari.veri.Urun
 import com.example.tarimpazari.veri.depo.MesajDeposu
 import android.content.Context
@@ -139,6 +140,22 @@ class SohbetActivity : TemelActivity() {
                     .putExtra(EK_SATICI_ID, urun.kullaniciId)
                     .putExtra(EK_KARSI_TARAF, saticiAdi)
             )
+        }
+
+        /**
+         * Teklifler ekranından ilgili sohbeti açmak. Alıcı için sohbet yoksa ilk mesajla açılır;
+         * satıcı sadece alıcının başlattığı sohbete yazabilir.
+         */
+        fun teklifIcinAc(context: Context, teklif: Teklif, benimId: String) {
+            val alici = teklif.aliciId == benimId
+            val intent = Intent(context, SohbetActivity::class.java)
+                .putExtra(EK_SOHBET_ID, MesajDeposu.sohbetId(teklif.ilanId, teklif.aliciId))
+                .putExtra(EK_ILAN_ADI, teklif.ilanAdi)
+                .putExtra(EK_KARSI_TARAF, if (alici) "Satıcı" else teklif.aliciAdi)
+            if (alici) {
+                intent.putExtra(EK_ILAN_ID, teklif.ilanId).putExtra(EK_SATICI_ID, teklif.saticiId)
+            }
+            context.startActivity(intent)
         }
 
         /** Mesajlarım listesinden var olan bir sohbeti açmak. */

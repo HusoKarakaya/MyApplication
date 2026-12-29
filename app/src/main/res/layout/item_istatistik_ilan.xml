@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="?attr/selectableItemBackground"
+    android:orientation="vertical"
+    android:paddingVertical="10dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/txtIstIlanAdi"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="Domates"
+            android:textAppearance="@style/Yazi.Govde"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/txtIstIlanBekleyen"
+            style="@style/Rozet"
+            android:layout_marginStart="8dp"
+            android:text="2 yeni teklif"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/txtIstIlanSayilar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:text="120 görüntülenme · 5 favori · 3 teklif · 2 alıcı"
+        android:textAppearance="@style/Yazi.Ikincil" />
+
+    <TextView
+        android:id="@+id/txtIstIlanEnYuksek"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textAppearance="@style/Yazi.Kucuk"
+        android:textColor="@color/turuncu"
+        android:visibility="gone" />
+</LinearLayout>

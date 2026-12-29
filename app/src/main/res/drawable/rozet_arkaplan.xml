@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Durum rozetlerinin zemini; rengi kodda backgroundTintList ile verilir -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="@color/durum_pasif" />
+    <corners android:radius="12dp" />
+</shape>

@@ -36,6 +36,8 @@
         <activity android:name=".ui.yonetici.YoneticiActivity" />
         <activity android:name=".ui.pazar.HaritaActivity" />
         <activity android:name=".ui.hal.HalFiyatlariActivity" />
+        <activity android:name=".ui.teklif.TekliflerActivity" />
+        <activity android:name=".ui.istatistik.IstatistikActivity" />
         <activity
             android:name=".ui.mesaj.SohbetActivity"
             android:windowSoftInputMode="adjustResize" />

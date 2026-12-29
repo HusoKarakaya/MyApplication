@@ -1,6 +1,7 @@
 package com.example.tarimpazari.veri.depo
 
 import com.google.firebase.firestore.FirebaseFirestore
+import kotlinx.coroutines.tasks.await
 
 /**
  * Satıcının alıcılara gösterilen herkese açık bilgileri (ad soyad + telefon).
@@ -12,6 +13,18 @@ import com.google.firebase.firestore.FirebaseFirestore
 object SaticiProfili {
 
     const val KOLEKSIYON = "saticilar"
+
+    data class Bilgi(val adSoyad: String, val telefon: String)
+
+    /** Satıcının herkese açık bilgileri; belge yoksa null. */
+    suspend fun getir(uid: String): Bilgi? {
+        val belge = FirebaseFirestore.getInstance().collection(KOLEKSIYON).document(uid).get().await()
+        if (!belge.exists()) return null
+        return Bilgi(
+            adSoyad = belge.getString("adSoyad")?.takeIf { it.isNotBlank() } ?: "Belirtilmemiş",
+            telefon = belge.getString("telefon") ?: ""
+        )
+    }
 
     fun veri(adSoyad: String, telefon: String): Map<String, Any> =
         mapOf("adSoyad" to adSoyad, "telefon" to telefon)

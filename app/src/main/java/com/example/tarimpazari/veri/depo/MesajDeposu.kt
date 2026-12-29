@@ -1,6 +1,7 @@
 package com.example.tarimpazari.veri.depo
 
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.Query
@@ -91,6 +92,27 @@ object MesajDeposu {
         batch.commit().await()
     }
 
+    /** Giriş yapan kullanıcının adı (bulunamazsa "Kullanıcı"). */
+    suspend fun adimiGetir(): String = adGetir("kullanicilar", benimId())
+
+    /** Kullanıcının tüm sohbetleri, tek seferlik (istatistikler için). */
+    suspend fun sohbetlerimiGetir(): List<Sohbet> =
+        db.collection(SOHBETLER).whereArrayContains("katilimcilar", benimId()).get().await()
+            .documents.map { sohbeteCevir(it) }
+
+    private fun sohbeteCevir(it: DocumentSnapshot) = Sohbet(
+        id = it.id,
+        ilanId = it.getString("ilanId") ?: "",
+        ilanAdi = it.getString("ilanAdi") ?: "",
+        saticiId = it.getString("saticiId") ?: "",
+        aliciId = it.getString("aliciId") ?: "",
+        saticiAdi = it.getString("saticiAdi") ?: "Satıcı",
+        aliciAdi = it.getString("aliciAdi") ?: "Alıcı",
+        sonMesaj = it.getString("sonMesaj") ?: "",
+        sonTarih = it.getLong("sonTarih") ?: 0L,
+        sonGonderen = it.getString("sonGonderen") ?: ""
+    )
+
     private suspend fun adGetir(koleksiyon: String, uid: String): String = try {
         db.collection(koleksiyon).document(uid).get().await().getString("adSoyad")
             ?.takeIf { it.isNotBlank() } ?: "Kullanıcı"
@@ -132,19 +154,6 @@ object MesajDeposu {
                     onHata()
                     return@addSnapshotListener
                 }
-                onDegisti(sonuc.documents.map {
-                    Sohbet(
-                        id = it.id,
-                        ilanId = it.getString("ilanId") ?: "",
-                        ilanAdi = it.getString("ilanAdi") ?: "",
-                        saticiId = it.getString("saticiId") ?: "",
-                        aliciId = it.getString("aliciId") ?: "",
-                        saticiAdi = it.getString("saticiAdi") ?: "Satıcı",
-                        aliciAdi = it.getString("aliciAdi") ?: "Alıcı",
-                        sonMesaj = it.getString("sonMesaj") ?: "",
-                        sonTarih = it.getLong("sonTarih") ?: 0L,
-                        sonGonderen = it.getString("sonGonderen") ?: ""
-                    )
-                }.sortedByDescending { it.sonTarih })
+                onDegisti(sonuc.documents.map { sohbeteCevir(it) }.sortedByDescending { it.sonTarih })
             }
 }
