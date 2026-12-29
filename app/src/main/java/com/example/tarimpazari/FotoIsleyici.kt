@@ -63,8 +63,9 @@ object FotoIsleyici {
 
         // 1) Önce sadece boyutları oku
         val sinirlar = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        cozucu.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, sinirlar) }
-            ?: throw IOException("Fotoğraf açılamadı")
+        // (inJustDecodeBounds ile decodeStream her zaman null döner; sonuç "sinirlar"a yazılır)
+        val akis = cozucu.openInputStream(uri) ?: throw IOException("Fotoğraf açılamadı")
+        akis.use { BitmapFactory.decodeStream(it, null, sinirlar) }
         if (sinirlar.outWidth <= 0 || sinirlar.outHeight <= 0) throw IOException("Fotoğraf okunamadı")
 
         // 2) Gereğinden büyükse 2'nin katlarıyla küçülterek oku
