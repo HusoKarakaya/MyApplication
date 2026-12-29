@@ -125,11 +125,23 @@
                     style="@style/CerceveliButon"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
+                    android:layout_marginEnd="8dp"
                     android:layout_weight="1"
                     android:ellipsize="end"
                     android:maxLines="1"
                     android:text="En yeni"
                     app:icon="@drawable/ic_sirala" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnHarita"
+                    style="@style/CerceveliButon"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:contentDescription="Haritada gör"
+                    android:minWidth="0dp"
+                    android:paddingHorizontal="14dp"
+                    app:icon="@drawable/ic_harita"
+                    app:iconPadding="0dp" />
             </LinearLayout>
 
             <TextView

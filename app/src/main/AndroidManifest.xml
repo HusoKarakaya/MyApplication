@@ -2,6 +2,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- "Yakınımdaki ilanlar" için il düzeyinde yaklaşık konum yeterli -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+
     <application
         android:name=".TarimPazariApp"
         android:allowBackup="true"
@@ -29,6 +34,7 @@
         <activity android:name=".SaticiActivity" />
         <activity android:name=".MesajlarimActivity" />
         <activity android:name=".YoneticiActivity" />
+        <activity android:name=".HaritaActivity" />
         <activity
             android:name=".SohbetActivity"
             android:windowSoftInputMode="adjustResize" />

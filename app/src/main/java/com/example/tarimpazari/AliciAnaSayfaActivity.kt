@@ -9,6 +9,10 @@ import android.view.View
 import android.widget.Button
 import android.widget.EditText
 import android.widget.TextView
+import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
@@ -39,7 +43,15 @@ class AliciAnaSayfaActivity : TemelActivity() {
     enum class Siralama(val etiket: String) {
         EN_YENI("En yeni"),
         FIYAT_ARTAN("Fiyat (düşükten yükseğe)"),
-        FIYAT_AZALAN("Fiyat (yüksekten düşüğe)")
+        FIYAT_AZALAN("Fiyat (yüksekten düşüğe)"),
+        YAKIN("Bana en yakın")
+    }
+
+    private var kullaniciKonumu: SehirKoordinatlari.Konum? = null
+
+    private val konumIzni = registerForActivityResult(ActivityResultContracts.RequestPermission()) { verildi ->
+        if (verildi) yakinaGoreSirala()
+        else Toast.makeText(this, "Konum izni olmadan yakınlığa göre sıralanamıyor", Toast.LENGTH_LONG).show()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -84,13 +96,31 @@ class AliciAnaSayfaActivity : TemelActivity() {
             MaterialAlertDialogBuilder(this)
                 .setTitle("Sırala")
                 .setSingleChoiceItems(secenekler, siralama.ordinal) { dialog, konum ->
-                    siralama = Siralama.values()[konum]
-                    btnSiralama.text = if (siralama == Siralama.EN_YENI) "En yeni" else
-                        if (siralama == Siralama.FIYAT_ARTAN) "Ucuzdan pahalıya" else "Pahalıdan ucuza"
-                    aramaYap()
                     dialog.dismiss()
+                    val secilen = Siralama.values()[konum]
+                    if (secilen == Siralama.YAKIN) {
+                        if (KonumYardimcisi.izinVarMi(this)) yakinaGoreSirala() else konumIzni.launch(KonumYardimcisi.IZIN)
+                        return@setSingleChoiceItems
+                    }
+                    siralama = secilen
+                    btnSiralama.text = when (siralama) {
+                        Siralama.FIYAT_ARTAN -> "Ucuzdan pahalıya"
+                        Siralama.FIYAT_AZALAN -> "Pahalıdan ucuza"
+                        else -> "En yeni"
+                    }
+                    aramaYap()
                 }
                 .show()
+        }
+
+        findViewById<Button>(R.id.btnHarita).setOnClickListener {
+            startActivity(Intent(this, HaritaActivity::class.java))
+        }
+
+        // Haritadan bir il seçilerek gelindiyse o ili filtrele
+        intent.getStringExtra(EK_SEHIR)?.takeIf { it in Sabitler.SEHIRLER }?.let { sehir ->
+            seciliSehir = sehir
+            btnSehirSec.text = sehir
         }
 
         edtArama.addTextChangedListener(object : TextWatcher {
@@ -167,6 +197,11 @@ class AliciAnaSayfaActivity : TemelActivity() {
             Siralama.EN_YENI -> sonuc.sortedByDescending { it.ilanTarihi }
             Siralama.FIYAT_ARTAN -> sonuc.sortedBy { FiyatYardimcisi.sayiyaCevir(it.fiyat) ?: Double.MAX_VALUE }
             Siralama.FIYAT_AZALAN -> sonuc.sortedByDescending { FiyatYardimcisi.sayiyaCevir(it.fiyat) ?: -1.0 }
+            Siralama.YAKIN -> {
+                val konum = kullaniciKonumu
+                if (konum == null) sonuc
+                else sonuc.sortedBy { KonumYardimcisi.sehreUzaklikKm(konum, it.sehir) ?: Double.MAX_VALUE }
+            }
         }
 
         adapter.listeyiGuncelle(ArrayList(sirali))
@@ -179,7 +214,25 @@ class AliciAnaSayfaActivity : TemelActivity() {
         }
     }
 
+    private fun yakinaGoreSirala() {
+        swipeYenile.isRefreshing = true
+        lifecycleScope.launch {
+            val konum = KonumYardimcisi.konumAl(this@AliciAnaSayfaActivity)
+            swipeYenile.isRefreshing = false
+            if (konum == null) {
+                Toast.makeText(this@AliciAnaSayfaActivity, "Konum alınamadı. Konum servisini açıp tekrar dene.", Toast.LENGTH_LONG).show()
+                return@launch
+            }
+            kullaniciKonumu = konum
+            siralama = Siralama.YAKIN
+            val enYakin = KonumYardimcisi.enYakinSehir(konum)
+            btnSiralama.text = if (enYakin != null) "Yakın: $enYakin" else "Bana en yakın"
+            aramaYap()
+        }
+    }
+
     companion object {
         private const val TUMU = SehirSecici.TUMU
+        const val EK_SEHIR = "sehir"
     }
 }

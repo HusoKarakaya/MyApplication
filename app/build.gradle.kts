@@ -56,5 +56,8 @@ dependencies {
     // Fotoğrafları arka planda çözüp önbellekleyen resim kütüphanesi
     implementation("com.github.bumptech.glide:glide:4.16.0")
 
+    // Harita: OpenStreetMap (API anahtarı ve faturalandırma gerektirmez)
+    implementation("org.osmdroid:osmdroid-android:6.1.20")
+
     testImplementation("junit:junit:4.13.2")
 }
