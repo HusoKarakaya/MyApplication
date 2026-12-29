@@ -49,7 +49,8 @@ dependencies {
     implementation("androidx.coordinatorlayout:coordinatorlayout:1.2.0")
     implementation("androidx.swiperefreshlayout:swiperefreshlayout:1.1.0")
     implementation("androidx.viewpager2:viewpager2:1.1.0")
-    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
+    // lifecycleScope, activity-ktx üzerinden gelen lifecycle-runtime-ktx ile sağlanıyor
+    // (ayrıca daha yeni bir lifecycle sürümü eklemek AndroidX sürümlerini karıştırıyordu).
     implementation("androidx.exifinterface:exifinterface:1.3.7")
 
     // Coroutine'ler ve Firebase Task'larını await() ile beklemek için
