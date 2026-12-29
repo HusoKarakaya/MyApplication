@@ -27,8 +27,11 @@ kotlin {
 }
 
 dependencies {
-    // Firebase (sürümleri BoM belirler)
-    implementation(platform("com.google.firebase:firebase-bom:35.3.0"))
+    // Firebase (sürümleri BoM belirler).
+    // 33.16.0 bilerek seçildi: daha yeni BoM'lar (34+/35+) yeni AndroidX ve Kotlin sürümleri
+    // getiriyor; projedeki Android Gradle eklentisi (8.7.3) ve Kotlin 2.2 ile derlenmiyor.
+    // Bu sürüm Firebase AI Logic'i (firebase-ai 16.2.0) de içeriyor.
+    implementation(platform("com.google.firebase:firebase-bom:33.16.0"))
     implementation("com.google.firebase:firebase-auth")
     implementation("com.google.firebase:firebase-firestore")
     // Yapay zeka ile ilan denetimi (Firebase AI Logic, Gemini Developer API)
