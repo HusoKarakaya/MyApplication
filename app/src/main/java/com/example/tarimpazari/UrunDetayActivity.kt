@@ -15,7 +15,7 @@ import android.graphics.BitmapFactory
 import android.util.Base64
 import android.widget.ImageView
 import android.view.View
-class UrunDetayActivity : AppCompatActivity() {
+class UrunDetayActivity : TemelActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

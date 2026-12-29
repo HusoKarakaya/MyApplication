@@ -9,7 +9,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 
-class UrunlerimActivity : AppCompatActivity() {
+class UrunlerimActivity : TemelActivity() {
 
     lateinit var adapter: UrunlerimAdapter
     lateinit var txtUrunlerimBos: TextView

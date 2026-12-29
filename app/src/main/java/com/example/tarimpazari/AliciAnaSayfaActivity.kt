@@ -17,7 +17,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.firebase.firestore.FirebaseFirestore
 
-class AliciAnaSayfaActivity : AppCompatActivity() {
+class AliciAnaSayfaActivity : TemelActivity() {
 
     lateinit var adapter: UrunAdapter
     lateinit var txtBosListe: TextView

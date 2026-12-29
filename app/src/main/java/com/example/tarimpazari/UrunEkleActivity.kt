@@ -19,7 +19,7 @@ import android.widget.ImageView
 import androidx.activity.result.contract.ActivityResultContracts
 import java.io.ByteArrayOutputStream
 
-class UrunEkleActivity : AppCompatActivity() {
+class UrunEkleActivity : TemelActivity() {
     private var secilenFotoUri: Uri? = null
     private lateinit var imgUrunFoto: ImageView
 

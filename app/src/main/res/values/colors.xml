@@ -2,4 +2,16 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <!-- Tarım Pazarı renk paleti -->
+    <color name="yesil_koyu">#1B5E20</color>
+    <color name="yesil">#2E7D32</color>
+    <color name="yesil_acik">#E8F5E9</color>
+    <color name="turuncu">#D84315</color>
+    <color name="turuncu_acik">#FBE9E7</color>
+    <color name="arkaplan">#F4F6F3</color>
+    <color name="metin">#222222</color>
+    <color name="metin_ikincil">#666666</color>
+    <color name="cizgi">#D6D6D6</color>
+    <color name="hata">#C62828</color>
 </resources>

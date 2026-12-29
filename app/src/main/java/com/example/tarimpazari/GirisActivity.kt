@@ -8,7 +8,7 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.google.firebase.auth.FirebaseAuth
 
-class GirisActivity : AppCompatActivity() {
+class GirisActivity : TemelActivity() {
 
     private lateinit var auth: FirebaseAuth
 

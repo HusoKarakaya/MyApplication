@@ -9,7 +9,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 
-class StokGuncelleActivity : AppCompatActivity() {
+class StokGuncelleActivity : TemelActivity() {
 
     lateinit var adapter: StokAdapter
     lateinit var txtStokBos: TextView

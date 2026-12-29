@@ -10,7 +10,7 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.google.firebase.firestore.FirebaseFirestore
 
-class StokDuzenleActivity : AppCompatActivity() {
+class StokDuzenleActivity : TemelActivity() {
 
     private lateinit var db: FirebaseFirestore
     private var ilanId: String = ""

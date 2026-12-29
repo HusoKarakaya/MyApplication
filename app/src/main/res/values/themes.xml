@@ -1,19 +1,45 @@
-
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
-    <style name="Base.Theme.MyApplication" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
-        <item name="android:textColor">#222222</item>
-        <item name="android:fontFamily">sans</item>
-        <item name="android:editTextColor">#222222</item>
-        <item name="android:textColorHint">#666666</item>
-        <item name="android:buttonStyle">@style/KalinButton</item>
+    <!-- Uygulama açık renk temayla tasarlandığı için koyu mod kapalı (Light tema). -->
+    <style name="Base.Theme.MyApplication" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/yesil</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorPrimaryContainer">@color/yesil_acik</item>
+        <item name="colorOnPrimaryContainer">@color/yesil_koyu</item>
+        <item name="colorSecondary">@color/turuncu</item>
+        <item name="colorOnSecondary">@color/white</item>
+        <item name="colorSecondaryContainer">@color/turuncu_acik</item>
+        <item name="colorOnSecondaryContainer">@color/turuncu</item>
+        <item name="colorError">@color/hata</item>
+        <item name="android:colorBackground">@color/arkaplan</item>
+        <item name="colorSurface">@color/white</item>
+        <item name="colorOnSurface">@color/metin</item>
+
+        <!-- Durum çubuğu arkası (kenardan kenara ekran) -->
+        <item name="android:windowBackground">@color/yesil_koyu</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">false</item>
+
+        <item name="android:textColor">@color/metin</item>
+        <item name="android:editTextColor">@color/metin</item>
+        <item name="android:textColorHint">@color/metin_ikincil</item>
+        <item name="materialButtonStyle">@style/KalinButon</item>
+        <item name="bottomSheetDialogTheme">@style/AltSayfaTemasi</item>
     </style>
 
     <style name="Theme.MyApplication" parent="Base.Theme.MyApplication" />
-    <style name="KalinButton" parent="@android:style/Widget.Button">
+
+    <style name="KalinButon" parent="Widget.Material3.Button">
         <item name="android:textStyle">bold</item>
-        <item name="android:textColor">#FFFFFF</item>
+        <item name="cornerRadius">12dp</item>
+    </style>
+
+    <!-- İkincil (çerçeveli) buton -->
+    <style name="CerceveliButon" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:textStyle">bold</item>
+        <item name="cornerRadius">12dp</item>
+    </style>
+
+    <style name="AltSayfaTemasi" parent="ThemeOverlay.Material3.BottomSheetDialog">
+        <item name="android:windowSoftInputMode">adjustResize</item>
     </style>
 </resources>
