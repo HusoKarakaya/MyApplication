@@ -136,6 +136,17 @@
             android:layout_marginBottom="12dp"/>
 
         <TextView
+            android:id="@+id/txtDetayHal"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="12dp"
+            android:background="@drawable/kart_arkaplan"
+            android:padding="12dp"
+            android:textColor="@color/metin"
+            android:textSize="15sp"
+            android:visibility="gone"/>
+
+        <TextView
             android:id="@+id/txtDetayIlanTarihi"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

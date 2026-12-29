@@ -89,6 +89,7 @@ class UrunDetayActivity : TemelActivity() {
             }
             bilgileriGoster(urun)
             mesajDugmesiniKur(urun)
+            launch { halFiyatiniGoster(urun) }
             icerik.visibility = View.VISIBLE
 
             // Önce elde olan küçük fotoğraf, ardından büyük fotoğraflar
@@ -168,6 +169,20 @@ class UrunDetayActivity : TemelActivity() {
         } catch (e: Exception) {
             txtSatici.text = "Satıcı bilgileri yüklenemedi"
         }
+    }
+
+    /** İzmir Hali'ndeki fiyatla karşılaştırma (ücretsiz açık veri). Bulunamazsa hiçbir şey gösterilmez. */
+    private suspend fun halFiyatiniGoster(urun: Urun) {
+        val bulten = HalFiyatlari.bultenGetir() ?: return
+        val eslesen = HalFiyatlari.eslesenler(bulten, urun.urunAdi, urun.urunCinsi).firstOrNull() ?: return
+        val karsilastirma = HalFiyatlari.karsilastir(eslesen, urun.fiyat, urun.birim)
+        val txt = findViewById<TextView>(R.id.txtDetayHal)
+        txt.text = buildString {
+            append("İzmir Hali (${HalFiyatlari.tarihYazisi(bulten.tarih)}): ${eslesen.ad}\n")
+            append(eslesen.fiyatYazisi())
+            if (karsilastirma != null) append("\n").append(karsilastirma)
+        }
+        txt.visibility = View.VISIBLE
     }
 
     private fun mesajDugmesiniKur(urun: Urun) {

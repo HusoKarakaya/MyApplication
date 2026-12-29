@@ -35,6 +35,7 @@
         <activity android:name=".MesajlarimActivity" />
         <activity android:name=".YoneticiActivity" />
         <activity android:name=".HaritaActivity" />
+        <activity android:name=".HalFiyatlariActivity" />
         <activity
             android:name=".SohbetActivity"
             android:windowSoftInputMode="adjustResize" />

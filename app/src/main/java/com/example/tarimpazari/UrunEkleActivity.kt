@@ -81,6 +81,15 @@ class UrunEkleActivity : TemelActivity() {
 
         SehirSecici.alanaBagla(autoIlanSehir, tumuSecenegi = false)
 
+        // Fiyat belirlerken yardımcı olsun: ürün adı yazılınca İzmir Hali'ndeki güncel fiyatı göster
+        val txtHalOneri = findViewById<TextView>(R.id.txtHalOneri)
+        edtUrunAdi.setOnFocusChangeListener { _, odakta ->
+            if (!odakta) halFiyatiOner(edtUrunAdi.text.toString(), edtUrunCinsi.text.toString(), txtHalOneri)
+        }
+        edtUrunCinsi.setOnFocusChangeListener { _, odakta ->
+            if (!odakta) halFiyatiOner(edtUrunAdi.text.toString(), edtUrunCinsi.text.toString(), txtHalOneri)
+        }
+
         // Döndürmede seçilen fotoğraflar kaybolmasın
         savedInstanceState?.let { kayit ->
             val eski = if (Build.VERSION.SDK_INT >= 33) {
@@ -202,6 +211,24 @@ class UrunEkleActivity : TemelActivity() {
                     .setPositiveButton("Tamam", null)
                     .show()
             }
+        }
+    }
+
+    private fun halFiyatiOner(urunAdi: String, urunCinsi: String, txt: TextView) {
+        if (urunAdi.isBlank()) {
+            txt.visibility = View.GONE
+            return
+        }
+        lifecycleScope.launch {
+            val bulten = HalFiyatlari.bultenGetir() ?: return@launch
+            val eslesen = HalFiyatlari.eslesenler(bulten, urunAdi, urunCinsi).firstOrNull()
+            if (eslesen == null) {
+                txt.visibility = View.GONE
+                return@launch
+            }
+            txt.text = "İzmir Hali'nde ${HalFiyatlari.tarihYazisi(bulten.tarih)} tarihinde ${eslesen.ad}: " +
+                "${eslesen.fiyatYazisi()}. Fiyatını belirlerken yol gösterebilir."
+            txt.visibility = View.VISIBLE
         }
     }
 
