@@ -141,8 +141,11 @@ yalnızca ~60 KB'lık önizleme indirilir.
 
 ## Kullanılan ücretsiz servisler
 
-- **Harita:** OpenStreetMap (osmdroid). Anahtar gerekmez; haritanın altında
-  "© OpenStreetMap katkıcıları" yazısı lisans gereğidir.
+- **Harita:** osmdroid ile CARTO Voyager altlığı (OpenStreetMap verisi). OpenStreetMap'in gönüllü
+  sunucuları uygulamaları "403 Access blocked" ile engellediği için CARTO kullanılıyor; ticari
+  olmayan kullanımda ücretsiz. Anahtarsız da çalışır ama haritada "API key required" filigranı
+  görünür. Filigranı kaldırmak için carto.com'dan ücretsiz anahtar alıp `local.properties`
+  dosyasına `carto.anahtar=ANAHTAR` satırını ekleyin (bu dosya GitHub'a gönderilmez).
 - **Hal fiyatları:** İzmir Büyükşehir Belediyesi Açık Veri Portalı, "Sebze ve Meyve Hal
   Fiyatları" servisi. Anahtar gerekmez. Türkiye geneli için ücretsiz ve güvenilir bir servis
   bulunmadığından İzmir Hali referans alınır.

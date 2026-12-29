@@ -1,6 +1,7 @@
 package com.example.tarimpazari.ui.pazar
 
 import com.example.tarimpazari.R
+import com.example.tarimpazari.ortak.HaritaKaynagi
 import com.example.tarimpazari.ortak.HataYardimcisi
 import com.example.tarimpazari.ortak.KonumYardimcisi
 import com.example.tarimpazari.ortak.SehirKoordinatlari
@@ -17,7 +18,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
 import org.osmdroid.config.Configuration
-import org.osmdroid.tileprovider.tilesource.TileSourceFactory
 import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.CopyrightOverlay
@@ -26,7 +26,7 @@ import java.io.File
 
 /**
  * İlanların haritası: her ilde kaç ilan olduğunu gösterir, "Konumum" ile en yakın illeri listeler.
- * Harita OpenStreetMap'ten gelir (osmdroid): API anahtarı ve faturalandırma gerektirmez.
+ * Harita CARTO Voyager altlığından gelir (OpenStreetMap verisi, osmdroid ile): faturalandırma gerektirmez.
  */
 class HaritaActivity : TemelActivity() {
 
@@ -50,8 +50,8 @@ class HaritaActivity : TemelActivity() {
         // osmdroid ayarları: OpenStreetMap kuralları gereği uygulama kendini tanıtmalı;
         // harita parçaları uygulamanın kendi önbellek klasöründe tutulur (depolama izni gerekmez).
         val ayar = Configuration.getInstance()
-        // OpenStreetMap genel adlı istemcileri engelleyebildiği için uygulamayı adıyla tanıtıyoruz.
-        ayar.userAgentValue = "TarimPazari-Android/1.3 ($packageName)"
+        // Harita sunucusu istemciyi tanıyabilsin diye uygulama kendini adıyla tanıtır.
+        ayar.userAgentValue = "TarimPazari-Android/1.3 (+https://github.com/HusoKarakaya/MyApplication)"
         ayar.osmdroidBasePath = File(cacheDir, "osmdroid")
         ayar.osmdroidTileCache = File(ayar.osmdroidBasePath, "tiles")
 
@@ -63,7 +63,7 @@ class HaritaActivity : TemelActivity() {
         kartAciklama = findViewById(R.id.txtHaritaKartAciklama)
         btnKartIlanlar = findViewById(R.id.btnHaritaIlanlar)
 
-        harita.setTileSource(TileSourceFactory.MAPNIK)
+        harita.setTileSource(HaritaKaynagi.olustur(this))
         harita.setMultiTouchControls(true)
         harita.minZoomLevel = 5.0
         harita.controller.setZoom(6.0)

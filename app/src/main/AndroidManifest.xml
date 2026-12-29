@@ -18,6 +18,10 @@
         android:supportsRtl="true"
 
         android:theme="@style/Theme.MyApplication">
+        <!-- Harita için isteğe bağlı CARTO anahtarı (local.properties > carto.anahtar) -->
+        <meta-data
+            android:name="carto_anahtari"
+            android:value="${cartoAnahtari}" />
         <activity android:name=".ui.satici.UrunEkleActivity" />
         <activity android:name=".ui.pazar.AliciAnaSayfaActivity" />
         <activity android:name=".ui.satici.CiftciPanelActivity" />

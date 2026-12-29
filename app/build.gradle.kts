@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -14,6 +16,13 @@ android {
         targetSdk = 36
         versionCode = 4
         versionName = "1.3"
+
+        // Harita için isteğe bağlı CARTO anahtarı: local.properties dosyasına
+        // carto.anahtar=... satırı eklenir (bu dosya GitHub'a gönderilmez).
+        val yerel = Properties()
+        val yerelDosya = rootProject.file("local.properties")
+        if (yerelDosya.exists()) yerelDosya.inputStream().use { yerel.load(it) }
+        manifestPlaceholders["cartoAnahtari"] = yerel.getProperty("carto.anahtar", "")
     }
 
     compileOptions {
