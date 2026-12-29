@@ -3,30 +3,43 @@ package com.example.tarimpazari
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
+import android.view.LayoutInflater
 import android.view.View
-import android.widget.AdapterView
-import android.widget.ArrayAdapter
-import android.widget.AutoCompleteTextView
 import android.widget.Button
 import android.widget.EditText
-import android.widget.LinearLayout
-import android.widget.Spinner
 import android.widget.TextView
-import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+import com.google.android.material.chip.Chip
+import com.google.android.material.chip.ChipGroup
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.Query
 
 class AliciAnaSayfaActivity : TemelActivity() {
 
-    lateinit var adapter: UrunAdapter
-    lateinit var txtBosListe: TextView
-    lateinit var edtArama: EditText
-    lateinit var spinnerAliciKategori: Spinner
-    lateinit var autoSehir: AutoCompleteTextView
+    private lateinit var adapter: UrunAdapter
+    private lateinit var edtArama: EditText
+    private lateinit var swipeYenile: SwipeRefreshLayout
+    private lateinit var txtSonucSayisi: TextView
+    private lateinit var btnSehirSec: Button
+    private lateinit var btnSiralama: Button
+    private lateinit var listeDurumu: ListeDurumu
 
     private lateinit var db: FirebaseFirestore
     private val tumIlanlar = ArrayList<Urun>()
+
+    private var seciliKategori = TUMU
+    private var seciliSehir = TUMU
+    private var siralama = Siralama.EN_YENI
+    private var ilkYukleme = true
+
+    enum class Siralama(val etiket: String) {
+        EN_YENI("En yeni"),
+        FIYAT_ARTAN("Fiyat (düşükten yükseğe)"),
+        FIYAT_AZALAN("Fiyat (yüksekten düşüğe)")
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -35,174 +48,133 @@ class AliciAnaSayfaActivity : TemelActivity() {
         db = FirebaseFirestore.getInstance()
 
         edtArama = findViewById(R.id.edtArama)
-        txtBosListe = findViewById(R.id.txtBosListe)
-        spinnerAliciKategori = findViewById(R.id.spinnerAliciKategori)
-        autoSehir = findViewById(R.id.autoSehir)
-
-        val btnFiltrele = findViewById<Button>(R.id.btnFiltrele)
-        val btnFiltreTemizle = findViewById<Button>(R.id.btnFiltreTemizle)
-        val layoutFiltreler = findViewById<LinearLayout>(R.id.layoutFiltreler)
+        swipeYenile = findViewById(R.id.swipeYenile)
+        txtSonucSayisi = findViewById(R.id.txtSonucSayisi)
+        btnSehirSec = findViewById(R.id.btnSehirSec)
+        btnSiralama = findViewById(R.id.btnSiralama)
+        listeDurumu = ListeDurumu(findViewById(R.id.layoutBosDurum))
         val recyclerUrunler = findViewById<RecyclerView>(R.id.recyclerUrunler)
 
         recyclerUrunler.layoutManager = LinearLayoutManager(this)
         adapter = UrunAdapter(ArrayList())
         recyclerUrunler.adapter = adapter
 
-        val kategoriler = arrayOf("Tümü", "Sebze", "Meyve", "Tahıl", "Bakliyat", "Diğer")
-        val kategoriAdapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, kategoriler)
-        kategoriAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-        spinnerAliciKategori.adapter = kategoriAdapter
+        swipeYenile.setColorSchemeResources(R.color.yesil)
+        // Liste aşağı kaydırılmışken yenileme tetiklenmesin
+        swipeYenile.setOnChildScrollUpCallback { _, _ -> recyclerUrunler.canScrollVertically(-1) }
+        swipeYenile.setOnRefreshListener { ilanlariFirebaseDenCek() }
 
-        spinnerAliciKategori.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
-                aramaYap(edtArama.text.toString())
+        kategoriCipleriniKur()
+
+        btnSehirSec.setOnClickListener {
+            SehirSecici.goster(this, tumuSecenegi = true) { secilen ->
+                seciliSehir = secilen
+                btnSehirSec.text = if (secilen == TUMU) "Şehir: Tümü" else secilen
+                aramaYap()
             }
-
-            override fun onNothingSelected(parent: AdapterView<*>?) {}
         }
 
-        val sehirler = arrayOf(
-            "Tümü",
-            "Adana", "Adıyaman", "Afyonkarahisar", "Ağrı", "Amasya",
-            "Ankara", "Antalya", "Artvin", "Aydın", "Balıkesir",
-            "Bilecik", "Bingöl", "Bitlis", "Bolu", "Burdur",
-            "Bursa", "Çanakkale", "Çankırı", "Çorum", "Denizli",
-            "Diyarbakır", "Edirne", "Elazığ", "Erzincan", "Erzurum",
-            "Eskişehir", "Gaziantep", "Giresun", "Gümüşhane", "Hakkari",
-            "Hatay", "Isparta", "Mersin", "İstanbul", "İzmir",
-            "Kars", "Kastamonu", "Kayseri", "Kırklareli", "Kırşehir",
-            "Kocaeli", "Konya", "Kütahya", "Malatya", "Manisa",
-            "Kahramanmaraş", "Mardin", "Muğla", "Muş", "Nevşehir",
-            "Niğde", "Ordu", "Rize", "Sakarya", "Samsun",
-            "Siirt", "Sinop", "Sivas", "Tekirdağ", "Tokat",
-            "Trabzon", "Tunceli", "Şanlıurfa", "Uşak", "Van",
-            "Yozgat", "Zonguldak", "Aksaray", "Bayburt", "Karaman",
-            "Kırıkkale", "Batman", "Şırnak", "Bartın", "Ardahan",
-            "Iğdır", "Yalova", "Karabük", "Kilis", "Osmaniye", "Düzce"
-        )
-
-        val sehirAdapter = ArrayAdapter(this, android.R.layout.simple_dropdown_item_1line, sehirler)
-        autoSehir.setAdapter(sehirAdapter)
-        autoSehir.threshold = 0
-
-        autoSehir.setOnClickListener {
-            autoSehir.showDropDown()
+        btnSiralama.setOnClickListener {
+            val secenekler = Siralama.values().map { it.etiket }.toTypedArray()
+            MaterialAlertDialogBuilder(this)
+                .setTitle("Sırala")
+                .setSingleChoiceItems(secenekler, siralama.ordinal) { dialog, konum ->
+                    siralama = Siralama.values()[konum]
+                    btnSiralama.text = if (siralama == Siralama.EN_YENI) "En yeni" else
+                        if (siralama == Siralama.FIYAT_ARTAN) "Ucuzdan pahalıya" else "Pahalıdan ucuza"
+                    aramaYap()
+                    dialog.dismiss()
+                }
+                .show()
         }
-
-        autoSehir.setOnItemClickListener { _, _, _, _ ->
-            aramaYap(edtArama.text.toString())
-        }
-
-        autoSehir.addTextChangedListener(object : TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
-
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
-                aramaYap(edtArama.text.toString())
-            }
-
-            override fun afterTextChanged(s: Editable?) {}
-        })
 
         edtArama.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
-
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
-                aramaYap(s.toString())
-            }
-
-            override fun afterTextChanged(s: Editable?) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+            override fun afterTextChanged(s: Editable?) = aramaYap()
         })
-
-        btnFiltrele.setOnClickListener {
-            if (layoutFiltreler.visibility == View.GONE) {
-                layoutFiltreler.visibility = View.VISIBLE
-                btnFiltreTemizle.visibility = View.VISIBLE
-                btnFiltrele.text = "Filtreleri Gizle"
-            } else {
-                layoutFiltreler.visibility = View.GONE
-                btnFiltreTemizle.visibility = View.GONE
-                btnFiltrele.text = "Filtrele"
-            }
-        }
-
-        btnFiltreTemizle.setOnClickListener {
-            edtArama.setText("")
-            spinnerAliciKategori.setSelection(0)
-            autoSehir.setText("")
-            aramaYap("")
-        }
 
         ilanlariFirebaseDenCek()
     }
 
     override fun onResume() {
         super.onResume()
-        if (::db.isInitialized) {
-            ilanlariFirebaseDenCek()
+        // İlk açılışta onCreate zaten yüklüyor; geri dönüldüğünde (ör. ilan silindiyse) yenile
+        if (!ilkYukleme) ilanlariFirebaseDenCek()
+        ilkYukleme = false
+    }
+
+    private fun kategoriCipleriniKur() {
+        val grup = findViewById<ChipGroup>(R.id.chipKategoriler)
+        (listOf(TUMU) + Sabitler.KATEGORILER).forEach { kategori ->
+            val cip = LayoutInflater.from(this).inflate(R.layout.item_kategori_chip, grup, false) as Chip
+            cip.id = View.generateViewId()
+            cip.text = kategori
+            cip.isChecked = kategori == TUMU
+            cip.setOnCheckedChangeListener { _, secili ->
+                if (secili) {
+                    seciliKategori = kategori
+                    aramaYap()
+                }
+            }
+            grup.addView(cip)
         }
     }
 
-    fun ilanlariFirebaseDenCek() {
-        db.collection("ilanlar")
-            .orderBy("ilanTarihi", com.google.firebase.firestore.Query.Direction.DESCENDING)
+    private fun ilanlariFirebaseDenCek() {
+        swipeYenile.isRefreshing = true
+        db.collection(IlanDeposu.ILANLAR)
+            .orderBy("ilanTarihi", Query.Direction.DESCENDING)
             .get()
             .addOnSuccessListener { sonuc ->
-
+                swipeYenile.isRefreshing = false
                 tumIlanlar.clear()
-
                 for (document in sonuc) {
-                    val urun = Urun.belgedenOlustur(document)
-
-                    tumIlanlar.add(urun)
+                    tumIlanlar.add(Urun.belgedenOlustur(document))
                 }
-
-                aramaYap(edtArama.text.toString())
+                aramaYap()
             }
             .addOnFailureListener {
-                txtBosListe.text = "İlanlar yüklenemedi"
-                txtBosListe.visibility = View.VISIBLE
+                swipeYenile.isRefreshing = false
+                if (tumIlanlar.isEmpty()) {
+                    adapter.listeyiGuncelle(ArrayList())
+                    txtSonucSayisi.text = ""
+                    listeDurumu.hata("İlanlar yüklenemedi") { ilanlariFirebaseDenCek() }
+                }
             }
     }
 
-    fun aramaYap(kelime: String) {
+    private fun aramaYap() {
+        val aranan = MetinYardimcisi.aramaIcinDuzenle(edtArama.text?.toString() ?: "")
 
-        val arananKelime = MetinYardimcisi.aramaIcinDuzenle(kelime)
-        val seciliKategori = spinnerAliciKategori.selectedItem.toString()
-        val seciliSehir = autoSehir.text.toString().trim()
-
-        val filtrelenmisListe = ArrayList<Urun>()
-
-        for (urun in tumIlanlar) {
-
-            val aramaUygun =
-                MetinYardimcisi.aramaIcinDuzenle(urun.urunAdi).contains(arananKelime) ||
-                        MetinYardimcisi.aramaIcinDuzenle(urun.urunCinsi).contains(arananKelime) ||
-                        MetinYardimcisi.aramaIcinDuzenle(urun.sehir).contains(arananKelime)
-
-            val kategoriUygun =
-                seciliKategori == "Tümü" || urun.kategori == seciliKategori
-
-            val sehirUygun =
-                seciliSehir.isBlank() ||
-                        seciliSehir == "Tümü" ||
-                        MetinYardimcisi.aramaIcinDuzenle(urun.sehir)
-                            .contains(MetinYardimcisi.aramaIcinDuzenle(seciliSehir))
-
-            if (aramaUygun && kategoriUygun && sehirUygun) {
-                filtrelenmisListe.add(urun)
-            }
+        val sonuc = tumIlanlar.filter { urun ->
+            val aramaUygun = aranan.isBlank() ||
+                MetinYardimcisi.aramaIcinDuzenle(urun.urunAdi).contains(aranan) ||
+                MetinYardimcisi.aramaIcinDuzenle(urun.urunCinsi).contains(aranan) ||
+                MetinYardimcisi.aramaIcinDuzenle(urun.sehir).contains(aranan)
+            val kategoriUygun = seciliKategori == TUMU || urun.kategori == seciliKategori
+            val sehirUygun = seciliSehir == TUMU ||
+                MetinYardimcisi.aramaIcinDuzenle(urun.sehir) == MetinYardimcisi.aramaIcinDuzenle(seciliSehir)
+            aramaUygun && kategoriUygun && sehirUygun
         }
 
-        adapter.listeyiGuncelle(filtrelenmisListe)
-        bosListeKontrol(filtrelenmisListe)
+        val sirali = when (siralama) {
+            Siralama.EN_YENI -> sonuc.sortedByDescending { it.ilanTarihi }
+            Siralama.FIYAT_ARTAN -> sonuc.sortedBy { FiyatYardimcisi.sayiyaCevir(it.fiyat) ?: Double.MAX_VALUE }
+            Siralama.FIYAT_AZALAN -> sonuc.sortedByDescending { FiyatYardimcisi.sayiyaCevir(it.fiyat) ?: -1.0 }
+        }
+
+        adapter.listeyiGuncelle(ArrayList(sirali))
+        txtSonucSayisi.text = if (tumIlanlar.isEmpty()) "" else "${sirali.size} ilan"
+
+        when {
+            sirali.isNotEmpty() -> listeDurumu.gizle()
+            tumIlanlar.isEmpty() -> listeDurumu.bos("Henüz ilan yok", "Çiftçiler ilan verdikçe burada görünecek.")
+            else -> listeDurumu.bos("Aramanıza uygun ilan bulunamadı", "Filtreleri değiştirmeyi deneyin.")
+        }
     }
 
-    fun bosListeKontrol(liste: ArrayList<Urun>) {
-        if (liste.isEmpty()) {
-            txtBosListe.text = "İlan bulunamadı"
-            txtBosListe.visibility = View.VISIBLE
-        } else {
-            txtBosListe.visibility = View.GONE
-        }
+    companion object {
+        private const val TUMU = SehirSecici.TUMU
     }
 }

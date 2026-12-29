@@ -6,6 +6,7 @@ import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 
@@ -13,6 +14,7 @@ class StokGuncelleActivity : TemelActivity() {
 
     lateinit var adapter: StokAdapter
     lateinit var txtStokBos: TextView
+    private lateinit var swipe: SwipeRefreshLayout
 
     private lateinit var auth: FirebaseAuth
     private lateinit var db: FirebaseFirestore
@@ -30,6 +32,9 @@ class StokGuncelleActivity : TemelActivity() {
         txtStokBos = findViewById(R.id.txtStokBos)
 
         recyclerStokUrunler.layoutManager = LinearLayoutManager(this)
+        swipe = findViewById(R.id.swipeStok)
+        swipe.setColorSchemeResources(R.color.yesil)
+        swipe.setOnRefreshListener { ilanlariGetir() }
 
         adapter = StokAdapter(ilanListesi)
         recyclerStokUrunler.adapter = adapter
@@ -54,10 +59,12 @@ class StokGuncelleActivity : TemelActivity() {
             return
         }
 
+        swipe.isRefreshing = true
         db.collection("ilanlar")
             .whereEqualTo("kullaniciId", kullaniciId)
             .get()
             .addOnSuccessListener { sonuc ->
+                swipe.isRefreshing = false
 
                 ilanListesi.clear()
 
@@ -66,6 +73,7 @@ class StokGuncelleActivity : TemelActivity() {
 
                     ilanListesi.add(urun)
                 }
+                ilanListesi.sortByDescending { it.ilanTarihi }
 
                 adapter.notifyDataSetChanged()
 
@@ -77,7 +85,8 @@ class StokGuncelleActivity : TemelActivity() {
                 }
             }
             .addOnFailureListener {
-                txtStokBos.text = "İlanlar yüklenemedi"
+                swipe.isRefreshing = false
+                txtStokBos.text = "İlanlar yüklenemedi. Yenilemek için aşağı çekin."
                 txtStokBos.visibility = View.VISIBLE
             }
     }

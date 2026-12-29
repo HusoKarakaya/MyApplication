@@ -52,11 +52,18 @@ class KayitActivity : TemelActivity() {
                 return@setOnClickListener
             }
 
+            btnKayitOl.isEnabled = false
+            btnKayitOl.text = "Hesap oluşturuluyor..."
+            val butonuAc = {
+                btnKayitOl.isEnabled = true
+                btnKayitOl.text = "Kayıt Ol"
+            }
             auth.createUserWithEmailAndPassword(email, sifre)
                 .addOnSuccessListener {
                     val kullaniciId = auth.currentUser?.uid
 
                     if (kullaniciId == null) {
+                        butonuAc()
                         Toast.makeText(this, "Kullanıcı bilgisi alınamadı", Toast.LENGTH_SHORT).show()
                         return@addOnSuccessListener
                     }
@@ -87,10 +94,12 @@ class KayitActivity : TemelActivity() {
                             finish()
                         }
                         .addOnFailureListener {
+                            butonuAc()
                             Toast.makeText(this, "Kullanıcı bilgileri kaydedilemedi", Toast.LENGTH_SHORT).show()
                         }
                 }
                 .addOnFailureListener {
+                    butonuAc()
                     Toast.makeText(
                         this,
                         "Kayıt başarısız: ${it.localizedMessage}",

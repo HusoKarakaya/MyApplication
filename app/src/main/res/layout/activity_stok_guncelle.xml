@@ -5,7 +5,8 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:padding="24dp"
+    android:paddingHorizontal="16dp"
+    android:paddingTop="20dp"
     android:background="#F4F6F3">
 
     <TextView
@@ -27,11 +28,17 @@
         android:visibility="gone"
         android:layout_marginBottom="12dp"/>
 
-    <androidx.recyclerview.widget.RecyclerView
-        android:padding="4dp"
-        android:clipToPadding="false"
-        android:id="@+id/recyclerStokUrunler"
+    <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+        android:id="@+id/swipeStok"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"/>
+        android:layout_height="match_parent">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/recyclerStokUrunler"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:padding="4dp" />
+    </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
 </LinearLayout>

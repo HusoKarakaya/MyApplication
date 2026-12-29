@@ -1,139 +1,152 @@
 <?xml version="1.0" encoding="utf-8"?>
-
-<LinearLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<!--
+    Arama ve filtre alanı listeyle birlikte yukarı kayar (AppBarLayout + scroll bayrakları);
+    liste aşağı çekilince yenilenir. Eskiden her şey sabit bir LinearLayout içindeydi ve
+    filtreler açılınca liste ekranda neredeyse hiç yer kalmıyordu.
+-->
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:padding="24dp"
-    android:background="#F4F6F3">
+    android:background="@color/arkaplan">
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="150dp"
-        android:orientation="vertical"
-        android:gravity="center"
-        android:background="#2E7D32"
-        android:padding="20dp"
-        android:layout_marginBottom="20dp">
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="🛒"
-            android:textSize="46sp"
-            android:layout_marginBottom="4dp"/>
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Pazar Yeri"
-            android:textSize="30sp"
-            android:textStyle="bold"
-            android:textColor="#FFFFFF"/>
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Taze ürünleri kolayca bulun"
-            android:textSize="16sp"
-            android:textColor="#E8F5E9"
-            android:layout_marginTop="4dp"/>
-
-    </LinearLayout>
-
-    <EditText
-        android:id="@+id/edtArama"
-        android:layout_width="match_parent"
-        android:layout_height="55dp"
-        android:hint="Ürün adı yazınız"
-        android:padding="12dp"
-        android:background="#FFFFFF"
-        android:layout_marginBottom="16dp"/>
-    <TextView
+    <com.google.android.material.appbar.AppBarLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Ürün adı yazarak arama yapabilir veya filtreleri kullanabilirsiniz."
-        android:textSize="15sp"
-        android:textColor="#666666"
-        android:gravity="center"
-        android:padding="12dp"
-        android:background="@drawable/kart_arkaplan"
-        android:layout_marginBottom="12dp"/>
-    <Button
-        android:id="@+id/btnFiltrele"
-        android:layout_width="match_parent"
-        android:layout_height="55dp"
-        android:text="Filtrele"
-        android:textSize="18sp"
-        android:layout_marginBottom="12dp"/>
+        android:background="@color/arkaplan"
+        app:elevation="0dp"
+        app:liftOnScroll="false">
 
-    <LinearLayout
-        android:id="@+id/layoutFiltreler"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:visibility="gone"
-        android:layout_marginBottom="12dp">
-
-        <TextView
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Kategori Seçiniz"
-            android:textSize="16sp"
-            android:textStyle="bold"
-            android:layout_marginBottom="6dp"/>
+            android:orientation="vertical"
+            android:paddingHorizontal="16dp"
+            android:paddingTop="16dp"
+            android:paddingBottom="4dp"
+            app:layout_scrollFlags="scroll|enterAlways|snap">
 
-        <Spinner
-            android:id="@+id/spinnerAliciKategori"
-            android:layout_width="match_parent"
-            android:layout_height="55dp"
-            android:layout_marginBottom="12dp"/>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/baslik_arkaplan"
+                android:orientation="vertical"
+                android:paddingHorizontal="20dp"
+                android:paddingVertical="16dp">
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Şehir Seçiniz"
-            android:textSize="16sp"
-            android:textStyle="bold"
-            android:layout_marginBottom="6dp"/>
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Pazar Yeri"
+                    android:textColor="#FFFFFF"
+                    android:textSize="26sp"
+                    android:textStyle="bold" />
 
-        <AutoCompleteTextView
-            android:id="@+id/autoSehir"
-            android:layout_width="match_parent"
-            android:layout_height="55dp"
-            android:hint="Şehir yazınız veya seçiniz"
-            android:padding="12dp"
-            android:background="#FFFFFF"/>
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="Taze ürünleri üreticisinden bulun"
+                    android:textColor="@color/yesil_acik"
+                    android:textSize="15sp" />
+            </LinearLayout>
 
-    </LinearLayout>
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:hint="Ürün, cins veya şehir ara"
+                app:boxBackgroundColor="#FFFFFF"
+                app:endIconMode="clear_text"
+                app:startIconDrawable="@drawable/ic_ara">
 
-    <Button
-        android:id="@+id/btnFiltreTemizle"
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/edtArama"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:imeOptions="actionSearch"
+                    android:inputType="text"
+                    android:maxLines="1" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:scrollbars="none">
+
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/chipKategoriler"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    app:selectionRequired="true"
+                    app:singleLine="true"
+                    app:singleSelection="true" />
+            </HorizontalScrollView>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnSehirSec"
+                    style="@style/CerceveliButon"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="8dp"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="Şehir: Tümü"
+                    app:icon="@drawable/ic_konum" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnSiralama"
+                    style="@style/CerceveliButon"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="En yeni"
+                    app:icon="@drawable/ic_sirala" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/txtSonucSayisi"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:textColor="@color/metin_ikincil"
+                android:textSize="14sp" />
+        </LinearLayout>
+    </com.google.android.material.appbar.AppBarLayout>
+
+    <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+        android:id="@+id/swipeYenile"
         android:layout_width="match_parent"
-        android:layout_height="55dp"
-        android:text="Filtreleri Temizle"
-        android:textSize="16sp"
-        android:visibility="gone"
-        android:layout_marginBottom="12dp"/>
-    <TextView
-        android:id="@+id/txtBosListe"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="İlan bulunamadı"
-        android:textSize="18sp"
-        android:textColor="#777777"
-        android:gravity="center"
-        android:visibility="gone"
-        android:layout_marginBottom="12dp"/>
+        android:layout_height="match_parent"
+        app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
-    <androidx.recyclerview.widget.RecyclerView
-        android:padding="4dp"
-        android:clipToPadding="false"
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
 
-        android:id="@+id/recyclerUrunler"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"/>
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/recyclerUrunler"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clipToPadding="false"
+                android:paddingHorizontal="6dp"
+                android:paddingBottom="24dp" />
 
-</LinearLayout>
+            <include
+                android:id="@+id/layoutBosDurum"
+                layout="@layout/bos_durum" />
+        </FrameLayout>
+    </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

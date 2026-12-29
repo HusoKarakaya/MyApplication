@@ -41,7 +41,7 @@ class StokAdapter(
         holder.txtKategori.text = "Kategori: ${urun.kategori}"
         holder.txtMiktar.text = "Miktar: ${urun.miktar} ${urun.birim}"
         holder.txtSehir.text = "Şehir: ${urun.sehir}"
-        holder.txtFiyat.text = "Fiyat: ${urun.fiyat} TL"
+        holder.txtFiyat.text = "${urun.fiyat} TL / ${urun.birim}"
         holder.txtIlanTarihi.text = if (urun.ilanTarihi != 0L) {
             "İlan Tarihi: " + SimpleDateFormat("dd.MM.yyyy", Locale.getDefault()).format(Date(urun.ilanTarihi))
         } else {

@@ -41,7 +41,7 @@ class UrunAdapter(
         holder.txtKategori.text = "Kategori: ${urun.kategori}"
         holder.txtMiktar.text = "Miktar: ${urun.miktar} ${urun.birim}"
         holder.txtSehir.text = "Şehir: ${urun.sehir}"
-        holder.txtFiyat.text = "Fiyat: ${urun.fiyat} TL"
+        holder.txtFiyat.text = "${urun.fiyat} TL / ${urun.birim}"
         if (urun.ilanTarihi != 0L) {
             val tarihFormat = SimpleDateFormat("dd.MM.yyyy", Locale.getDefault())
             val tarihYazisi = tarihFormat.format(Date(urun.ilanTarihi))

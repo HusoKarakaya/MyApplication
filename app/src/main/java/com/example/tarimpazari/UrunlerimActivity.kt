@@ -9,6 +9,7 @@ import kotlinx.coroutines.launch
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 
@@ -16,6 +17,7 @@ class UrunlerimActivity : TemelActivity() {
 
     lateinit var adapter: UrunlerimAdapter
     lateinit var txtUrunlerimBos: TextView
+    private lateinit var swipe: SwipeRefreshLayout
 
     private lateinit var auth: FirebaseAuth
     private lateinit var db: FirebaseFirestore
@@ -33,6 +35,9 @@ class UrunlerimActivity : TemelActivity() {
         txtUrunlerimBos = findViewById(R.id.txtUrunlerimBos)
 
         recyclerUrunlerim.layoutManager = LinearLayoutManager(this)
+        swipe = findViewById(R.id.swipeUrunlerim)
+        swipe.setColorSchemeResources(R.color.yesil)
+        swipe.setOnRefreshListener { ilanlarimiFirebaseDenCek() }
 
         adapter = UrunlerimAdapter(benimIlanlarim) { urun -> ilaniSil(urun) }
         recyclerUrunlerim.adapter = adapter
@@ -58,24 +63,29 @@ class UrunlerimActivity : TemelActivity() {
             return
         }
 
+        swipe.isRefreshing = true
         db.collection("ilanlar")
             .whereEqualTo("kullaniciId", kullaniciId)
             .get()
             .addOnSuccessListener { sonuc ->
+                swipe.isRefreshing = false
 
                 benimIlanlarim.clear()
+                // En yeni ilan en üstte
 
                 for (document in sonuc) {
                     val urun = Urun.belgedenOlustur(document)
 
                     benimIlanlarim.add(urun)
                 }
+                benimIlanlarim.sortByDescending { it.ilanTarihi }
 
                 adapter.notifyDataSetChanged()
                 bosListeKontrol()
             }
             .addOnFailureListener {
-                txtUrunlerimBos.text = "İlanlar yüklenemedi"
+                swipe.isRefreshing = false
+                txtUrunlerimBos.text = "İlanlar yüklenemedi. Yenilemek için aşağı çekin."
                 txtUrunlerimBos.visibility = View.VISIBLE
             }
     }

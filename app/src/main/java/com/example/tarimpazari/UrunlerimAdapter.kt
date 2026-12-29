@@ -42,7 +42,7 @@ class UrunlerimAdapter(
         holder.txtKategori.text = "Kategori: ${urun.kategori}"
         holder.txtMiktar.text = "Miktar: ${urun.miktar} ${urun.birim}"
         holder.txtSehir.text = "Şehir: ${urun.sehir}"
-        holder.txtFiyat.text = "Fiyat: ${urun.fiyat} TL"
+        holder.txtFiyat.text = "${urun.fiyat} TL / ${urun.birim}"
 
         // Hata düzeltmesi: fotoğraf eskiden tıklama dinleyicisinin içinde (yani sadece
         // karta tıklanınca) yükleniyordu; bu yüzden Ürünlerim'de fotoğraflar görünmüyordu.

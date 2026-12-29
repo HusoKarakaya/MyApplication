@@ -33,6 +33,8 @@ class GirisActivity : TemelActivity() {
                 return@setOnClickListener
             }
 
+            btnGirisYap.isEnabled = false
+            btnGirisYap.text = "Giriş yapılıyor..."
             auth.signInWithEmailAndPassword(email, sifre)
                 .addOnSuccessListener { sonuc ->
                     Toast.makeText(this, "Giriş başarılı", Toast.LENGTH_SHORT).show()
@@ -43,7 +45,9 @@ class GirisActivity : TemelActivity() {
                     finish()
                 }
                 .addOnFailureListener {
-                    Toast.makeText(this, "Giriş başarısız: ${it.message}", Toast.LENGTH_LONG).show()
+                    btnGirisYap.isEnabled = true
+                    btnGirisYap.text = "Giriş Yap"
+                    Toast.makeText(this, "Giriş başarısız: ${it.localizedMessage}", Toast.LENGTH_LONG).show()
                 }
         }
         btnSifremiUnuttum.setOnClickListener {
