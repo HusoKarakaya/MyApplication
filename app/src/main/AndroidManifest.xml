@@ -18,31 +18,31 @@
         android:supportsRtl="true"
 
         android:theme="@style/Theme.MyApplication">
-        <activity android:name=".UrunEkleActivity" />
-        <activity android:name=".AliciAnaSayfaActivity" />
-        <activity android:name=".CiftciPanelActivity" />
-        <activity android:name=".UrunlerimActivity" />
-        <activity android:name=".UrunDetayActivity" />
-        <activity android:name=".StokGuncelleActivity" />
-        <activity android:name=".StokDuzenleActivity" />
-        <activity android:name=".KayitActivity" />
-        <activity android:name=".RolSecimActivity" />
-        <activity android:name=".ProfilActivity" />
-        <activity android:name=".ProfilDuzenleActivity" />
-        <activity android:name=".GirisActivity" />
-        <activity android:name=".FavorilerimActivity" />
-        <activity android:name=".SaticiActivity" />
-        <activity android:name=".MesajlarimActivity" />
-        <activity android:name=".YoneticiActivity" />
-        <activity android:name=".HaritaActivity" />
-        <activity android:name=".HalFiyatlariActivity" />
+        <activity android:name=".ui.satici.UrunEkleActivity" />
+        <activity android:name=".ui.pazar.AliciAnaSayfaActivity" />
+        <activity android:name=".ui.satici.CiftciPanelActivity" />
+        <activity android:name=".ui.satici.UrunlerimActivity" />
+        <activity android:name=".ui.pazar.UrunDetayActivity" />
+        <activity android:name=".ui.satici.StokGuncelleActivity" />
+        <activity android:name=".ui.satici.StokDuzenleActivity" />
+        <activity android:name=".ui.giris.KayitActivity" />
+        <activity android:name=".ui.anamenu.RolSecimActivity" />
+        <activity android:name=".ui.profil.ProfilActivity" />
+        <activity android:name=".ui.profil.ProfilDuzenleActivity" />
+        <activity android:name=".ui.giris.GirisActivity" />
+        <activity android:name=".ui.pazar.FavorilerimActivity" />
+        <activity android:name=".ui.profil.SaticiActivity" />
+        <activity android:name=".ui.mesaj.MesajlarimActivity" />
+        <activity android:name=".ui.yonetici.YoneticiActivity" />
+        <activity android:name=".ui.pazar.HaritaActivity" />
+        <activity android:name=".ui.hal.HalFiyatlariActivity" />
         <activity
-            android:name=".SohbetActivity"
+            android:name=".ui.mesaj.SohbetActivity"
             android:windowSoftInputMode="adjustResize" />
 
 
         <activity
-            android:name=".SplashActivity"
+            android:name=".ui.giris.SplashActivity"
             android:exported="true">
 
             <intent-filter>
