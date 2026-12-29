@@ -10,6 +10,7 @@ import com.example.tarimpazari.veri.depo.FavoriDeposu
 import com.example.tarimpazari.veri.depo.HalFiyatlari
 import com.example.tarimpazari.veri.depo.IlanDeposu
 import com.example.tarimpazari.veri.depo.IstatistikDeposu
+import com.example.tarimpazari.veri.depo.ProfilFotoDeposu
 import com.example.tarimpazari.veri.depo.SaticiProfili
 import com.example.tarimpazari.veri.depo.SikayetDeposu
 import com.example.tarimpazari.veri.depo.TeklifDeposu
@@ -34,6 +35,7 @@ class UrunDetayViewModel(uygulama: Application) : AndroidViewModel(uygulama) {
         val bulunamadi: Boolean = false,
         val fotolar: List<ByteArray> = emptyList(),
         val satici: SaticiProfili.Bilgi? = null,
+        val saticiFoto: ByteArray? = null,
         val saticiYazisi: String = "Satıcı bilgileri yükleniyor...",
         val puanYazisi: String? = null,
         val halYazisi: String? = null,
@@ -81,6 +83,7 @@ class UrunDetayViewModel(uygulama: Application) : AndroidViewModel(uygulama) {
             launch { IstatistikDeposu.goruntulenmeKaydet(getApplication(), urun.ilanId, urun.kullaniciId) }
             launch { buyukFotolariYukle(urun) }
             launch { saticiyiYukle(urun.kullaniciId) }
+            launch { saticiFotosunuYukle(urun.kullaniciId) }
             launch { halFiyatiniYukle(urun) }
             if (!benimIlanim) {
                 launch { favoriyiYukle(urun.ilanId) }
@@ -127,6 +130,11 @@ class UrunDetayViewModel(uygulama: Application) : AndroidViewModel(uygulama) {
         } catch (e: Exception) {
             _durum.update { it.copy(saticiYazisi = "Satıcı bilgileri yüklenemedi") }
         }
+    }
+
+    private suspend fun saticiFotosunuYukle(kullaniciId: String) {
+        val foto = try { ProfilFotoDeposu.getir(kullaniciId) } catch (e: Exception) { null }
+        if (foto != null) _durum.update { it.copy(saticiFoto = foto) }
     }
 
     /** İzmir Hali'ndeki fiyatla karşılaştırma (ücretsiz açık veri). Bulunamazsa gösterilmez. */

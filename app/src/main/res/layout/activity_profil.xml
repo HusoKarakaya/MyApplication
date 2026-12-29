@@ -1,101 +1,174 @@
 <?xml version="1.0" encoding="utf-8"?>
-
-<ScrollView
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/arkaplan">
+    android:background="@color/arkaplan"
+    android:orientation="vertical">
 
-    <LinearLayout
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/ustCubuk"
+        style="@style/UstCubuk"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical">
+        app:navigationIcon="@drawable/ic_geri"
+        app:title="Profilim" />
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="190dp"
-            android:orientation="vertical"
-            android:gravity="center"
-            android:background="@color/ust_cubuk"
-            android:padding="24dp">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="👤"
-                android:textSize="54sp"/>
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Profilim"
-                android:textSize="30sp"
-                android:textStyle="bold"
-                android:textColor="@color/ust_cubuk_metin"/>
-
-        </LinearLayout>
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:padding="24dp">
+            android:orientation="vertical">
 
-            <TextView
-                android:id="@+id/txtProfilAdSoyad"
+            <!-- Profil fotoğrafı -->
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Ad Soyad"
-                android:textSize="20sp"
-                android:padding="16dp"
-                android:background="@drawable/kart_arkaplan"
-                android:layout_marginBottom="12dp"/>
+                android:background="@color/ust_cubuk"
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
+                android:paddingTop="8dp"
+                android:paddingBottom="44dp">
 
-            <TextView
-                android:id="@+id/txtProfilTelefon"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Telefon"
-                android:textSize="20sp"
-                android:padding="16dp"
-                android:background="@drawable/kart_arkaplan"
-                android:layout_marginBottom="12dp"/>
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/kartProfilFoto"
+                    android:layout_width="112dp"
+                    android:layout_height="112dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    app:cardBackgroundColor="@color/yesil_acik"
+                    app:cardCornerRadius="56dp"
+                    app:strokeColor="@color/ust_cubuk_metin"
+                    app:strokeWidth="3dp">
 
-            <TextView
-                android:id="@+id/txtProfilEmail"
+                    <ImageView
+                        android:id="@+id/imgProfilFoto"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:contentDescription="Profil fotoğrafı"
+                        android:scaleType="centerCrop"
+                        android:src="@drawable/ic_profil_koyu" />
+                </com.google.android.material.card.MaterialCardView>
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnProfilFotoSec"
+                        style="@style/TonluButon"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Fotoğraf Ekle"
+                        app:icon="@drawable/ic_foto"
+                        app:iconGravity="textStart" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnProfilFotoKaldir"
+                        style="@style/MetinButon"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:text="Kaldır"
+                        android:textColor="@color/ust_cubuk_metin"
+                        android:visibility="gone" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="E-posta"
-                android:textSize="20sp"
-                android:padding="16dp"
-                android:background="@drawable/kart_arkaplan"
-                android:layout_marginBottom="22dp"/>
-            <TextView
-                android:id="@+id/txtProfilAdres"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Adres"
-                android:textSize="20sp"
-                android:padding="16dp"
-                android:background="@drawable/kart_arkaplan"
-                android:layout_marginBottom="22dp"/>
-            <Button
+                android:layout_marginHorizontal="16dp"
+                android:layout_marginTop="-28dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="20dp">
+
+                    <TextView
+                        android:id="@+id/txtProfilAdSoyad"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="0dp"
+                        android:drawableStart="@drawable/ic_profil"
+                        android:drawablePadding="14dp"
+                        android:drawableTint="@color/yesil"
+                        android:gravity="center_vertical"
+                        android:text="Ad Soyad"
+                        android:textAppearance="@style/Yazi.Govde" />
+                    <TextView
+                        android:id="@+id/txtProfilTelefon"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"
+                        android:drawableStart="@drawable/ic_telefon"
+                        android:drawablePadding="14dp"
+                        android:drawableTint="@color/yesil"
+                        android:gravity="center_vertical"
+                        android:text="Telefon"
+                        android:textAppearance="@style/Yazi.Govde" />
+                    <TextView
+                        android:id="@+id/txtProfilEmail"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"
+                        android:drawableStart="@drawable/ic_mesaj"
+                        android:drawablePadding="14dp"
+                        android:drawableTint="@color/yesil"
+                        android:gravity="center_vertical"
+                        android:text="E-posta"
+                        android:textAppearance="@style/Yazi.Govde" />
+                    <TextView
+                        android:id="@+id/txtProfilAdres"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"
+                        android:drawableStart="@drawable/ic_konum"
+                        android:drawablePadding="14dp"
+                        android:drawableTint="@color/yesil"
+                        android:gravity="center_vertical"
+                        android:text="Adres"
+                        android:textAppearance="@style/Yazi.Govde" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"
+                        android:text="Alıcılar ilanlarında sadece adını, telefonunu ve profil fotoğrafını görür; e-posta ve adresin gizli kalır."
+                        android:textAppearance="@style/Yazi.Kucuk" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnProfilDuzenle"
                 android:layout_width="match_parent"
-                android:layout_height="58dp"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="16dp"
+                android:layout_marginTop="18dp"
                 android:text="Bilgilerimi Güncelle"
-                android:textSize="18sp"
-                android:layout_marginBottom="12dp"/>
+                app:icon="@drawable/ic_duzenle"
+                app:iconGravity="textStart" />
 
-            <Button
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnProfilCikis"
+                style="@style/MetinButon"
                 android:layout_width="match_parent"
-                android:layout_height="58dp"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="16dp"
+                android:layout_marginTop="8dp"
+                android:layout_marginBottom="24dp"
                 android:text="Çıkış Yap"
-                android:textSize="18sp"/>
-
+                android:textColor="@color/hata"
+                app:icon="@drawable/ic_cikis"
+                app:iconGravity="textStart"
+                app:iconTint="@color/hata" />
         </LinearLayout>
-
-    </LinearLayout>
-
-</ScrollView>
+    </ScrollView>
+</LinearLayout>

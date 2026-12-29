@@ -19,6 +19,8 @@ Satış ve teslimat uygulama dışında, iki tarafın anlaşmasıyla yapılır.
   teklif ve mesajlaşan alıcı sayıları; son 14 günün çubuk grafiği, tekliflerin durum halkası,
   en çok bakılan ilanlar ve teklife dönüşme oranı. Grafikler kütüphane kullanmadan Canvas ile
   çizilir.
+- **Profil fotoğrafı:** Profilim'den galeriden seçilir, kare kırpılıp küçültülür, yapay zekayla
+  denetlenir; satıcı profilinde, ilan detayında ve Mesajlarım listesinde görünür.
 - Favorilerim ve ilan şikâyeti
 - Satıcı profili: 1-5 yıldız puan ve yorumlar (yorumlar da yapay zekayla denetlenir)
 - Uygulama içi mesajlaşma: telefon numarası paylaşmadan alıcı ile satıcı yazışır (anlık)
@@ -77,6 +79,7 @@ ekranlar (pazar, ilan detayı, teklifler, istatistikler) ViewModel'e taşındı.
 |---|---|---|
 | `kullanicilar/{uid}` | ad soyad, telefon, e-posta, adres | sadece kendisi |
 | `kullanicilar/{uid}/favoriler/{ilanId}` | favori ilanlar | sadece kendisi |
+| `profilFotolari/{uid}` | küçük profil fotoğrafı (Base64 JPEG, ~45 KB) | giriş yapan herkes okur, sahibi yazar |
 | `saticilar/{uid}` | alıcılara gösterilen ad soyad + telefon | giriş yapan herkes okur, sahibi yazar |
 | `ilanlar/{ilanId}` | ilan bilgileri + küçük kapak önizlemesi | giriş yapan herkes okur, sahibi yazar |
 | `ilanlar/{ilanId}/fotolar/{0..4}` | büyük fotoğraflar (Base64 JPEG) | giriş yapan herkes okur, sahibi yazar |

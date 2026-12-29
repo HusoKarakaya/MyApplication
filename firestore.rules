@@ -14,6 +14,7 @@ rules_version = '2';
 //  - sikayetler/{id}: kullanıcı şikâyetleri; herkes oluşturur, sadece yöneticiler okur/kapatır.
 //  - yoneticiler/{uid}: yönetici listesi; sadece Firebase konsolundan eklenir.
 //  - ilanlar/{ilanId}/fotolar/{n}: ilanın büyük fotoğrafları (en fazla 5); sadece ilan sahibi yazar/siler.
+//  - profilFotolari/{uid}: küçük profil fotoğrafı; giriş yapan herkes görür, sadece sahibi değiştirir.
 //  - teklifler/{ilanId}_{aliciId}: fiyat teklifleri; sadece alıcı ve satıcı görür.
 //    Alıcı teklif verir/günceller/geri çeker, satıcı kabul eder ya da reddeder.
 //  - ilanIstatistikleri/{ilanId} (+ gunler/{yyyyMMdd}): görüntülenme ve favori sayaçları;
@@ -81,6 +82,18 @@ service cloud.firestore {
         && metin(request.resource.data.adSoyad, 100)
         && metin(request.resource.data.telefon, 25);
       allow delete: if sahibi(uid);
+    }
+
+    // ---------------- Profil fotoğrafları ----------------
+    match /profilFotolari/{uid} {
+      allow read: if girisYapti();
+      allow create, update: if sahibi(uid)
+        && request.resource.data.keys().hasOnly(['veri', 'tarih'])
+        && request.resource.data.veri is string
+        && request.resource.data.veri.size() > 0
+        && request.resource.data.veri.size() <= 100000
+        && request.resource.data.tarih is int;
+      allow delete: if sahibi(uid) || yonetici();
     }
 
     // ---------------- Satıcı değerlendirmeleri ----------------

@@ -38,6 +38,8 @@ object FotoIsleyici {
     // Base64 metin uzunluğu sınırları (Base64, dosyayı ~%33 büyütür)
     private const val TAM_SINIR = 700_000
     private const val ONIZLEME_SINIR = 80_000
+    private const val PROFIL_KENAR = 400
+    private const val PROFIL_SINIR = 60_000
 
     class HazirFoto(
         val tamBase64: String,
@@ -51,6 +53,17 @@ object FotoIsleyici {
             tamBase64 = sikistir(bitmap, TAM_SINIR, 82),
             denetimBitmap = kucult(bitmap, DENETIM_KENAR)
         )
+    }
+
+    /** Profil fotoğrafı: ortası kare kırpılır, 400 px, ~45 KB. */
+    class ProfilFotografi(val base64: String, val denetimBitmap: Bitmap)
+
+    suspend fun profilFotografiHazirla(context: Context, uri: Uri): ProfilFotografi = withContext(Dispatchers.IO) {
+        val bitmap = oku(context, uri, PROFIL_KENAR * 2)
+        val kenar = minOf(bitmap.width, bitmap.height)
+        val kare = Bitmap.createBitmap(bitmap, (bitmap.width - kenar) / 2, (bitmap.height - kenar) / 2, kenar, kenar)
+        val kucuk = if (kenar > PROFIL_KENAR) Bitmap.createScaledBitmap(kare, PROFIL_KENAR, PROFIL_KENAR, true) else kare
+        ProfilFotografi(sikistir(kucuk, PROFIL_SINIR, 80), kucuk)
     }
 
     suspend fun onizlemeOlustur(context: Context, uri: Uri): String = withContext(Dispatchers.IO) {

@@ -313,18 +313,39 @@
                         android:text="Satıcı"
                         android:textAppearance="@style/Yazi.Bolum" />
 
-                    <TextView
-                        android:id="@+id/txtDetaySatici"
+                    <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:drawableStart="@drawable/ic_profil"
-                        android:drawablePadding="10dp"
-                        android:drawableTint="@color/yesil"
+                        android:layout_marginTop="10dp"
                         android:gravity="center_vertical"
-                        android:lineSpacingExtra="2dp"
-                        android:text="Satıcı bilgileri yükleniyor..."
-                        android:textAppearance="@style/Yazi.Govde" />
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.card.MaterialCardView
+                            android:layout_width="56dp"
+                            android:layout_height="56dp"
+                            app:cardBackgroundColor="@color/yesil_acik"
+                            app:cardCornerRadius="28dp"
+                            app:cardElevation="0dp">
+
+                            <ImageView
+                                android:id="@+id/imgDetaySatici"
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:contentDescription="Satıcının fotoğrafı"
+                                android:scaleType="centerCrop"
+                                android:src="@drawable/ic_profil_koyu" />
+                        </com.google.android.material.card.MaterialCardView>
+
+                        <TextView
+                            android:id="@+id/txtDetaySatici"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="14dp"
+                            android:layout_weight="1"
+                            android:lineSpacingExtra="2dp"
+                            android:text="Satıcı bilgileri yükleniyor..."
+                            android:textAppearance="@style/Yazi.Govde" />
+                    </LinearLayout>
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnSaticiProfili"

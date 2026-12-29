@@ -8,7 +8,13 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
 import android.widget.TextView
+import androidx.lifecycle.lifecycleScope
+import com.example.tarimpazari.ortak.FotoGosterici
+import com.example.tarimpazari.veri.depo.ProfilFotoDeposu
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.progressindicator.LinearProgressIndicator
@@ -79,6 +85,8 @@ class MesajlarimActivity : TemelActivity() {
             val txtIlan: TextView = v.findViewById(R.id.txtSohbetIlan)
             val txtSon: TextView = v.findViewById(R.id.txtSohbetSonMesaj)
             val txtTarih: TextView = v.findViewById(R.id.txtSohbetTarih)
+            val imgKisi: ImageView = v.findViewById(R.id.imgSohbetKisi)
+            var fotoIsi: Job? = null
         }
 
         fun ayarla(yeni: List<MesajDeposu.Sohbet>) {
@@ -98,6 +106,14 @@ class MesajlarimActivity : TemelActivity() {
             val onEk = if (s.sonGonderen == benimId) "Sen: " else ""
             holder.txtSon.text = onEk + s.sonMesaj
             holder.txtTarih.text = if (s.sonTarih > 0) tarihBicimi.format(Date(s.sonTarih)) else ""
+            // Karşı tarafın profil fotoğrafı (önbellekten; yoksa kişi simgesi)
+            val karsiTaraf = if (s.saticiBenMiyim(benimId)) s.aliciId else s.saticiId
+            holder.fotoIsi?.cancel()
+            FotoGosterici.profilGoster(holder.imgKisi, null)
+            holder.fotoIsi = lifecycleScope.launch {
+                val foto = try { ProfilFotoDeposu.getir(karsiTaraf) } catch (e: Exception) { null }
+                if (foto != null) FotoGosterici.profilGoster(holder.imgKisi, foto)
+            }
             holder.itemView.setOnClickListener {
                 SohbetActivity.sohbetiAc(this@MesajlarimActivity, s, benimId)
             }

@@ -113,6 +113,15 @@ await t('kendi ilanına sohbet açılamaz', assertFails(setDoc(doc(ali, 'sohbetl
   sohbet({ aliciId: 'ali', katilimcilar: ['ali', 'ali'], sonGonderen: 'ali' }))));
 await t('sohbetin tarafları değiştirilemez', assertFails(updateDoc(doc(veli, 'sohbetler/m1_veli'), { katilimcilar: ['veli', 'ayse'] })));
 await t('mesaj silinemez', assertFails(deleteDoc(doc(veli, 'sohbetler/m1_veli/mesajlar/a1'))));
+// ---------------- Profil fotoğrafları ----------------
+await t('kendi profil fotoğrafını yükler', assertSucceeds(setDoc(doc(veli, 'profilFotolari/veli'), { veri: 'a'.repeat(50000), tarih: Date.now() })));
+await t('başkası fotoğrafı görür', assertSucceeds(getDoc(doc(ali, 'profilFotolari/veli'))));
+await t('girişsiz fotoğraf görülemez', assertFails(getDoc(doc(anon, 'profilFotolari/veli'))));
+await t('başkasının fotoğrafı değiştirilemez', assertFails(setDoc(doc(ali, 'profilFotolari/veli'), { veri: 'x', tarih: 1 })));
+await t('çok büyük fotoğraf reddedilir', assertFails(setDoc(doc(veli, 'profilFotolari/veli'), { veri: 'a'.repeat(100001), tarih: 1 })));
+await t('fotoğraf belgesine başka alan eklenemez', assertFails(setDoc(doc(veli, 'profilFotolari/veli'), { veri: 'x', tarih: 1, adres: 'y' })));
+await t('başkası fotoğrafı silemez', assertFails(deleteDoc(doc(ali, 'profilFotolari/veli'))));
+await t('sahibi fotoğrafı kaldırır', assertSucceeds(deleteDoc(doc(veli, 'profilFotolari/veli'))));
 // ---------------- Teklifler ----------------
 await env.withSecurityRulesDisabled(async c => {
   await setDoc(doc(c.firestore(), 'ilanlar/t1'), ilan('ali'));

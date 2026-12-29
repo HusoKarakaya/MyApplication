@@ -1,6 +1,8 @@
 package com.example.tarimpazari.ui.profil
 
 import com.example.tarimpazari.R
+import com.example.tarimpazari.ortak.FotoGosterici
+import com.example.tarimpazari.veri.depo.ProfilFotoDeposu
 import com.example.tarimpazari.ortak.TemelActivity
 import com.example.tarimpazari.ortak.YukleniyorDialog
 import com.example.tarimpazari.ui.pazar.UrunAdapter
@@ -72,6 +74,10 @@ class SaticiActivity : TemelActivity() {
             try {
                 val profil = db.collection(SaticiProfili.KOLEKSIYON).document(saticiId).get().await()
                 findViewById<TextView>(R.id.txtSaticiAdi).text = profil.getString("adSoyad") ?: "Satıcı"
+                launch {
+                    val foto = try { ProfilFotoDeposu.getir(saticiId) } catch (e: Exception) { null }
+                    FotoGosterici.profilGoster(findViewById(R.id.imgSaticiFoto), foto)
+                }
             } catch (e: Exception) {
                 // Ad gelmezse "Satıcı" yazısı kalır
             }

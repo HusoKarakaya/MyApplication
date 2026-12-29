@@ -21,6 +21,17 @@ object FotoGosterici {
         }
     }
 
+    /** Profil fotoğrafı; yoksa kişi simgesi gösterilir. */
+    fun profilGoster(imageView: ImageView, bytes: ByteArray?) {
+        Glide.with(imageView)
+            .load(bytes)
+            .placeholder(R.drawable.ic_profil_koyu)
+            .error(R.drawable.ic_profil_koyu)
+            .fallback(R.drawable.ic_profil_koyu)
+            .centerCrop()
+            .into(imageView)
+    }
+
     fun goster(imageView: ImageView, urun: Urun) = goster(imageView, urun.kartFotoBytes)
 
     fun goster(imageView: ImageView, bytes: ByteArray?) {

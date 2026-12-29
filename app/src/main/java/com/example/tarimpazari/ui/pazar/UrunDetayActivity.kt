@@ -13,6 +13,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.viewpager2.widget.ViewPager2
 import com.example.tarimpazari.R
+import com.example.tarimpazari.ortak.FotoGosterici
 import com.example.tarimpazari.ortak.TarihYardimcisi
 import com.example.tarimpazari.ortak.TemelActivity
 import com.example.tarimpazari.ui.mesaj.SohbetActivity
@@ -42,6 +43,7 @@ class UrunDetayActivity : TemelActivity() {
     private lateinit var pagerFotolar: ViewPager2
     private lateinit var txtFotoSayac: TextView
     private var gosterilenFotolar: List<ByteArray>? = null
+    private var gosterilenSaticiFoto: ByteArray? = null
     private var bilgilerCizildi = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -110,6 +112,10 @@ class UrunDetayActivity : TemelActivity() {
         txtHal.visibility = if (d.halYazisi == null) View.GONE else View.VISIBLE
 
         // Satıcı
+        if (d.saticiFoto !== gosterilenSaticiFoto) {
+            gosterilenSaticiFoto = d.saticiFoto
+            FotoGosterici.profilGoster(findViewById(R.id.imgDetaySatici), d.saticiFoto)
+        }
         val txtSatici = findViewById<TextView>(R.id.txtDetaySatici)
         txtSatici.text = d.saticiYazisi + (d.puanYazisi?.let { "\nPuan: $it" } ?: "")
         val btnProfil = findViewById<Button>(R.id.btnSaticiProfili)
