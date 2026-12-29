@@ -10,6 +10,7 @@ import com.example.tarimpazari.ui.pazar.FavorilerimActivity
 import com.example.tarimpazari.ui.pazar.HaritaActivity
 import com.example.tarimpazari.ui.profil.ProfilActivity
 import com.example.tarimpazari.ui.satici.CiftciPanelActivity
+import com.example.tarimpazari.ui.satici.UrunEkleActivity
 import com.example.tarimpazari.ui.teklif.TekliflerActivity
 import com.example.tarimpazari.ui.yonetici.YoneticiActivity
 import com.example.tarimpazari.veri.depo.YoneticiDeposu
@@ -33,6 +34,7 @@ class RolSecimActivity : TemelActivity() {
             findViewById<View>(dugme).setOnClickListener { startActivity(Intent(this, ekran)) }
         }
         ac(R.id.btnRolCiftci, CiftciPanelActivity::class.java)
+        ac(R.id.btnMenuIlanVer, UrunEkleActivity::class.java)
         ac(R.id.btnRolAlici, AliciAnaSayfaActivity::class.java)
         ac(R.id.btnMenuMesajlar, MesajlarimActivity::class.java)
         ac(R.id.btnMenuFavoriler, FavorilerimActivity::class.java)
