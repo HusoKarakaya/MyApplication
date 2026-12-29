@@ -151,20 +151,7 @@ class AliciAnaSayfaActivity : AppCompatActivity() {
                 tumIlanlar.clear()
 
                 for (document in sonuc) {
-                    val urun = Urun(
-                        document.id,
-                        document.getString("kullaniciId") ?: "",
-                        document.getString("urunAdi") ?: "",
-                        document.getString("urunCinsi") ?: "",
-                        document.getString("kategori") ?: "",
-                        document.getString("miktar") ?: "",
-                        document.getString("birim") ?: "",
-                        document.getString("sehir") ?: "",
-                        document.getString("fiyat") ?: "",
-                        document.getString("aciklama") ?: "",
-                        document.getLong("ilanTarihi") ?: 0L,
-                        document.getString("fotoBase64") ?: ""
-                    )
+                    val urun = Urun.belgedenOlustur(document)
 
                     tumIlanlar.add(urun)
                 }
@@ -179,7 +166,7 @@ class AliciAnaSayfaActivity : AppCompatActivity() {
 
     fun aramaYap(kelime: String) {
 
-        val arananKelime = turkceKarakterleriDuzelt(kelime)
+        val arananKelime = MetinYardimcisi.aramaIcinDuzenle(kelime)
         val seciliKategori = spinnerAliciKategori.selectedItem.toString()
         val seciliSehir = autoSehir.text.toString().trim()
 
@@ -188,9 +175,9 @@ class AliciAnaSayfaActivity : AppCompatActivity() {
         for (urun in tumIlanlar) {
 
             val aramaUygun =
-                turkceKarakterleriDuzelt(urun.urunAdi).contains(arananKelime) ||
-                        turkceKarakterleriDuzelt(urun.urunCinsi).contains(arananKelime) ||
-                        turkceKarakterleriDuzelt(urun.sehir).contains(arananKelime)
+                MetinYardimcisi.aramaIcinDuzenle(urun.urunAdi).contains(arananKelime) ||
+                        MetinYardimcisi.aramaIcinDuzenle(urun.urunCinsi).contains(arananKelime) ||
+                        MetinYardimcisi.aramaIcinDuzenle(urun.sehir).contains(arananKelime)
 
             val kategoriUygun =
                 seciliKategori == "Tümü" || urun.kategori == seciliKategori
@@ -198,8 +185,8 @@ class AliciAnaSayfaActivity : AppCompatActivity() {
             val sehirUygun =
                 seciliSehir.isBlank() ||
                         seciliSehir == "Tümü" ||
-                        turkceKarakterleriDuzelt(urun.sehir)
-                            .contains(turkceKarakterleriDuzelt(seciliSehir))
+                        MetinYardimcisi.aramaIcinDuzenle(urun.sehir)
+                            .contains(MetinYardimcisi.aramaIcinDuzenle(seciliSehir))
 
             if (aramaUygun && kategoriUygun && sehirUygun) {
                 filtrelenmisListe.add(urun)
@@ -217,16 +204,5 @@ class AliciAnaSayfaActivity : AppCompatActivity() {
         } else {
             txtBosListe.visibility = View.GONE
         }
-    }
-
-    fun turkceKarakterleriDuzelt(metin: String): String {
-        return metin
-            .lowercase()
-            .replace("ğ", "g")
-            .replace("ü", "u")
-            .replace("ş", "s")
-            .replace("ı", "i")
-            .replace("ö", "o")
-            .replace("ç", "c")
     }
 }

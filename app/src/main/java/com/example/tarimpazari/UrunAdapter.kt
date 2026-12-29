@@ -9,8 +9,6 @@ import androidx.recyclerview.widget.RecyclerView
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-import android.graphics.BitmapFactory
-import android.util.Base64
 import android.widget.ImageView
 
 class UrunAdapter(
@@ -51,13 +49,7 @@ class UrunAdapter(
         } else {
             holder.txtIlanTarihi.text = "İlan Tarihi: Belirtilmemiş"
         }
-        if (urun.fotoBase64.isNotBlank()) {
-            val imageBytes = Base64.decode(urun.fotoBase64, Base64.DEFAULT)
-            val bitmap = BitmapFactory.decodeByteArray(imageBytes, 0, imageBytes.size)
-            holder.imgUrunKartFoto.setImageBitmap(bitmap)
-        } else {
-            holder.imgUrunKartFoto.setImageResource(android.R.color.transparent)
-        }
+        FotoGosterici.goster(holder.imgUrunKartFoto, urun)
 
         holder.itemView.setOnClickListener {
             val intent = Intent(holder.itemView.context, UrunDetayActivity::class.java)

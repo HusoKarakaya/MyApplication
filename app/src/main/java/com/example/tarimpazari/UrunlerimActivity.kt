@@ -31,7 +31,7 @@ class UrunlerimActivity : AppCompatActivity() {
 
         recyclerUrunlerim.layoutManager = LinearLayoutManager(this)
 
-        adapter = UrunlerimAdapter(benimIlanlarim)
+        adapter = UrunlerimAdapter(benimIlanlarim) { bosListeKontrol() }
         recyclerUrunlerim.adapter = adapter
 
         ilanlarimiFirebaseDenCek()
@@ -63,20 +63,7 @@ class UrunlerimActivity : AppCompatActivity() {
                 benimIlanlarim.clear()
 
                 for (document in sonuc) {
-                    val urun = Urun(
-                        document.id,
-                        document.getString("kullaniciId") ?: "",
-                        document.getString("urunAdi") ?: "",
-                        document.getString("urunCinsi") ?: "",
-                        document.getString("kategori") ?: "",
-                        document.getString("miktar") ?: "",
-                        document.getString("birim") ?: "",
-                        document.getString("sehir") ?: "",
-                        document.getString("fiyat") ?: "",
-                        document.getString("aciklama") ?: "",
-                        document.getLong("ilanTarihi") ?: 0L,
-                        document.getString("fotoBase64") ?: ""
-                    )
+                    val urun = Urun.belgedenOlustur(document)
 
                     benimIlanlarim.add(urun)
                 }

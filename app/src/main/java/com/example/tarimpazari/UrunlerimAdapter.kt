@@ -10,12 +10,11 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.recyclerview.widget.RecyclerView
 import com.google.firebase.firestore.FirebaseFirestore
-import android.graphics.BitmapFactory
-import android.util.Base64
 import android.widget.ImageView
 
 class UrunlerimAdapter(
-    private val urunListesi: ArrayList<Urun>
+    private val urunListesi: ArrayList<Urun>,
+    private val onListeDegisti: () -> Unit = {}
 ) : RecyclerView.Adapter<UrunlerimAdapter.UrunlerimViewHolder>() {
 
     class UrunlerimViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
@@ -47,8 +46,14 @@ class UrunlerimAdapter(
         holder.txtSehir.text = "Şehir: ${urun.sehir}"
         holder.txtFiyat.text = "Fiyat: ${urun.fiyat} TL"
 
+        // Hata düzeltmesi: fotoğraf eskiden tıklama dinleyicisinin içinde (yani sadece
+        // karta tıklanınca) yükleniyordu; bu yüzden Ürünlerim'de fotoğraflar görünmüyordu.
+        FotoGosterici.goster(holder.imgUrunKartFoto, urun)
+
         holder.itemView.setOnClickListener {
             val intent = Intent(holder.itemView.context, UrunDetayActivity::class.java)
+
+            intent.putExtra("ilanId", urun.ilanId)
 
             intent.putExtra("urunAdi", urun.urunAdi)
             intent.putExtra("urunCinsi", urun.urunCinsi)
@@ -63,13 +68,6 @@ class UrunlerimAdapter(
             intent.putExtra("fotoBase64", urun.fotoBase64)
             intent.putExtra("kendiIlani", true)
             holder.itemView.context.startActivity(intent)
-            if (urun.fotoBase64.isNotBlank()) {
-                val imageBytes = Base64.decode(urun.fotoBase64, Base64.DEFAULT)
-                val bitmap = BitmapFactory.decodeByteArray(imageBytes, 0, imageBytes.size)
-                holder.imgUrunKartFoto.setImageBitmap(bitmap)
-            } else {
-                holder.imgUrunKartFoto.setImageResource(android.R.color.transparent)
-            }
         }
 
         holder.btnDuzenle.setOnClickListener {
@@ -84,7 +82,7 @@ class UrunlerimAdapter(
                 .setMessage("${urun.urunAdi} ilanını silmek istiyor musun?")
                 .setPositiveButton("Sil") { _, _ ->
 
-                    val pozisyon = holder.adapterPosition
+                    val pozisyon = holder.bindingAdapterPosition
 
                     if (pozisyon != RecyclerView.NO_POSITION) {
 
@@ -95,6 +93,7 @@ class UrunlerimAdapter(
                             .addOnSuccessListener {
                                 urunListesi.removeAt(pozisyon)
                                 notifyItemRemoved(pozisyon)
+                                onListeDegisti()
 
                                 Toast.makeText(
                                     holder.itemView.context,
