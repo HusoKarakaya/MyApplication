@@ -12,7 +12,7 @@ import androidx.core.view.WindowInsetsCompat
  * ve alttaki gezinme çubuğunun altına girer, klavye açılınca da alanlar kapanır. Burada
  * içeriğe bu çubuklar ve klavye kadar boşluk veriyoruz; her ekran ayrıca uğraşmasın.
  */
-open class TemelActivity : TemelActivity() {
+open class TemelActivity : AppCompatActivity() {
 
     override fun setContentView(layoutResID: Int) {
         super.setContentView(layoutResID)
