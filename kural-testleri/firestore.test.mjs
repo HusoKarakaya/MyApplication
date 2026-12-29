@@ -1,0 +1,51 @@
+import { initializeTestEnvironment, assertSucceeds, assertFails } from '@firebase/rules-unit-testing';
+import { readFileSync } from 'node:fs';
+import { doc, getDoc, setDoc, updateDoc, deleteDoc, writeBatch, addDoc, collection } from 'firebase/firestore';
+
+const env = await initializeTestEnvironment({
+  projectId: 'demo-tarim',
+  firestore: { rules: readFileSync(new URL('../firestore.rules', import.meta.url), 'utf8'), host: '127.0.0.1', port: 8085 },
+});
+const ilan = (uid, extra = {}) => ({ kullaniciId: uid, urunAdi: 'Domates', urunCinsi: 'Salkım', kategori: 'Sebze',
+  miktar: '100', birim: 'Kg', sehir: 'İzmir', fiyat: '25', aciklama: 'Taze', ilanTarihi: Date.now(), fotoBase64: '', ...extra });
+let ok = 0, fail = 0;
+async function t(name, p) { try { await p; ok++; console.log('✓', name); } catch (e) { fail++; console.log('✗', name, e.message); } }
+
+await env.withSecurityRulesDisabled(async c => {
+  const db = c.firestore();
+  await setDoc(doc(db, 'kullanicilar/ali'), { adSoyad: 'Ali', telefon: '0555', email: 'a@x.com', adres: 'Ev adresi' });
+  await setDoc(doc(db, 'ilanlar/i1'), ilan('ali'));
+});
+const ali = env.authenticatedContext('ali').firestore();
+const veli = env.authenticatedContext('veli').firestore();
+const anon = env.unauthenticatedContext().firestore();
+
+await t('girişsiz ilan okunamaz', assertFails(getDoc(doc(anon, 'ilanlar/i1'))));
+await t('giriş yapan ilan okur', assertSucceeds(getDoc(doc(veli, 'ilanlar/i1'))));
+await t('başkasının kullanicilar belgesi (adres) okunamaz', assertFails(getDoc(doc(veli, 'kullanicilar/ali'))));
+await t('kendi kullanicilar belgesini okur', assertSucceeds(getDoc(doc(ali, 'kullanicilar/ali'))));
+// Kayıt akışı: batch ile kullanicilar + saticilar
+await t('kayıt batch', (async () => { const b = writeBatch(veli);
+  b.set(doc(veli, 'kullanicilar/veli'), { adSoyad: 'Veli', telefon: '+90 (555) 123 45 67', email: 'v@x.com', adres: 'Adres' });
+  b.set(doc(veli, 'saticilar/veli'), { adSoyad: 'Veli', telefon: '+90 (555) 123 45 67' }); return assertSucceeds(b.commit()); })());
+await t('saticilar belgesine adres eklenemez', assertFails(setDoc(doc(veli, 'saticilar/veli'), { adSoyad: 'V', telefon: '1', adres: 'x' })));
+await t('başkasının satıcı profili yazılamaz', assertFails(setDoc(doc(veli, 'saticilar/ali'), { adSoyad: 'V', telefon: '1' })));
+await t('satıcı profili okunur', assertSucceeds(getDoc(doc(veli, 'saticilar/veli'))));
+// Profil düzenleme batch: update + set
+await t('profil düzenle batch', (async () => { const b = writeBatch(veli);
+  b.update(doc(veli, 'kullanicilar/veli'), { adSoyad: 'Veli K', telefon: '0555', adres: 'Yeni' });
+  b.set(doc(veli, 'saticilar/veli'), { adSoyad: 'Veli K', telefon: '0555' }); return assertSucceeds(b.commit()); })());
+// İlanlar
+await t('kendi adına ilan ekler', assertSucceeds(addDoc(collection(veli, 'ilanlar'), ilan('veli'))));
+await t('başkası adına ilan eklenemez', assertFails(addDoc(collection(veli, 'ilanlar'), ilan('ali'))));
+await t('geçersiz kategori reddedilir', assertFails(addDoc(collection(veli, 'ilanlar'), ilan('veli', { kategori: 'X' }))));
+await t('boş ürün adı reddedilir', assertFails(addDoc(collection(veli, 'ilanlar'), ilan('veli', { urunAdi: '' }))));
+await t('bilinmeyen alan reddedilir', assertFails(addDoc(collection(veli, 'ilanlar'), ilan('veli', { admin: true }))));
+await t('stok güncelleme (sahibi)', assertSucceeds(updateDoc(doc(ali, 'ilanlar/i1'), { miktar: '50', birim: 'Ton', fiyat: '30', aciklama: 'x', guncellemeTarihi: Date.now() })));
+await t('başkası güncelleyemez', assertFails(updateDoc(doc(veli, 'ilanlar/i1'), { fiyat: '1' })));
+await t('sahibi kullaniciId değiştiremez', assertFails(updateDoc(doc(ali, 'ilanlar/i1'), { kullaniciId: 'veli' })));
+await t('sahibi ürün adını değiştiremez', assertFails(updateDoc(doc(ali, 'ilanlar/i1'), { urunAdi: 'Biber' })));
+await t('başkası silemez', assertFails(deleteDoc(doc(veli, 'ilanlar/i1'))));
+await t('sahibi siler', assertSucceeds(deleteDoc(doc(ali, 'ilanlar/i1'))));
+console.log(`\n${ok} geçti, ${fail} başarısız`);
+await env.cleanup(); process.exit(fail ? 1 : 0);
