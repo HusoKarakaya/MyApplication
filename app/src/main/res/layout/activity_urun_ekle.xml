@@ -21,22 +21,39 @@
             android:textColor="#1B5E20"
             android:layout_marginBottom="18dp"/>
 
-        <ImageView
-            android:id="@+id/imgUrunFoto"
+        <TextView
             android:layout_width="match_parent"
-            android:layout_height="180dp"
-            android:background="@drawable/kart_arkaplan"
-            android:scaleType="centerCrop"
+            android:layout_height="wrap_content"
+            android:text="Fotoğraflar"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:textColor="#333333"
+            android:layout_marginBottom="4dp"/>
+
+        <TextView
+            android:id="@+id/txtFotoBilgi"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="En fazla 5 fotoğraf ekleyebilirsiniz. İlk fotoğraf kapak olur."
+            android:textSize="14sp"
+            android:textColor="#666666"
+            android:layout_marginBottom="10dp"/>
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/recyclerSeciliFotolar"
+            android:layout_width="match_parent"
+            android:layout_height="104dp"
+            android:orientation="horizontal"
+            android:visibility="gone"
             android:layout_marginBottom="12dp"/>
 
-        <Button
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/btnFotoSec"
+            style="@style/CerceveliButon"
             android:layout_width="match_parent"
             android:layout_height="55dp"
-            android:text="Fotoğraf Seç"
+            android:text="Fotoğraf Ekle"
             android:textSize="16sp"
-            android:textStyle="bold"
-            android:textColor="#FFFFFF"
             android:layout_marginBottom="22dp"/>
 
         <TextView

@@ -15,9 +15,18 @@ data class Urun(
     var fiyat : String,
     var aciklama : String,
     var ilanTarihi : Long,
-    var fotoBase64: String = ""
+    var fotoBase64: String = "",
+    /** Yeni ilanlarda ilk fotoğrafın küçük hâli (Base64). */
+    var fotoOnizleme: String = "",
+    var fotoSayisi: Int = 0
 
 ) {
+    /** Kartlarda gösterilecek fotoğraf: önce önizleme, yoksa eski sürümün fotoğrafı.
+     *  Bir kez çözülür; aynı dizi kullanıldığı için Glide bellekten tekrar gösterebilir. */
+    val kartFotoBytes: ByteArray? by lazy {
+        FotoGosterici.base64Coz(fotoOnizleme.ifBlank { fotoBase64 })
+    }
+
     companion object {
         /** Firestore'daki "ilanlar" belgesini Urun nesnesine çevirir (tek yerde). */
         fun belgedenOlustur(belge: DocumentSnapshot): Urun = Urun(
@@ -32,7 +41,9 @@ data class Urun(
             fiyat = belge.getString("fiyat") ?: "",
             aciklama = belge.getString("aciklama") ?: "",
             ilanTarihi = belge.getLong("ilanTarihi") ?: 0L,
-            fotoBase64 = belge.getString("fotoBase64") ?: ""
+            fotoBase64 = belge.getString("fotoBase64") ?: "",
+            fotoOnizleme = belge.getString("fotoOnizleme") ?: "",
+            fotoSayisi = (belge.getLong("fotoSayisi") ?: 0L).toInt()
         )
     }
 }

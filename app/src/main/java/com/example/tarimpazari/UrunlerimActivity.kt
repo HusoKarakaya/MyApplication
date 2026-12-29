@@ -3,6 +3,9 @@ package com.example.tarimpazari
 import android.os.Bundle
 import android.view.View
 import android.widget.TextView
+import android.widget.Toast
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -31,7 +34,7 @@ class UrunlerimActivity : TemelActivity() {
 
         recyclerUrunlerim.layoutManager = LinearLayoutManager(this)
 
-        adapter = UrunlerimAdapter(benimIlanlarim) { bosListeKontrol() }
+        adapter = UrunlerimAdapter(benimIlanlarim) { urun -> ilaniSil(urun) }
         recyclerUrunlerim.adapter = adapter
 
         ilanlarimiFirebaseDenCek()
@@ -75,6 +78,23 @@ class UrunlerimActivity : TemelActivity() {
                 txtUrunlerimBos.text = "İlanlar yüklenemedi"
                 txtUrunlerimBos.visibility = View.VISIBLE
             }
+    }
+
+    private fun ilaniSil(urun: Urun) {
+        lifecycleScope.launch {
+            try {
+                IlanDeposu.ilaniSil(urun.ilanId)
+                val konum = benimIlanlarim.indexOfFirst { it.ilanId == urun.ilanId }
+                if (konum != -1) {
+                    benimIlanlarim.removeAt(konum)
+                    adapter.notifyItemRemoved(konum)
+                }
+                bosListeKontrol()
+                Toast.makeText(this@UrunlerimActivity, "İlan silindi", Toast.LENGTH_SHORT).show()
+            } catch (e: Exception) {
+                Toast.makeText(this@UrunlerimActivity, "İlan silinemedi", Toast.LENGTH_SHORT).show()
+            }
+        }
     }
 
     fun bosListeKontrol() {

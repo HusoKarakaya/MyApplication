@@ -1,26 +1,33 @@
 package com.example.tarimpazari
 
-import android.graphics.BitmapFactory
 import android.util.Base64
 import android.widget.ImageView
+import com.bumptech.glide.Glide
 
-/** İlan fotoğrafını bir ImageView'a yerleştirir. Tüm ekranlar aynı yolu kullanır. */
+/**
+ * İlan fotoğraflarını ImageView'lara yerleştirir. Çözme işini Glide arka planda yapar,
+ * böylece liste kaydırılırken ekran takılmaz.
+ */
 object FotoGosterici {
 
-    fun goster(imageView: ImageView, urun: Urun) {
-        val bitmap = if (urun.fotoBase64.isNotBlank()) {
-            try {
-                val bytes = Base64.decode(urun.fotoBase64, Base64.DEFAULT)
-                BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
-            } catch (e: IllegalArgumentException) {
-                null // bozuk Base64 verisi uygulamayı çökertmesin
-            }
-        } else null
-
-        if (bitmap != null) {
-            imageView.setImageBitmap(bitmap)
-        } else {
-            imageView.setImageResource(android.R.color.transparent)
+    fun base64Coz(metin: String): ByteArray? {
+        if (metin.isBlank()) return null
+        return try {
+            Base64.decode(metin, Base64.DEFAULT)
+        } catch (e: IllegalArgumentException) {
+            null // bozuk veri uygulamayı çökertmesin
         }
+    }
+
+    fun goster(imageView: ImageView, urun: Urun) = goster(imageView, urun.kartFotoBytes)
+
+    fun goster(imageView: ImageView, bytes: ByteArray?) {
+        Glide.with(imageView)
+            .load(bytes)
+            .placeholder(R.drawable.foto_yer_tutucu)
+            .error(R.drawable.foto_yer_tutucu)
+            .fallback(R.drawable.foto_yer_tutucu)
+            .centerCrop()
+            .into(imageView)
     }
 }

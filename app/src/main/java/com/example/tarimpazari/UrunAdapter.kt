@@ -55,17 +55,6 @@ class UrunAdapter(
             val intent = Intent(holder.itemView.context, UrunDetayActivity::class.java)
 
             intent.putExtra("ilanId", urun.ilanId)
-            intent.putExtra("kullaniciId", urun.kullaniciId)
-            intent.putExtra("urunAdi", urun.urunAdi)
-            intent.putExtra("urunCinsi", urun.urunCinsi)
-            intent.putExtra("kategori", urun.kategori)
-            intent.putExtra("miktar", urun.miktar)
-            intent.putExtra("birim", urun.birim)
-            intent.putExtra("sehir", urun.sehir)
-            intent.putExtra("fiyat", urun.fiyat)
-            intent.putExtra("aciklama", urun.aciklama)
-            intent.putExtra("ilanTarihi", urun.ilanTarihi)
-            intent.putExtra("fotoBase64", urun.fotoBase64)
             intent.putExtra("kendiIlani", false)
             holder.itemView.context.startActivity(intent)
         }

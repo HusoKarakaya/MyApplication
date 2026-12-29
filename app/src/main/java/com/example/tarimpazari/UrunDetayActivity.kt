@@ -1,135 +1,170 @@
 package com.example.tarimpazari
 
-import android.os.Bundle
-import android.widget.TextView
-import androidx.appcompat.app.AppCompatActivity
-import com.google.firebase.firestore.FirebaseFirestore
 import android.content.Intent
 import android.net.Uri
+import android.os.Bundle
+import android.view.View
 import android.widget.Button
+import android.widget.LinearLayout
+import android.widget.TextView
 import android.widget.Toast
+import androidx.lifecycle.lifecycleScope
+import androidx.viewpager2.widget.ViewPager2
+import com.google.android.material.progressindicator.LinearProgressIndicator
+import com.google.firebase.firestore.FirebaseFirestore
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.tasks.await
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-import android.graphics.BitmapFactory
-import android.util.Base64
-import android.widget.ImageView
-import android.view.View
+
 class UrunDetayActivity : TemelActivity() {
+
+    private var telefonNumarasi = ""
+
+    private lateinit var fotoAdapter: FotoSayfaAdapter
+    private lateinit var pagerFotolar: ViewPager2
+    private lateinit var txtFotoSayac: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_urun_detay)
 
-        val txtUrunAdi = findViewById<TextView>(R.id.txtDetayUrunAdi)
-        val txtUrunCinsi = findViewById<TextView>(R.id.txtDetayUrunCinsi)
-        val txtKategori = findViewById<TextView>(R.id.txtDetayKategori)
-        val txtMiktar = findViewById<TextView>(R.id.txtDetayMiktar)
-        val txtSehir = findViewById<TextView>(R.id.txtDetaySehir)
-        val txtFiyat = findViewById<TextView>(R.id.txtDetayFiyat)
-        val txtAciklama = findViewById<TextView>(R.id.txtDetayAciklama)
-        val txtSatici = findViewById<TextView>(R.id.txtDetaySatici)
+        val ilanId = intent.getStringExtra("ilanId")
+        val kendiIlani = intent.getBooleanExtra("kendiIlani", false)
+
+        pagerFotolar = findViewById(R.id.pagerFotolar)
+        txtFotoSayac = findViewById(R.id.txtFotoSayac)
+        fotoAdapter = FotoSayfaAdapter()
+        pagerFotolar.adapter = fotoAdapter
+        pagerFotolar.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
+            override fun onPageSelected(position: Int) = sayaciGuncelle()
+        })
+
         val btnSaticiyiAra = findViewById<Button>(R.id.btnSaticiyiAra)
         val btnWhatsapp = findViewById<Button>(R.id.btnWhatsapp)
-        val txtIlanTarihi = findViewById<TextView>(R.id.txtDetayIlanTarihi)
-        var telefonNumarasi = ""
-        val urunAdi = intent.getStringExtra("urunAdi")
-        val urunCinsi = intent.getStringExtra("urunCinsi")
-        val kategori = intent.getStringExtra("kategori")
-        val miktar = intent.getStringExtra("miktar")
-        val birim = intent.getStringExtra("birim")
-        val sehir = intent.getStringExtra("sehir")
-        val fiyat = intent.getStringExtra("fiyat")
-        val aciklama = intent.getStringExtra("aciklama")
-        val kullaniciId = intent.getStringExtra("kullaniciId")
-        val ilanTarihi = intent.getLongExtra("ilanTarihi", 0L)
-        val imgDetayUrunFoto = findViewById<ImageView>(R.id.imgDetayUrunFoto)
-        val kendiIlani = intent.getBooleanExtra("kendiIlani", false)
-        txtUrunAdi.text = urunAdi
-        txtUrunCinsi.text = "Cinsi: $urunCinsi"
-        txtKategori.text = "Kategori: $kategori"
-        txtMiktar.text = "Miktar: $miktar $birim"
-        txtSehir.text = "Şehir: $sehir"
-        txtFiyat.text = "Fiyat: $fiyat TL"
-        txtAciklama.text = aciklama
-
-        if (kullaniciId.isNullOrBlank()) {
-            txtSatici.text = "Satıcı bilgisi bulunamadı"
-        } else {
-            // Satıcının sadece herkese açık bilgileri okunur (ad soyad + telefon).
-            // Adres ve e-posta "kullanicilar" belgesinde kalır; güvenlik kuralları onları korur.
-            FirebaseFirestore.getInstance()
-                .collection(SaticiProfili.KOLEKSIYON)
-                .document(kullaniciId)
-                .get()
-                .addOnSuccessListener { document ->
-
-                    if (!document.exists()) {
-                        txtSatici.text = "Satıcının iletişim bilgisi henüz yok"
-                        return@addOnSuccessListener
-                    }
-
-                    val adSoyad = document.getString("adSoyad") ?: "Belirtilmemiş"
-                    val telefon = document.getString("telefon") ?: "Belirtilmemiş"
-                    telefonNumarasi = telefon
-
-                    txtSatici.text = "Satıcı: $adSoyad\nTelefon: $telefon"
-                }
-                .addOnFailureListener {
-                    txtSatici.text = "Satıcı bilgileri yüklenemedi"
-                }
-        }
-        btnSaticiyiAra.setOnClickListener {
-            if (telefonNumarasi.isNotBlank() && telefonNumarasi != "Belirtilmemiş") {
-                val intent = Intent(Intent.ACTION_DIAL)
-                intent.data = Uri.parse("tel:$telefonNumarasi")
-                startActivity(intent)
-            }
-        }
-        val fotoBase64 = intent.getStringExtra("fotoBase64") ?: ""
-        btnWhatsapp.setOnClickListener {
-            if (telefonNumarasi.isNotBlank() && telefonNumarasi != "Belirtilmemiş") {
-
-                var temizTelefon = telefonNumarasi
-                    .replace(" ", "")
-                    .replace("+", "")
-                    .replace("-", "")
-                    .replace("(", "")
-                    .replace(")", "")
-
-                if (temizTelefon.startsWith("0")) {
-                    temizTelefon = temizTelefon.substring(1)
-                }
-
-                if (!temizTelefon.startsWith("90")) {
-                    temizTelefon = "90$temizTelefon"
-                }
-
-                val mesaj = "Merhaba, Tarım Pazarı uygulamasındaki ilanınız için yazıyorum."
-                val encodedMesaj = Uri.encode(mesaj)
-
-                val intent = Intent(Intent.ACTION_VIEW)
-                intent.data = Uri.parse("https://wa.me/$temizTelefon?text=$encodedMesaj")
-                startActivity(intent)
-            } else {
-                Toast.makeText(this, "Telefon numarası bulunamadı", Toast.LENGTH_SHORT).show()
-            }
-        }
         if (kendiIlani) {
             btnSaticiyiAra.visibility = View.GONE
             btnWhatsapp.visibility = View.GONE
         }
-        if (ilanTarihi != 0L) {
-            val tarihFormat = SimpleDateFormat("dd.MM.yyyy", Locale.getDefault())
-            val tarihYazisi = tarihFormat.format(Date(ilanTarihi))
-            txtIlanTarihi.text = "İlan Tarihi: $tarihYazisi"
-        } else {
-            txtIlanTarihi.text = "İlan Tarihi: Belirtilmemiş"
+        btnSaticiyiAra.setOnClickListener { saticiyiAra() }
+        btnWhatsapp.setOnClickListener { whatsappAc() }
+
+        if (ilanId.isNullOrBlank()) {
+            Toast.makeText(this, "İlan bilgisi bulunamadı", Toast.LENGTH_SHORT).show()
+            finish()
+            return
         }
-        if (fotoBase64.isNotBlank()) {
-            val imageBytes = Base64.decode(fotoBase64, Base64.DEFAULT)
-            val bitmap = BitmapFactory.decodeByteArray(imageBytes, 0, imageBytes.size)
-            imgDetayUrunFoto.setImageBitmap(bitmap)
+        ilaniYukle(ilanId)
+    }
+
+    private fun ilaniYukle(ilanId: String) {
+        val progress = findViewById<LinearProgressIndicator>(R.id.progressDetay)
+        val icerik = findViewById<LinearLayout>(R.id.layoutDetayIcerik)
+
+        lifecycleScope.launch {
+            val urun = try {
+                IlanDeposu.ilanGetir(ilanId)
+            } catch (e: Exception) {
+                null
+            }
+            progress.visibility = View.GONE
+            if (urun == null) {
+                Toast.makeText(this@UrunDetayActivity, "İlan yüklenemedi veya kaldırılmış", Toast.LENGTH_LONG).show()
+                finish()
+                return@launch
+            }
+            bilgileriGoster(urun)
+            icerik.visibility = View.VISIBLE
+
+            // Önce elde olan küçük fotoğraf, ardından büyük fotoğraflar
+            urun.kartFotoBytes?.let { fotolariGoster(listOf(it)) }
+            if (urun.fotoSayisi > 0) {
+                try {
+                    val buyukFotolar = IlanDeposu.fotolariGetir(ilanId)
+                    if (buyukFotolar.isNotEmpty()) fotolariGoster(buyukFotolar)
+                } catch (e: Exception) {
+                    // Büyük fotoğraflar gelmezse önizleme ekranda kalır
+                }
+            }
+            saticiyiYukle(urun.kullaniciId)
+        }
+    }
+
+    private fun bilgileriGoster(urun: Urun) {
+        findViewById<TextView>(R.id.txtDetayUrunAdi).text = urun.urunAdi
+        findViewById<TextView>(R.id.txtDetayUrunCinsi).text = "Cinsi: ${urun.urunCinsi}"
+        findViewById<TextView>(R.id.txtDetayKategori).text = "Kategori: ${urun.kategori}"
+        findViewById<TextView>(R.id.txtDetayMiktar).text = "Miktar: ${urun.miktar} ${urun.birim}"
+        findViewById<TextView>(R.id.txtDetaySehir).text = "Şehir: ${urun.sehir}"
+        findViewById<TextView>(R.id.txtDetayFiyat).text = "Fiyat: ${urun.fiyat} TL / ${urun.birim}"
+        findViewById<TextView>(R.id.txtDetayAciklama).text = urun.aciklama
+        findViewById<TextView>(R.id.txtDetayIlanTarihi).text = if (urun.ilanTarihi != 0L) {
+            "İlan Tarihi: " + SimpleDateFormat("dd.MM.yyyy", Locale.getDefault()).format(Date(urun.ilanTarihi))
+        } else {
+            "İlan Tarihi: Belirtilmemiş"
+        }
+    }
+
+    private fun fotolariGoster(fotolar: List<ByteArray>) {
+        fotoAdapter.fotolariAyarla(fotolar)
+        sayaciGuncelle()
+    }
+
+    private fun sayaciGuncelle() {
+        val toplam = fotoAdapter.itemCount
+        txtFotoSayac.visibility = if (toplam > 1) View.VISIBLE else View.GONE
+        txtFotoSayac.text = "${pagerFotolar.currentItem + 1}/$toplam"
+    }
+
+    private suspend fun saticiyiYukle(kullaniciId: String) {
+        val txtSatici = findViewById<TextView>(R.id.txtDetaySatici)
+        if (kullaniciId.isBlank()) {
+            txtSatici.text = "Satıcı bilgisi bulunamadı"
+            return
+        }
+        // Satıcının sadece herkese açık bilgileri okunur (ad soyad + telefon).
+        // Adres ve e-posta "kullanicilar" belgesinde kalır; güvenlik kuralları onları korur.
+        try {
+            val belge = FirebaseFirestore.getInstance()
+                .collection(SaticiProfili.KOLEKSIYON)
+                .document(kullaniciId)
+                .get().await()
+            if (!belge.exists()) {
+                txtSatici.text = "Satıcının iletişim bilgisi henüz yok"
+                return
+            }
+            val adSoyad = belge.getString("adSoyad") ?: "Belirtilmemiş"
+            telefonNumarasi = belge.getString("telefon") ?: ""
+            txtSatici.text = "Satıcı: $adSoyad\nTelefon: ${telefonNumarasi.ifBlank { "Belirtilmemiş" }}"
+        } catch (e: Exception) {
+            txtSatici.text = "Satıcı bilgileri yüklenemedi"
+        }
+    }
+
+    private fun saticiyiAra() {
+        if (telefonNumarasi.isBlank()) {
+            Toast.makeText(this, "Telefon numarası bulunamadı", Toast.LENGTH_SHORT).show()
+            return
+        }
+        startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$telefonNumarasi")))
+    }
+
+    private fun whatsappAc() {
+        if (telefonNumarasi.isBlank()) {
+            Toast.makeText(this, "Telefon numarası bulunamadı", Toast.LENGTH_SHORT).show()
+            return
+        }
+        var temizTelefon = telefonNumarasi.filter { it.isDigit() }
+        if (temizTelefon.startsWith("0")) temizTelefon = temizTelefon.substring(1)
+        if (!temizTelefon.startsWith("90")) temizTelefon = "90$temizTelefon"
+
+        val mesaj = Uri.encode("Merhaba, Tarım Pazarı uygulamasındaki ilanınız için yazıyorum.")
+        val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/$temizTelefon?text=$mesaj"))
+        try {
+            startActivity(intent)
+        } catch (e: Exception) {
+            Toast.makeText(this, "WhatsApp açılamadı", Toast.LENGTH_SHORT).show()
         }
     }
 }

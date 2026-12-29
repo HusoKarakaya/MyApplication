@@ -1,46 +1,62 @@
 package com.example.tarimpazari
 
 import android.content.Intent
+import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.view.View
 import android.widget.ArrayAdapter
 import android.widget.AutoCompleteTextView
 import android.widget.Button
 import android.widget.EditText
 import android.widget.Spinner
+import android.widget.TextView
 import android.widget.Toast
-import androidx.appcompat.app.AppCompatActivity
-import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.firestore.FirebaseFirestore
-import android.graphics.Bitmap
-import android.graphics.BitmapFactory
-import android.net.Uri
-import android.util.Base64
-import android.widget.ImageView
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
-import java.io.ByteArrayOutputStream
+import androidx.lifecycle.lifecycleScope
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.firebase.auth.FirebaseAuth
+import kotlinx.coroutines.launch
 
 class UrunEkleActivity : TemelActivity() {
-    private var secilenFotoUri: Uri? = null
-    private lateinit var imgUrunFoto: ImageView
 
-    private val fotoSecici = registerForActivityResult(
-        ActivityResultContracts.GetContent()
-    ) { uri ->
-        if (uri != null) {
-            secilenFotoUri = uri
-            imgUrunFoto.setImageURI(uri)
-        }
-    }
+    private val seciliFotolar = ArrayList<Uri>()
+    private lateinit var fotoAdapter: SeciliFotoAdapter
+    private lateinit var recyclerSeciliFotolar: RecyclerView
+    private lateinit var txtFotoBilgi: TextView
+    private lateinit var btnFotoSec: Button
+    private lateinit var btnKaydet: Button
+    private lateinit var yukleniyor: YukleniyorDialog
 
     private lateinit var auth: FirebaseAuth
-    private lateinit var db: FirebaseFirestore
+
+    // Android'in fotoğraf seçicisi: izin istemeden çoklu seçim yapılabiliyor.
+    private val fotoSecici = registerForActivityResult(
+        ActivityResultContracts.PickMultipleVisualMedia(FotoIsleyici.EN_FAZLA_FOTO)
+    ) { uriler ->
+        if (uriler.isEmpty()) return@registerForActivityResult
+        val bosYer = FotoIsleyici.EN_FAZLA_FOTO - seciliFotolar.size
+        seciliFotolar.addAll(uriler.take(bosYer))
+        if (uriler.size > bosYer) {
+            Toast.makeText(
+                this,
+                "En fazla ${FotoIsleyici.EN_FAZLA_FOTO} fotoğraf ekleyebilirsiniz",
+                Toast.LENGTH_SHORT
+            ).show()
+        }
+        fotoAdapter.notifyDataSetChanged()
+        fotoDurumunuGuncelle()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_urun_ekle)
 
         auth = FirebaseAuth.getInstance()
-        db = FirebaseFirestore.getInstance()
+        yukleniyor = YukleniyorDialog(this)
 
         val edtUrunAdi = findViewById<EditText>(R.id.edtUrunAdi)
         val edtUrunCinsi = findViewById<EditText>(R.id.edtUrunCinsi)
@@ -50,121 +66,141 @@ class UrunEkleActivity : TemelActivity() {
         val edtFiyat = findViewById<EditText>(R.id.edtFiyat)
         val autoIlanSehir = findViewById<AutoCompleteTextView>(R.id.autoIlanSehir)
         val edtAciklama = findViewById<EditText>(R.id.edtAciklama)
-        val btnKaydet = findViewById<Button>(R.id.btnKaydet)
+        btnKaydet = findViewById(R.id.btnKaydet)
+        btnFotoSec = findViewById(R.id.btnFotoSec)
+        txtFotoBilgi = findViewById(R.id.txtFotoBilgi)
+        recyclerSeciliFotolar = findViewById(R.id.recyclerSeciliFotolar)
 
-        val kategoriler = arrayOf("Sebze", "Meyve", "Tahıl", "Bakliyat", "Diğer")
-        val kategoriAdapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, kategoriler)
+        val kategoriAdapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, Sabitler.KATEGORILER)
         kategoriAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
         spinnerKategori.adapter = kategoriAdapter
 
-        val birimler = arrayOf("Kg", "Ton", "Çuval", "Kasa")
-        val birimAdapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, birimler)
+        val birimAdapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, Sabitler.BIRIMLER)
         birimAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
         spinnerBirim.adapter = birimAdapter
 
-        val sehirler = arrayOf(
-            "Adana", "Adıyaman", "Afyonkarahisar", "Ağrı", "Amasya",
-            "Ankara", "Antalya", "Artvin", "Aydın", "Balıkesir",
-            "Bilecik", "Bingöl", "Bitlis", "Bolu", "Burdur",
-            "Bursa", "Çanakkale", "Çankırı", "Çorum", "Denizli",
-            "Diyarbakır", "Edirne", "Elazığ", "Erzincan", "Erzurum",
-            "Eskişehir", "Gaziantep", "Giresun", "Gümüşhane", "Hakkari",
-            "Hatay", "Isparta", "Mersin", "İstanbul", "İzmir",
-            "Kars", "Kastamonu", "Kayseri", "Kırklareli", "Kırşehir",
-            "Kocaeli", "Konya", "Kütahya", "Malatya", "Manisa",
-            "Kahramanmaraş", "Mardin", "Muğla", "Muş", "Nevşehir",
-            "Niğde", "Ordu", "Rize", "Sakarya", "Samsun",
-            "Siirt", "Sinop", "Sivas", "Tekirdağ", "Tokat",
-            "Trabzon", "Tunceli", "Şanlıurfa", "Uşak", "Van",
-            "Yozgat", "Zonguldak", "Aksaray", "Bayburt", "Karaman",
-            "Kırıkkale", "Batman", "Şırnak", "Bartın", "Ardahan",
-            "Iğdır", "Yalova", "Karabük", "Kilis", "Osmaniye", "Düzce"
-        )
+        SehirSecici.alanaBagla(autoIlanSehir, tumuSecenegi = false)
 
-        val sehirAdapter = ArrayAdapter(this, android.R.layout.simple_dropdown_item_1line, sehirler)
-        autoIlanSehir.setAdapter(sehirAdapter)
-        autoIlanSehir.threshold = 0
-        autoIlanSehir.setOnClickListener {
-            autoIlanSehir.showDropDown()
+        // Döndürmede seçilen fotoğraflar kaybolmasın
+        savedInstanceState?.let { kayit ->
+            val eski = if (Build.VERSION.SDK_INT >= 33) {
+                kayit.getParcelableArrayList(KAYIT_FOTOLAR, Uri::class.java)
+            } else {
+                @Suppress("DEPRECATION")
+                kayit.getParcelableArrayList(KAYIT_FOTOLAR)
+            }
+            eski?.let { seciliFotolar.addAll(it) }
         }
-        imgUrunFoto = findViewById(R.id.imgUrunFoto)
-        val btnFotoSec = findViewById<Button>(R.id.btnFotoSec)
+
+        fotoAdapter = SeciliFotoAdapter(seciliFotolar) { fotoDurumunuGuncelle() }
+        recyclerSeciliFotolar.layoutManager = LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false)
+        recyclerSeciliFotolar.adapter = fotoAdapter
+        fotoDurumunuGuncelle()
 
         btnFotoSec.setOnClickListener {
-            fotoSecici.launch("image/*")
+            fotoSecici.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
         }
 
-
         btnKaydet.setOnClickListener {
-
             val kullaniciId = auth.currentUser?.uid
-
-            val urunAdi = edtUrunAdi.text.toString().trim()
-            val urunCinsi = edtUrunCinsi.text.toString().trim()
-            val kategori = spinnerKategori.selectedItem.toString()
+            val metin = IlanMetni(
+                urunAdi = edtUrunAdi.text.toString().trim(),
+                urunCinsi = edtUrunCinsi.text.toString().trim(),
+                kategori = spinnerKategori.selectedItem.toString(),
+                aciklama = edtAciklama.text.toString().trim()
+            )
             val miktar = edtMiktar.text.toString().trim()
             val birim = spinnerBirim.selectedItem.toString()
             val fiyat = edtFiyat.text.toString().trim()
             val sehir = autoIlanSehir.text.toString().trim()
-            val aciklama = edtAciklama.text.toString().trim()
-            var fotoBase64 = ""
 
-            if (secilenFotoUri != null) {
-                fotoBase64 = fotoUriBase64Yap(secilenFotoUri!!)
+            if (kullaniciId == null) {
+                Toast.makeText(this, "Oturum bulunamadı, lütfen tekrar giriş yapın", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
             }
-
-            if (
-                kullaniciId == null ||
-                urunAdi.isBlank() ||
-                urunCinsi.isBlank() ||
-                miktar.isBlank() ||
-                fiyat.isBlank() ||
-                sehir.isBlank() ||
-                aciklama.isBlank()
+            if (metin.urunAdi.isBlank() || metin.urunCinsi.isBlank() || miktar.isBlank() ||
+                fiyat.isBlank() || sehir.isBlank() || metin.aciklama.isBlank()
             ) {
                 Toast.makeText(this, "Lütfen tüm alanları doldurun", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
+            if (sehir !in Sabitler.SEHIRLER) {
+                Toast.makeText(this, "Lütfen listeden bir şehir seçin", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
 
-            val ilan = hashMapOf(
+            val ilan = hashMapOf<String, Any>(
                 "kullaniciId" to kullaniciId,
-                "urunAdi" to urunAdi,
-                "urunCinsi" to urunCinsi,
-                "kategori" to kategori,
+                "urunAdi" to metin.urunAdi,
+                "urunCinsi" to metin.urunCinsi,
+                "kategori" to metin.kategori,
                 "miktar" to miktar,
                 "birim" to birim,
                 "sehir" to sehir,
                 "fiyat" to fiyat,
-                "aciklama" to aciklama,
+                "aciklama" to metin.aciklama,
                 "ilanTarihi" to System.currentTimeMillis(),
-                "fotoBase64" to fotoBase64
+                "fotoSayisi" to seciliFotolar.size
             )
-
-            db.collection("ilanlar")
-                .add(ilan)
-                .addOnSuccessListener {
-                    Toast.makeText(this, "İlan başarıyla yayınlandı", Toast.LENGTH_SHORT).show()
-
-                    val intent = Intent(this, UrunlerimActivity::class.java)
-                    startActivity(intent)
-                    finish()
-                }
-                .addOnFailureListener {
-                    Toast.makeText(this, "İlan kaydedilemedi: ${it.localizedMessage}", Toast.LENGTH_LONG).show()
-                }
-
+            ilaniYayinla(ilan, metin, ArrayList(seciliFotolar))
         }
     }
-    fun fotoUriBase64Yap(uri: Uri): String {
-        val inputStream = contentResolver.openInputStream(uri)
-        val bitmap = BitmapFactory.decodeStream(inputStream)
 
-        val kucukBitmap = Bitmap.createScaledBitmap(bitmap, 500, 500, true)
+    private fun ilaniYayinla(ilan: HashMap<String, Any>, metin: IlanMetni, fotolar: List<Uri>) {
+        btnKaydet.isEnabled = false
+        lifecycleScope.launch {
+            try {
+                // 1) Fotoğrafları küçült ve sıkıştır
+                yukleniyor.goster("Fotoğraflar hazırlanıyor...")
+                val hazirFotolar = fotolar.map { FotoIsleyici.hazirla(this@UrunEkleActivity, it) }
+                if (fotolar.isNotEmpty()) {
+                    ilan["fotoOnizleme"] = FotoIsleyici.onizlemeOlustur(this@UrunEkleActivity, fotolar.first())
+                }
 
-        val byteArrayOutputStream = ByteArrayOutputStream()
-        kucukBitmap.compress(Bitmap.CompressFormat.JPEG, 45, byteArrayOutputStream)
+                // 2) Kaydet
+                yukleniyor.goster("İlan yayınlanıyor...")
+                val ilanId = IlanDeposu.yeniIlanId()
+                IlanDeposu.ilanEkle(ilanId, ilan, hazirFotolar.map { it.tamBase64 })
 
-        val byteArray = byteArrayOutputStream.toByteArray()
-        return Base64.encodeToString(byteArray, Base64.DEFAULT)
+                yukleniyor.kapat()
+                Toast.makeText(this@UrunEkleActivity, "İlan başarıyla yayınlandı", Toast.LENGTH_SHORT).show()
+                startActivity(Intent(this@UrunEkleActivity, UrunlerimActivity::class.java))
+                finish()
+            } catch (e: Exception) {
+                yukleniyor.kapat()
+                btnKaydet.isEnabled = true
+                MaterialAlertDialogBuilder(this@UrunEkleActivity)
+                    .setTitle("İlan kaydedilemedi")
+                    .setMessage(e.localizedMessage ?: "Bilinmeyen bir hata oluştu. Lütfen tekrar deneyin.")
+                    .setPositiveButton("Tamam", null)
+                    .show()
+            }
+        }
+    }
+
+    private fun fotoDurumunuGuncelle() {
+        val sayi = seciliFotolar.size
+        recyclerSeciliFotolar.visibility = if (sayi > 0) View.VISIBLE else View.GONE
+        btnFotoSec.isEnabled = sayi < FotoIsleyici.EN_FAZLA_FOTO
+        btnFotoSec.text = if (sayi == 0) "Fotoğraf Ekle" else "Fotoğraf Ekle ($sayi/${FotoIsleyici.EN_FAZLA_FOTO})"
+        txtFotoBilgi.text = if (sayi == 0) {
+            "En fazla ${FotoIsleyici.EN_FAZLA_FOTO} fotoğraf ekleyebilirsiniz. İlk fotoğraf kapak olur."
+        } else {
+            "$sayi fotoğraf seçildi. İlk fotoğraf kapak olur."
+        }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putParcelableArrayList(KAYIT_FOTOLAR, seciliFotolar)
+    }
+
+    override fun onDestroy() {
+        yukleniyor.kapat()
+        super.onDestroy()
+    }
+
+    companion object {
+        private const val KAYIT_FOTOLAR = "seciliFotolar"
     }
 }

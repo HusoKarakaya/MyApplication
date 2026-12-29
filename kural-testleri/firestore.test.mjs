@@ -47,5 +47,23 @@ await t('sahibi kullaniciId değiştiremez', assertFails(updateDoc(doc(ali, 'ila
 await t('sahibi ürün adını değiştiremez', assertFails(updateDoc(doc(ali, 'ilanlar/i1'), { urunAdi: 'Biber' })));
 await t('başkası silemez', assertFails(deleteDoc(doc(veli, 'ilanlar/i1'))));
 await t('sahibi siler', assertSucceeds(deleteDoc(doc(ali, 'ilanlar/i1'))));
+// Çoklu fotoğraf: ilan + fotolar alt koleksiyonu tek batch'te
+const fotoliIlan = ilan('veli', { fotoOnizleme: 'b'.repeat(50000), fotoSayisi: 2 });
+delete fotoliIlan.fotoBase64;
+await t('ilan + 2 fotoğraf tek batch', (async () => { const b = writeBatch(veli);
+  b.set(doc(veli, 'ilanlar/f1'), fotoliIlan);
+  b.set(doc(veli, 'ilanlar/f1/fotolar/0'), { veri: 'a'.repeat(600000), sira: 0 });
+  b.set(doc(veli, 'ilanlar/f1/fotolar/1'), { veri: 'a'.repeat(600000), sira: 1 });
+  return assertSucceeds(b.commit()); })());
+await t('fotoğraflar okunur', assertSucceeds(getDoc(doc(ali, 'ilanlar/f1/fotolar/0'))));
+await t('başkasının ilanına fotoğraf eklenemez', assertFails(setDoc(doc(ali, 'ilanlar/f1/fotolar/2'), { veri: 'x', sira: 2 })));
+await t('6. fotoğraf eklenemez', assertFails(setDoc(doc(veli, 'ilanlar/f1/fotolar/5'), { veri: 'x', sira: 5 })));
+await t('çok büyük fotoğraf reddedilir', assertFails(setDoc(doc(veli, 'ilanlar/f1/fotolar/3'), { veri: 'a'.repeat(1000001), sira: 3 })));
+await t('fotoğraf değiştirilemez', assertFails(setDoc(doc(veli, 'ilanlar/f1/fotolar/0'), { veri: 'y', sira: 0 })));
+await t('çok büyük önizleme reddedilir', assertFails(addDoc(collection(veli, 'ilanlar'), ilan('veli', { fotoOnizleme: 'a'.repeat(100001) }))));
+await t('başkası fotoğraf silemez', assertFails(deleteDoc(doc(ali, 'ilanlar/f1/fotolar/0'))));
+await t('sahibi ilanı fotoğraflarıyla siler', (async () => { const b = writeBatch(veli);
+  b.delete(doc(veli, 'ilanlar/f1/fotolar/0')); b.delete(doc(veli, 'ilanlar/f1/fotolar/1')); b.delete(doc(veli, 'ilanlar/f1'));
+  return assertSucceeds(b.commit()); })());
 console.log(`\n${ok} geçti, ${fail} başarısız`);
 await env.cleanup(); process.exit(fail ? 1 : 0);

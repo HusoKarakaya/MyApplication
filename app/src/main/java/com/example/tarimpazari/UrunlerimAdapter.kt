@@ -7,14 +7,12 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.TextView
-import android.widget.Toast
 import androidx.recyclerview.widget.RecyclerView
-import com.google.firebase.firestore.FirebaseFirestore
 import android.widget.ImageView
 
 class UrunlerimAdapter(
     private val urunListesi: ArrayList<Urun>,
-    private val onListeDegisti: () -> Unit = {}
+    private val onSilIstendi: (Urun) -> Unit
 ) : RecyclerView.Adapter<UrunlerimAdapter.UrunlerimViewHolder>() {
 
     class UrunlerimViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
@@ -54,18 +52,6 @@ class UrunlerimAdapter(
             val intent = Intent(holder.itemView.context, UrunDetayActivity::class.java)
 
             intent.putExtra("ilanId", urun.ilanId)
-
-            intent.putExtra("urunAdi", urun.urunAdi)
-            intent.putExtra("urunCinsi", urun.urunCinsi)
-            intent.putExtra("kategori", urun.kategori)
-            intent.putExtra("miktar", urun.miktar)
-            intent.putExtra("birim", urun.birim)
-            intent.putExtra("sehir", urun.sehir)
-            intent.putExtra("fiyat", urun.fiyat)
-            intent.putExtra("aciklama", urun.aciklama)
-            intent.putExtra("kullaniciId", urun.kullaniciId)
-            intent.putExtra("ilanTarihi", urun.ilanTarihi)
-            intent.putExtra("fotoBase64", urun.fotoBase64)
             intent.putExtra("kendiIlani", true)
             holder.itemView.context.startActivity(intent)
         }
@@ -80,36 +66,7 @@ class UrunlerimAdapter(
             AlertDialog.Builder(holder.itemView.context)
                 .setTitle("İlanı Sil")
                 .setMessage("${urun.urunAdi} ilanını silmek istiyor musun?")
-                .setPositiveButton("Sil") { _, _ ->
-
-                    val pozisyon = holder.bindingAdapterPosition
-
-                    if (pozisyon != RecyclerView.NO_POSITION) {
-
-                        FirebaseFirestore.getInstance()
-                            .collection("ilanlar")
-                            .document(urun.ilanId)
-                            .delete()
-                            .addOnSuccessListener {
-                                urunListesi.removeAt(pozisyon)
-                                notifyItemRemoved(pozisyon)
-                                onListeDegisti()
-
-                                Toast.makeText(
-                                    holder.itemView.context,
-                                    "İlan silindi",
-                                    Toast.LENGTH_SHORT
-                                ).show()
-                            }
-                            .addOnFailureListener {
-                                Toast.makeText(
-                                    holder.itemView.context,
-                                    "İlan silinemedi",
-                                    Toast.LENGTH_SHORT
-                                ).show()
-                            }
-                    }
-                }
+                .setPositiveButton("Sil") { _, _ -> onSilIstendi(urun) }
                 .setNegativeButton("Vazgeç", null)
                 .show()
         }
