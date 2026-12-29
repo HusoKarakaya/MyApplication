@@ -6,6 +6,7 @@ import com.example.tarimpazari.ui.pazar.UrunDetayActivity
 import com.example.tarimpazari.veri.Urun
 import android.app.AlertDialog
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -16,7 +17,8 @@ import android.widget.ImageView
 
 class UrunlerimAdapter(
     private val urunListesi: ArrayList<Urun>,
-    private val onSilIstendi: (Urun) -> Unit
+    private val onSilIstendi: (Urun) -> Unit,
+    private val onYenileIstendi: (Urun) -> Unit
 ) : RecyclerView.Adapter<UrunlerimAdapter.UrunlerimViewHolder>() {
 
     class UrunlerimViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
@@ -28,6 +30,8 @@ class UrunlerimAdapter(
         val txtFiyat: TextView = itemView.findViewById(R.id.txtFiyat)
         val btnDuzenle: Button = itemView.findViewById(R.id.btnDuzenle)
         val btnSil: Button = itemView.findViewById(R.id.btnSil)
+        val txtSure: TextView = itemView.findViewById(R.id.txtIlanSure)
+        val btnYenile: Button = itemView.findViewById(R.id.btnYenile)
         val imgUrunKartFoto: ImageView = itemView.findViewById(R.id.imgUrunKartFoto)
     }
 
@@ -51,6 +55,19 @@ class UrunlerimAdapter(
         // Hata düzeltmesi: fotoğraf eskiden tıklama dinleyicisinin içinde (yani sadece
         // karta tıklanınca) yükleniyordu; bu yüzden Ürünlerim'de fotoğraflar görünmüyordu.
         FotoGosterici.goster(holder.imgUrunKartFoto, urun)
+
+        // 30 günlük yayın süresi: az kaldıysa ya da dolduysa "Yenile" görünür
+        val kalan = urun.kalanGun()
+        val (zemin, yazi) = when {
+            !urun.aktifMi() -> R.color.durum_red to R.color.durum_red_metin
+            kalan <= 5 -> R.color.durum_bekliyor to R.color.durum_bekliyor_metin
+            else -> R.color.durum_kabul to R.color.durum_kabul_metin
+        }
+        holder.txtSure.text = if (urun.aktifMi()) "Yayında · $kalan gün kaldı" else "Süresi doldu, pazarda görünmüyor"
+        holder.txtSure.backgroundTintList = ColorStateList.valueOf(holder.itemView.context.getColor(zemin))
+        holder.txtSure.setTextColor(holder.itemView.context.getColor(yazi))
+        holder.btnYenile.visibility = if (!urun.aktifMi() || kalan <= 5) View.VISIBLE else View.GONE
+        holder.btnYenile.setOnClickListener { onYenileIstendi(urun) }
 
         holder.itemView.setOnClickListener {
             val intent = Intent(holder.itemView.context, UrunDetayActivity::class.java)

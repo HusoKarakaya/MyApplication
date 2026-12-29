@@ -1,8 +1,13 @@
 package com.example.tarimpazari.veri.depo
 
+import com.example.tarimpazari.veri.TeklifDurumu
+import com.example.tarimpazari.veri.Urun
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.AggregateSource
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.Query
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.tasks.await
 
 /**
@@ -20,7 +25,35 @@ object YoneticiDeposu {
         val acik: Boolean
     )
 
+    /** Yönetici istatistikleri için ham veriler. */
+    data class IstatistikVerileri(
+        val kullaniciSayisi: Int,
+        val ilanlar: List<Urun>,
+        val teklifDurumlari: List<TeklifDurumu>,
+        val sikayetAcikMi: List<Boolean>
+    )
+
     private val db: FirebaseFirestore get() = FirebaseFirestore.getInstance()
+
+    /**
+     * Kullanıcı sayısı sunucuda sayılır (belgeler indirilmez). İlanlar, teklifler ve şikâyetler
+     * dağılımları hesaplamak için indirilir. Teklifleri sadece yönetici okuyabilir (bkz. firestore.rules).
+     */
+    suspend fun istatistikVerileriniGetir(): IstatistikVerileri = coroutineScope {
+        val kullanici = async {
+            db.collection(SaticiProfili.KOLEKSIYON).count().get(AggregateSource.SERVER).await().count.toInt()
+        }
+        val ilanlar = async { IlanDeposu.tumIlanlar() }
+        val teklifler = async {
+            db.collection(TeklifDeposu.KOLEKSIYON).get().await()
+                .documents.map { TeklifDurumu.koddan(it.getString("durum")) }
+        }
+        val sikayetler = async {
+            db.collection("sikayetler").get().await()
+                .documents.map { it.getString("durum") != "incelendi" }
+        }
+        IstatistikVerileri(kullanici.await(), ilanlar.await(), teklifler.await(), sikayetler.await())
+    }
 
     suspend fun yoneticiMiyim(): Boolean {
         val uid = FirebaseAuth.getInstance().currentUser?.uid ?: return false

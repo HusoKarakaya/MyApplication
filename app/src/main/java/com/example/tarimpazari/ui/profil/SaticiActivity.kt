@@ -2,6 +2,7 @@ package com.example.tarimpazari.ui.profil
 
 import com.example.tarimpazari.R
 import com.example.tarimpazari.ortak.FotoGosterici
+import com.example.tarimpazari.veri.GuvenilirSatici
 import com.example.tarimpazari.veri.depo.ProfilFotoDeposu
 import com.example.tarimpazari.ortak.TemelActivity
 import com.example.tarimpazari.ortak.YukleniyorDialog
@@ -85,6 +86,8 @@ class SaticiActivity : TemelActivity() {
             try {
                 val ozet = DegerlendirmeDeposu.ozetGetir(saticiId)
                 findViewById<TextView>(R.id.txtSaticiPuan).text = DegerlendirmeDeposu.yaziyaCevir(ozet)
+                findViewById<TextView>(R.id.txtSaticiRozet).visibility =
+                    if (GuvenilirSatici.mi(ozet.ortalama, ozet.sayi)) View.VISIBLE else View.GONE
                 yorumlariGoster(ozet.liste)
             } catch (e: Exception) {
                 findViewById<TextView>(R.id.txtSaticiPuan).text = "Değerlendirmeler yüklenemedi"
@@ -95,7 +98,8 @@ class SaticiActivity : TemelActivity() {
                     .whereEqualTo("kullaniciId", saticiId)
                     .get().await()
                     .documents.map { Urun.belgedenOlustur(it) }
-                    .sortedByDescending { it.ilanTarihi }
+                    .filter { it.aktifMi() }
+                    .sortedByDescending { it.yayinZamani }
                 ilanAdapter.listeyiGuncelle(ArrayList(ilanlar))
                 findViewById<TextView>(R.id.txtIlanYok).visibility =
                     if (ilanlar.isEmpty()) View.VISIBLE else View.GONE

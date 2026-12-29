@@ -1,6 +1,7 @@
 package com.example.tarimpazari.ui.pazar
 
 import com.example.tarimpazari.R
+import com.example.tarimpazari.veri.Urun
 import com.example.tarimpazari.ortak.KonumYardimcisi
 import com.example.tarimpazari.ortak.SehirKoordinatlari
 import com.example.tarimpazari.ortak.TemelActivity
@@ -80,15 +81,17 @@ class HaritaActivity : TemelActivity() {
     private fun ilanlariYukle() {
         lifecycleScope.launch {
             try {
+                // Süresi dolan ilanlar haritada da sayılmaz
                 val belgeler = FirebaseFirestore.getInstance().collection(IlanDeposu.ILANLAR).get().await()
+                    .documents.map { Urun.belgedenOlustur(it) }.filter { it.aktifMi() }
                 sehirIlanSayilari.clear()
-                belgeler.documents.mapNotNull { it.getString("sehir") }.forEach { sehir ->
+                belgeler.map { it.sehir }.filter { it.isNotBlank() }.forEach { sehir ->
                     sehirIlanSayilari[sehir] = (sehirIlanSayilari[sehir] ?: 0) + 1
                 }
                 isaretleriCiz()
                 kartiGoster(
                     "Türkiye geneli",
-                    "${belgeler.size()} ilan, ${sehirIlanSayilari.size} ilde. Bir ile dokun ya da \"Konumum\" ile yakınındakileri gör.",
+                    "${belgeler.size} ilan, ${sehirIlanSayilari.size} ilde. Bir ile dokun ya da \"Konumum\" ile yakınındakileri gör.",
                     null
                 )
             } catch (e: Exception) {

@@ -24,6 +24,7 @@ import com.example.tarimpazari.ortak.SehirSecici
 import com.example.tarimpazari.ortak.TemelActivity
 import com.example.tarimpazari.veri.IlanFiltresi
 import com.example.tarimpazari.veri.Sabitler
+import com.example.tarimpazari.veri.depo.KayitliAramaDeposu
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -71,8 +72,6 @@ class AliciAnaSayfaActivity : TemelActivity() {
         swipeYenile.setOnChildScrollUpCallback { _, _ -> recyclerUrunler.canScrollVertically(-1) }
         swipeYenile.setOnRefreshListener { viewModel.yenile() }
 
-        kategoriCipleriniKur()
-
         findViewById<Button>(R.id.btnFavorilerim).setOnClickListener {
             startActivity(Intent(this, FavorilerimActivity::class.java))
         }
@@ -84,10 +83,17 @@ class AliciAnaSayfaActivity : TemelActivity() {
             startActivity(Intent(this, HaritaActivity::class.java))
         }
 
-        // Haritadan bir il seçilerek gelindiyse o ili filtrele (sadece ilk açılışta)
+        // Haritadan bir il ya da kayıtlı bir arama seçilerek gelindiyse uygula (sadece ilk açılışta)
         if (savedInstanceState == null) {
             intent.getStringExtra(EK_SEHIR)?.takeIf { it in Sabitler.SEHIRLER }?.let { viewModel.sehirSec(it) }
+            intent.getStringExtra(EK_KATEGORI)?.takeIf { it in Sabitler.KATEGORILER }?.let { viewModel.kategoriSec(it) }
+            intent.getStringExtra(EK_ARANAN)?.takeIf { it.isNotBlank() }?.let {
+                edtArama.setText(it)
+                viewModel.aramaDegisti(it)
+            }
         }
+        findViewById<Button>(R.id.btnAramaKaydet).setOnClickListener { aramayiKaydet() }
+        kategoriCipleriniKur()
         edtArama.doAfterTextChanged { viewModel.aramaDegisti(it?.toString() ?: "") }
 
         viewModel.ilkYukleme()
@@ -123,7 +129,7 @@ class AliciAnaSayfaActivity : TemelActivity() {
 
     private fun kategoriCipleriniKur() {
         val grup = findViewById<ChipGroup>(R.id.chipKategoriler)
-        val secili = viewModel.durum.value.kriter.kategori
+        val secili = viewModel.guncelKriter.kategori
         (listOf(IlanFiltresi.TUMU) + Sabitler.KATEGORILER).forEach { kategori ->
             val cip = LayoutInflater.from(this).inflate(R.layout.item_kategori_chip, grup, false) as Chip
             cip.id = View.generateViewId()
@@ -136,11 +142,30 @@ class AliciAnaSayfaActivity : TemelActivity() {
         }
     }
 
+    private fun aramayiKaydet() {
+        val kriter = viewModel.guncelKriter
+        if (IlanFiltresi.bosMu(kriter)) {
+            Toast.makeText(this, "Önce bir şey ara ya da kategori veya şehir seç", Toast.LENGTH_LONG).show()
+            return
+        }
+        lifecycleScope.launch {
+            val mesaj = try {
+                if (KayitliAramaDeposu.kaydet(kriter)) "Arama kaydedildi. Yeni ilan gelince ana menüde görürsün."
+                else "Bu arama zaten kayıtlı"
+            } catch (e: IllegalStateException) {
+                e.message ?: "Arama kaydedilemedi"
+            } catch (e: Exception) {
+                "Arama kaydedilemedi"
+            }
+            Toast.makeText(this@AliciAnaSayfaActivity, mesaj, Toast.LENGTH_LONG).show()
+        }
+    }
+
     private fun siralamaPenceresi() {
         val secenekler = IlanFiltresi.Siralama.values().map { it.etiket }.toTypedArray()
         MaterialAlertDialogBuilder(this)
             .setTitle("Sırala")
-            .setSingleChoiceItems(secenekler, viewModel.durum.value.kriter.siralama.ordinal) { dialog, konum ->
+            .setSingleChoiceItems(secenekler, viewModel.guncelKriter.siralama.ordinal) { dialog, konum ->
                 dialog.dismiss()
                 val secilen = IlanFiltresi.Siralama.values()[konum]
                 if (secilen == IlanFiltresi.Siralama.YAKIN) {
@@ -170,5 +195,7 @@ class AliciAnaSayfaActivity : TemelActivity() {
 
     companion object {
         const val EK_SEHIR = "sehir"
+        const val EK_KATEGORI = "kategori"
+        const val EK_ARANAN = "aranan"
     }
 }

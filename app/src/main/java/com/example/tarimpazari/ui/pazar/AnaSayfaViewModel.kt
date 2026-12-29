@@ -35,6 +35,9 @@ class AnaSayfaViewModel : ViewModel() {
     private val hata = MutableStateFlow(false)
     private var ilkYuklemeYapildi = false
 
+    /** Geçerli arama ölçütleri (anında; [durum] bir sonraki çizimde güncellenir). */
+    val guncelKriter: IlanFiltresi.Kriter get() = kriter.value
+
     val durum: StateFlow<Durum> = combine(tumIlanlar, kriter, yukleniyor, hata) { ilanlar, k, y, h ->
         Durum(
             yukleniyor = y,

@@ -21,6 +21,17 @@ Satış ve teslimat uygulama dışında, iki tarafın anlaşmasıyla yapılır.
   çizilir.
 - **Profil fotoğrafı:** Profilim'den galeriden seçilir, kare kırpılıp küçültülür, yapay zekayla
   denetlenir; satıcı profilinde, ilan detayında ve Mesajlarım listesinde görünür.
+- **İlan süresi:** ilanlar 30 gün yayında kalır; süresi dolan ilan pazardan, haritadan ve satıcı
+  profilinden kalkar. Ürünlerim'de kalan gün görünür, son 5 günde ve süre dolunca "Yenile" ile
+  tek dokunuşla 30 gün daha yayına alınır (sunucu gerekmez).
+- **Fiyat geçmişi:** ilan detayından açılır; aynı ürünün son 14 gündeki ilan ortalaması ile İzmir
+  Hali ortalaması (kg fiyatı) aynı çizgi grafikte gösterilir.
+- **Kayıtlı aramalar:** pazardaki arama, kategori ve şehir kaydedilir (en fazla 10). Uygulama
+  açıldığında ana menüde kaç yeni ilan geldiği yazar; aramaya dokununca pazar o ölçütlerle açılır.
+- **Güvenilir satıcı rozeti:** en az 3 değerlendirme ve 4,0 ya da üzeri ortalama puanı olan
+  satıcılar ilan detayında ve satıcı profilinde rozetle gösterilir.
+- **Yönetici istatistikleri:** kullanıcı, ilan, teklif ve şikâyet sayıları; son 14 günde verilen
+  ilanlar, tekliflerin durum halkası, kategori, ürün ve şehir dağılımları.
 - Favorilerim ve ilan şikâyeti
 - Satıcı profili: 1-5 yıldız puan ve yorumlar (yorumlar da yapay zekayla denetlenir)
 - Uygulama içi mesajlaşma: telefon numarası paylaşmadan alıcı ile satıcı yazışır (anlık)
@@ -79,6 +90,7 @@ ekranlar (pazar, ilan detayı, teklifler, istatistikler) ViewModel'e taşındı.
 |---|---|---|
 | `kullanicilar/{uid}` | ad soyad, telefon, e-posta, adres | sadece kendisi |
 | `kullanicilar/{uid}/favoriler/{ilanId}` | favori ilanlar | sadece kendisi |
+| `kullanicilar/{uid}/kayitliAramalar/{id}` | kayıtlı arama (kelime, kategori, şehir, son bakış) | sadece kendisi |
 | `profilFotolari/{uid}` | küçük profil fotoğrafı (Base64 JPEG, ~45 KB) | giriş yapan herkes okur, sahibi yazar |
 | `saticilar/{uid}` | alıcılara gösterilen ad soyad + telefon | giriş yapan herkes okur, sahibi yazar |
 | `ilanlar/{ilanId}` | ilan bilgileri + küçük kapak önizlemesi | giriş yapan herkes okur, sahibi yazar |
@@ -86,7 +98,7 @@ ekranlar (pazar, ilan detayı, teklifler, istatistikler) ViewModel'e taşındı.
 | `degerlendirmeler/{saticiId}_{puanlayanId}` | puan ve yorum | giriş yapan herkes okur, yazan kendisi |
 | `sohbetler/{ilanId}_{aliciId}` | sohbet özeti | sadece iki taraf |
 | `sohbetler/{id}/mesajlar/{id}` | mesajlar | sadece iki taraf; değiştirilemez |
-| `teklifler/{ilanId}_{aliciId}` | fiyat teklifi (fiyat, miktar, not, durum) | sadece alıcı ve satıcı; alıcı verir/geri çeker, satıcı yanıtlar |
+| `teklifler/{ilanId}_{aliciId}` | fiyat teklifi (fiyat, miktar, not, durum) | alıcı ve satıcı (yönetici sadece istatistik için okur); alıcı verir/geri çeker, satıcı yanıtlar |
 | `ilanIstatistikleri/{ilanId}` | görüntülenme ve favori sayaçları | sadece ilan sahibi okur; diğerleri sadece +1/-1 yazar |
 | `ilanIstatistikleri/{ilanId}/gunler/{yyyyMMdd}` | günlük görüntülenme | sadece ilan sahibi okur; diğerleri sadece +1 yazar |
 | `sikayetler/{id}` | kullanıcı şikâyetleri | herkes oluşturur, sadece yöneticiler okur/kapatır |
@@ -140,7 +152,8 @@ Node.js 20+ ve Java 21 gerekir. Testler gerçek projeye dokunmaz, yerel emülat�
 ## Birim testleri
 
 Android Studio'da `app/src/test` klasörüne sağ tıklayıp *Run Tests*: Türkçe arama ve fiyat
-okuma, ilan filtresi ve sıralama, teklif doğrulama, istatistik hesaplama.
+okuma, ilan filtresi, sıralama ve ilan süresi, kayıtlı aramaların yeni ilanları, teklif doğrulama,
+satıcı ve yönetici istatistikleri, fiyat geçmişi, güvenilir satıcı rozeti.
 
 ## Bilinen sınırlar ve sonraki adımlar
 
@@ -155,6 +168,12 @@ okuma, ilan filtresi ve sıralama, teklif doğrulama, istatistik hesaplama.
   anlık güncellenir.
 - Değerlendirme yapan kişinin gerçekten alışveriş yaptığı doğrulanmıyor (bunun için sipariş
   sistemi gerekir).
+- Güvenilir satıcı rozeti sadece puanlara bakar. Yanıt hızı gibi ölçütler teklif ve mesajları
+  okumayı gerektirir; bunlar sadece iki tarafa açık olduğu için sunucu (Cloud Functions) olmadan
+  güvenilir biçimde hesaplanamaz.
+- Kayıtlı aramaların yeni ilan bildirimi telefona gelmez, uygulama açılınca gösterilir (anlık
+  bildirim Cloud Functions ister). İlan süresi de cihazda kontrol edilir; süresi dolan ilan
+  Firestore'da durur, sadece gösterilmez.
 - İstatistik sayaçlarını kurallar sadece birer birer artmaya izin verecek şekilde korur, ama
   uygulamayı değiştiren biri sayacı tekrar tekrar artırabilir; kesin sayım için Cloud Functions
   gerekir. Görüntülenme ve favori sayımı bu sürümle başladı; önceki favoriler sayılmaz.

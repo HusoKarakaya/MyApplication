@@ -3,6 +3,9 @@ package com.example.tarimpazari.veri.depo
 import com.example.tarimpazari.ortak.FiyatYardimcisi
 import com.example.tarimpazari.ortak.MetinYardimcisi
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.net.HttpURLConnection
@@ -63,6 +66,42 @@ object HalFiyatlari {
         }
         null
     }
+
+    private val gunOnbellegi = HashMap<String, List<HalUrunu>>()
+
+    /**
+     * Ürünün son [gunSayisi] gündeki hal ortalamaları ("yyyyMMdd" -> TL/kg) ve eşleşen hal ürününün
+     * adı. Günler paralel indirilir; hafta sonu gibi bülten olmayan günler boş kalır.
+     */
+    suspend fun gecmisGetir(urunAdi: String, urunCinsi: String, gunSayisi: Int): Pair<Map<String, Double>, String?> =
+        withContext(Dispatchers.IO) {
+            val bicim = SimpleDateFormat("yyyy-MM-dd", Locale.US)
+            val gunler = (0 until gunSayisi).map { geri ->
+                Calendar.getInstance().apply { add(Calendar.DAY_OF_MONTH, -geri) }.time
+            }
+            val bultenler = coroutineScope {
+                gunler.map { gun ->
+                    async {
+                        val tarih = bicim.format(gun)
+                        val urunler = synchronized(gunOnbellegi) { gunOnbellegi[tarih] } ?: gunuGetir(tarih).also {
+                            // Bugünün bülteni gün içinde gelebilir; boş sonuç saklanmaz
+                            if (it.isNotEmpty()) synchronized(gunOnbellegi) { gunOnbellegi[tarih] = it }
+                        }
+                        Bulten(tarih, urunler)
+                    }
+                }.awaitAll()
+            }
+            var halAdi: String? = null
+            val sonuc = HashMap<String, Double>()
+            for (bulten in bultenler) {
+                val eslesen = eslesenler(bulten, urunAdi, urunCinsi)
+                    .firstOrNull { it.birim.equals("KG", ignoreCase = true) && it.ortalama > 0 && (halAdi == null || it.ad == halAdi) }
+                    ?: continue
+                if (halAdi == null) halAdi = eslesen.ad
+                sonuc[bulten.tarih.replace("-", "")] = eslesen.ortalama
+            }
+            sonuc to halAdi
+        }
 
     private fun gunuGetir(tarih: String): List<HalUrunu> {
         val baglanti = URL(ADRES + tarih).openConnection() as HttpURLConnection

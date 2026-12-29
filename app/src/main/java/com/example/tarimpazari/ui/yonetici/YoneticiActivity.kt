@@ -57,6 +57,9 @@ class YoneticiActivity : TemelActivity() {
         swipe.setOnChildScrollUpCallback { _, _ -> recycler.canScrollVertically(-1) }
         swipe.setOnRefreshListener { yukle() }
         swKapali.setOnCheckedChangeListener { _, _ -> listeyiGoster() }
+        findViewById<Button>(R.id.btnYoneticiIstatistik).setOnClickListener {
+            startActivity(Intent(this, YoneticiIstatistikActivity::class.java))
+        }
 
         // Yönetici olmayan biri bu ekrana bir şekilde gelirse geri gönder
         lifecycleScope.launch {

@@ -133,6 +133,18 @@
                     app:icon="@drawable/ic_sirala" />
 
                 <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnAramaKaydet"
+                    style="@style/CerceveliButon"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="8dp"
+                    android:contentDescription="Aramayı kaydet"
+                    android:minWidth="0dp"
+                    android:paddingHorizontal="14dp"
+                    app:icon="@drawable/ic_kaydet"
+                    app:iconPadding="0dp" />
+
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnHarita"
                     style="@style/CerceveliButon"
                     android:layout_width="wrap_content"

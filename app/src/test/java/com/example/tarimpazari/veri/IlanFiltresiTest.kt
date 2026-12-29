@@ -15,7 +15,7 @@ class IlanFiltresiTest {
         TestVerisi.ilan("4", ad = "Buğday", kategori = "Tahıl", sehir = "Konya", fiyat = "1.250", tarih = 4)
     )
 
-    private fun idler(kriter: Kriter) = IlanFiltresi.uygula(ilanlar, kriter).map { it.ilanId }
+    private fun idler(kriter: Kriter) = IlanFiltresi.uygula(ilanlar, kriter, simdi = 10L).map { it.ilanId }
 
     @Test
     fun varsayilanEnYeniOnce() {
@@ -50,5 +50,32 @@ class IlanFiltresiTest {
         assertEquals("1", idler(Kriter(siralama = Siralama.YAKIN, konum = izmir)).first())
         // Konum yoksa sıra değişmez
         assertEquals(ilanlar.map { it.ilanId }, idler(Kriter(siralama = Siralama.YAKIN)))
+    }
+
+    @Test
+    fun suresiDolanIlanGosterilmez() {
+        val gun = 24L * 60 * 60 * 1000
+        val simdi = 100 * gun
+        val eski = TestVerisi.ilan("eski", tarih = simdi - 31 * gun)
+        val yenilenen = TestVerisi.ilan("yenilenen", tarih = simdi - 60 * gun).apply { yenilenmeTarihi = simdi - 2 * gun }
+        val taze = TestVerisi.ilan("taze", tarih = simdi - 5 * gun)
+        val sonuc = IlanFiltresi.uygula(listOf(eski, yenilenen, taze), Kriter(), simdi).map { it.ilanId }
+        // Yenilenen ilan en yeni sayılır
+        assertEquals(listOf("yenilenen", "taze"), sonuc)
+        assertEquals(0, eski.kalanGun(simdi))
+        assertEquals(25, taze.kalanGun(simdi))
+    }
+
+    @Test
+    fun kayitliAramaninYeniIlanlari() {
+        val kriter = Kriter(aranan = "domates", sehir = "İzmir")
+        val liste = listOf(
+            TestVerisi.ilan("eski", tarih = 5),
+            TestVerisi.ilan("yeni", tarih = 20),
+            TestVerisi.ilan("baska-sehir", sehir = "Ankara", tarih = 30)
+        )
+        assertEquals(listOf("yeni"), IlanFiltresi.yeniIlanlar(liste, kriter, sonBakis = 10, simdi = 40).map { it.ilanId })
+        assertEquals("domates · İzmir", IlanFiltresi.baslik(kriter))
+        assertEquals("Tüm ilanlar", IlanFiltresi.baslik(Kriter()))
     }
 }

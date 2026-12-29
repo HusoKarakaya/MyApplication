@@ -71,6 +71,7 @@ class UrunDetayActivity : TemelActivity() {
         findViewById<Button>(R.id.btnSaticiyiAra).setOnClickListener { saticiyiAra() }
         findViewById<Button>(R.id.btnWhatsapp).setOnClickListener { whatsappAc() }
         findViewById<Button>(R.id.btnTeklifGeriCek).setOnClickListener { geriCekmeyiSor() }
+        findViewById<Button>(R.id.btnDetayYenile).setOnClickListener { viewModel.ilaniYenile() }
 
         viewModel.yukle(ilanId, kendiIlani)
 
@@ -106,6 +107,12 @@ class UrunDetayActivity : TemelActivity() {
             sayaciGuncelle()
         }
 
+        // 30 günlük süre doldu mu?
+        val sureDoldu = !urun.aktifMi()
+        findViewById<View>(R.id.layoutDetaySure).visibility = if (sureDoldu) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.btnDetayYenile).visibility = if (sureDoldu && d.benimIlanim) View.VISIBLE else View.GONE
+        findViewById<Button>(R.id.btnFiyatGecmisi).setOnClickListener { FiyatGecmisiActivity.ac(this, urun) }
+
         // Hal fiyatı karşılaştırması
         val txtHal = findViewById<TextView>(R.id.txtDetayHal)
         txtHal.text = d.halYazisi ?: ""
@@ -118,6 +125,8 @@ class UrunDetayActivity : TemelActivity() {
         }
         val txtSatici = findViewById<TextView>(R.id.txtDetaySatici)
         txtSatici.text = d.saticiYazisi + (d.puanYazisi?.let { "\nPuan: $it" } ?: "")
+        findViewById<TextView>(R.id.txtDetayRozet).visibility =
+            if (d.guvenilirSatici) View.VISIBLE else View.GONE
         val btnProfil = findViewById<Button>(R.id.btnSaticiProfili)
         btnProfil.visibility = if (d.satici != null) View.VISIBLE else View.GONE
         btnProfil.setOnClickListener {

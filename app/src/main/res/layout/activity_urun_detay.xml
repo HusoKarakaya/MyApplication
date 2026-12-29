@@ -141,6 +141,37 @@
                         android:text="İlan Tarihi"
                         android:textAppearance="@style/Yazi.Govde" />
 
+                    <LinearLayout
+                        android:id="@+id/layoutDetaySure"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:background="@drawable/kart_arkaplan"
+                        android:backgroundTint="@color/durum_red"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:padding="12dp"
+                        android:visibility="gone">
+
+                        <TextView
+                            android:id="@+id/txtDetaySure"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Bu ilanın 30 günlük süresi doldu; pazarda görünmüyor."
+                            android:textAppearance="@style/Yazi.Govde"
+                            android:textColor="@color/durum_red_metin" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnDetayYenile"
+                            style="@style/TonluButon"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:text="Yenile"
+                            android:visibility="gone" />
+                    </LinearLayout>
+
                     <TextView
                         android:id="@+id/txtDetayHal"
                         android:layout_width="match_parent"
@@ -152,6 +183,15 @@
                         android:textAppearance="@style/Yazi.Govde"
                         android:textColor="@color/bugday_acik_ustu"
                         android:visibility="gone" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnFiyatGecmisi"
+                        style="@style/MetinButon"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="Fiyat geçmişini gör"
+                        app:icon="@drawable/ic_istatistik" />
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -346,6 +386,17 @@
                             android:text="Satıcı bilgileri yükleniyor..."
                             android:textAppearance="@style/Yazi.Govde" />
                     </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/txtDetayRozet"
+                        style="@style/Rozet"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:backgroundTint="@color/durum_kabul"
+                        android:text="✓ Güvenilir satıcı"
+                        android:textColor="@color/durum_kabul_metin"
+                        android:visibility="gone" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnSaticiProfili"

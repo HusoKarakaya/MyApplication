@@ -9,7 +9,10 @@ import com.example.tarimpazari.ui.pazar.AliciAnaSayfaActivity
 import com.example.tarimpazari.ui.pazar.FavorilerimActivity
 import com.example.tarimpazari.ui.pazar.HaritaActivity
 import com.example.tarimpazari.ui.profil.ProfilActivity
+import com.example.tarimpazari.ui.arama.KayitliAramalarActivity
 import com.example.tarimpazari.ui.satici.CiftciPanelActivity
+import com.example.tarimpazari.veri.depo.KayitliAramaDeposu
+import android.widget.TextView
 import com.example.tarimpazari.ui.satici.UrunEkleActivity
 import com.example.tarimpazari.ui.teklif.TekliflerActivity
 import com.example.tarimpazari.ui.yonetici.YoneticiActivity
@@ -35,6 +38,8 @@ class RolSecimActivity : TemelActivity() {
         }
         ac(R.id.btnRolCiftci, CiftciPanelActivity::class.java)
         ac(R.id.btnMenuIlanVer, UrunEkleActivity::class.java)
+        ac(R.id.btnMenuKayitliAramalar, KayitliAramalarActivity::class.java)
+        ac(R.id.kartYeniIlanlar, KayitliAramalarActivity::class.java)
         ac(R.id.btnRolAlici, AliciAnaSayfaActivity::class.java)
         ac(R.id.btnMenuMesajlar, MesajlarimActivity::class.java)
         ac(R.id.btnMenuFavoriler, FavorilerimActivity::class.java)
@@ -59,11 +64,27 @@ class RolSecimActivity : TemelActivity() {
                 .show()
         }
 
-        // Yönetici düğmesi sadece yöneticilere görünür
+        // Yönetici düğmesi sadece yöneticilere görünür (yöneticiler istatistiklere oradan ulaşır)
         lifecycleScope.launch {
             if (YoneticiDeposu.yoneticiMiyim()) {
                 findViewById<Button>(R.id.btnMenuYonetici).visibility = View.VISIBLE
             }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Kayıtlı aramalarda son bakıştan beri yeni ilan var mı?
+        val kart = findViewById<View>(R.id.kartYeniIlanlar)
+        lifecycleScope.launch {
+            val toplam = try {
+                KayitliAramaDeposu.yeniIlanSayilari().sumOf { it.yeniSayi }
+            } catch (e: Exception) {
+                0
+            }
+            kart.visibility = if (toplam > 0) View.VISIBLE else View.GONE
+            findViewById<TextView>(R.id.txtYeniIlanlar).text =
+                "Kayıtlı aramalarında $toplam yeni ilan var. Görmek için dokun."
         }
     }
 }

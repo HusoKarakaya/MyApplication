@@ -1,6 +1,6 @@
 import { initializeTestEnvironment, assertSucceeds, assertFails } from '@firebase/rules-unit-testing';
 import { readFileSync } from 'node:fs';
-import { doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, writeBatch, addDoc, collection, query, where, increment, deleteField, documentId, orderBy } from 'firebase/firestore';
+import { doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, writeBatch, addDoc, collection, query, where, increment, deleteField, documentId, orderBy, getCountFromServer } from 'firebase/firestore';
 
 const env = await initializeTestEnvironment({
   projectId: 'demo-tarim',
@@ -205,5 +205,36 @@ await t('yönetici ilanı fotoğraflarıyla kaldırır', (async () => { const b 
   b.delete(doc(yon, 'ilanlar/s1/fotolar/0')); b.delete(doc(yon, 'ilanlar/s1'));
   return assertSucceeds(b.commit()); })());
 await t('yönetici başkasının ilanını değiştiremez', assertFails(updateDoc(doc(yon, 'ilanlar/m1'), { fiyat: '1' })));
+// Yönetici istatistikleri: teklifleri sayar ama değiştiremez
+await t('yönetici teklifleri sayar', assertSucceeds(getCountFromServer(collection(yon, 'teklifler'))));
+await t('yönetici bir teklifi okur', assertSucceeds(getDoc(doc(yon, 'teklifler/t1_veli'))));
+await t('normal kullanıcı tüm teklifleri listeleyemez', assertFails(getDocs(collection(ayseT, 'teklifler'))));
+await t('yönetici teklifi değiştiremez', assertFails(updateDoc(doc(yon, 'teklifler/t1_veli'), { durum: 'kabul', yanitTarihi: Date.now() })));
+await t('yönetici ilanları sayar', assertSucceeds(getCountFromServer(collection(yon, 'ilanlar'))));
+await t('yönetici şikâyetleri sayar', assertSucceeds(getCountFromServer(query(collection(yon, 'sikayetler'), where('durum', '==', 'incelendi')))));
+// İlan yenileme (30 gün)
+await env.withSecurityRulesDisabled(async c => {
+  await setDoc(doc(c.firestore(), 'ilanlar/y1'), ilan('ali', { ilanTarihi: Date.now() - 40 * 86400000 }));
+});
+await t('sahibi ilanını yeniler', assertSucceeds(updateDoc(doc(ali, 'ilanlar/y1'), { yenilenmeTarihi: Date.now(), guncellemeTarihi: Date.now() })));
+await t('ileri tarihli yenileme reddedilir', assertFails(updateDoc(doc(ali, 'ilanlar/y1'), { yenilenmeTarihi: Date.now() + 90 * 86400000 })));
+await t('yazı olarak yenileme reddedilir', assertFails(updateDoc(doc(ali, 'ilanlar/y1'), { yenilenmeTarihi: 'bugün' })));
+await t('başkası ilanı yenileyemez', assertFails(updateDoc(doc(veli, 'ilanlar/y1'), { yenilenmeTarihi: Date.now() })));
+await t('yenileme tarihiyle ilan eklenir', assertSucceeds(addDoc(collection(veli, 'ilanlar'), ilan('veli', { yenilenmeTarihi: Date.now() }))));
+await t('yeni ilanlar tarihe göre sorgulanır', assertSucceeds(getDocs(query(collection(veli, 'ilanlar'), where('ilanTarihi', '>', Date.now() - 86400000)))));
+// Kayıtlı aramalar
+const arama = (extra = {}) => ({ aranan: 'domates', kategori: 'Sebze', sehir: 'İzmir', olusturma: Date.now(), sonBakis: Date.now(), ...extra });
+await t('aramasını kaydeder', assertSucceeds(setDoc(doc(veli, 'kullanicilar/veli/kayitliAramalar/a1'), arama())));
+await t('boş kelimeyle arama kaydedilir', assertSucceeds(setDoc(doc(veli, 'kullanicilar/veli/kayitliAramalar/a2'), arama({ aranan: '' }))));
+await t('kendi aramalarını listeler', assertSucceeds(getDocs(collection(veli, 'kullanicilar/veli/kayitliAramalar'))));
+await t('başkasının aramaları okunamaz', assertFails(getDocs(collection(ali, 'kullanicilar/veli/kayitliAramalar'))));
+await t('başkasına arama kaydedilemez', assertFails(setDoc(doc(ali, 'kullanicilar/veli/kayitliAramalar/a3'), arama())));
+await t('bilinmeyen alanlı arama reddedilir', assertFails(setDoc(doc(veli, 'kullanicilar/veli/kayitliAramalar/a4'), arama({ bildirim: true }))));
+await t('çok uzun arama reddedilir', assertFails(setDoc(doc(veli, 'kullanicilar/veli/kayitliAramalar/a5'), arama({ aranan: 'x'.repeat(201) }))));
+await t('eksik alanlı arama reddedilir', assertFails(setDoc(doc(veli, 'kullanicilar/veli/kayitliAramalar/a6'), { aranan: 'x', kategori: 'Sebze', sehir: 'İzmir' })));
+await t('son bakış güncellenir', assertSucceeds(updateDoc(doc(veli, 'kullanicilar/veli/kayitliAramalar/a1'), { sonBakis: Date.now() })));
+await t('arama ölçütü sonradan değiştirilemez', assertFails(updateDoc(doc(veli, 'kullanicilar/veli/kayitliAramalar/a1'), { aranan: 'biber' })));
+await t('başkası aramayı silemez', assertFails(deleteDoc(doc(ali, 'kullanicilar/veli/kayitliAramalar/a1'))));
+await t('aramasını siler', assertSucceeds(deleteDoc(doc(veli, 'kullanicilar/veli/kayitliAramalar/a1'))));
 console.log(`\n${ok} geçti, ${fail} başarısız`);
 await env.cleanup(); process.exit(fail ? 1 : 0);

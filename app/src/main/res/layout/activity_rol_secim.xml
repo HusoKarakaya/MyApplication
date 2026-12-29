@@ -187,6 +187,31 @@
                 app:icon="@drawable/ic_ekle"
                 app:iconGravity="textStart" />
 
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/kartYeniIlanlar"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:visibility="gone"
+                app:cardBackgroundColor="@color/durum_bekliyor">
+
+                <TextView
+                    android:id="@+id/txtYeniIlanlar"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:drawableStart="@drawable/ic_kaydet"
+                    android:drawablePadding="12dp"
+                    android:drawableTint="@color/durum_bekliyor_metin"
+                    android:gravity="center_vertical"
+                    android:padding="16dp"
+                    android:text="Kayıtlı aramalarında yeni ilan var"
+                    android:textAppearance="@style/Yazi.Govde"
+                    android:textColor="@color/durum_bekliyor_metin"
+                    android:textStyle="bold" />
+            </com.google.android.material.card.MaterialCardView>
+
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -446,6 +471,62 @@
                             android:textStyle="bold" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/btnMenuKayitliAramalar"
+                    style="@style/KutuKart"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_margin="5dp"
+                    android:layout_weight="1"
+                    android:clickable="true"
+                    android:focusable="true">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_horizontal"
+                        android:orientation="vertical"
+                        android:paddingHorizontal="6dp"
+                        android:paddingVertical="14dp">
+
+                        <ImageView
+                            android:layout_width="44dp"
+                            android:layout_height="44dp"
+                            android:background="@drawable/simge_kutusu"
+                            android:backgroundTint="@color/kutu_bugday"
+                            android:contentDescription="@null"
+                            android:padding="10dp"
+                            android:src="@drawable/ic_kaydet"
+                            android:tint="@color/bugday_acik_ustu" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:gravity="center"
+                            android:maxLines="2"
+                            android:text="Kayıtlı Aramalar"
+                            android:textAppearance="@style/Yazi.Govde"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+                <Space
+                    android:layout_width="0dp"
+                    android:layout_height="0dp"
+                    android:layout_margin="5dp"
+                    android:layout_weight="1" />
+                <Space
+                    android:layout_width="0dp"
+                    android:layout_height="0dp"
+                    android:layout_margin="5dp"
+                    android:layout_weight="1" />
             </LinearLayout>
 
             <com.google.android.material.button.MaterialButton

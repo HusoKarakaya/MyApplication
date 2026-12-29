@@ -34,10 +34,13 @@
         <activity android:name=".ui.profil.SaticiActivity" />
         <activity android:name=".ui.mesaj.MesajlarimActivity" />
         <activity android:name=".ui.yonetici.YoneticiActivity" />
+        <activity android:name=".ui.yonetici.YoneticiIstatistikActivity" />
         <activity android:name=".ui.pazar.HaritaActivity" />
         <activity android:name=".ui.hal.HalFiyatlariActivity" />
         <activity android:name=".ui.teklif.TekliflerActivity" />
         <activity android:name=".ui.istatistik.IstatistikActivity" />
+        <activity android:name=".ui.pazar.FiyatGecmisiActivity" />
+        <activity android:name=".ui.arama.KayitliAramalarActivity" />
         <activity
             android:name=".ui.mesaj.SohbetActivity"
             android:windowSoftInputMode="adjustResize" />

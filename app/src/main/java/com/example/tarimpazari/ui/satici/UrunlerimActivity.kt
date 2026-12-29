@@ -43,7 +43,7 @@ class UrunlerimActivity : TemelActivity() {
         swipe.setColorSchemeResources(R.color.yesil)
         swipe.setOnRefreshListener { ilanlarimiFirebaseDenCek() }
 
-        adapter = UrunlerimAdapter(benimIlanlarim) { urun -> ilaniSil(urun) }
+        adapter = UrunlerimAdapter(benimIlanlarim, { urun -> ilaniSil(urun) }, { urun -> ilaniYenile(urun) })
         recyclerUrunlerim.adapter = adapter
 
         ilanlarimiFirebaseDenCek()
@@ -92,6 +92,20 @@ class UrunlerimActivity : TemelActivity() {
                 txtUrunlerimBos.text = "İlanlar yüklenemedi. Yenilemek için aşağı çekin."
                 txtUrunlerimBos.visibility = View.VISIBLE
             }
+    }
+
+    private fun ilaniYenile(urun: Urun) {
+        lifecycleScope.launch {
+            try {
+                IlanDeposu.yenile(urun.ilanId)
+                urun.yenilenmeTarihi = System.currentTimeMillis()
+                val konum = benimIlanlarim.indexOfFirst { it.ilanId == urun.ilanId }
+                if (konum != -1) adapter.notifyItemChanged(konum)
+                Toast.makeText(this@UrunlerimActivity, "İlan 30 gün daha yayında", Toast.LENGTH_SHORT).show()
+            } catch (e: Exception) {
+                Toast.makeText(this@UrunlerimActivity, "İlan yenilenemedi", Toast.LENGTH_SHORT).show()
+            }
+        }
     }
 
     private fun ilaniSil(urun: Urun) {

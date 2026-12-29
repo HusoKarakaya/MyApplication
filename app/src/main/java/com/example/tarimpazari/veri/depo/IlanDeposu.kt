@@ -53,6 +53,18 @@ object IlanDeposu {
         batch.commit().await()
     }
 
+    /** İlanın 30 günlük süresini bugünden yeniden başlatır (sadece ilan sahibi). */
+    suspend fun yenile(ilanId: String) {
+        val simdi = System.currentTimeMillis()
+        db.collection(ILANLAR).document(ilanId)
+            .update(mapOf("yenilenmeTarihi" to simdi, "guncellemeTarihi" to simdi)).await()
+    }
+
+    /** [zaman]dan sonra verilen ilanlar (kayıtlı aramalardaki yeni ilanlar için). */
+    suspend fun sonrakiIlanlar(zaman: Long): List<Urun> =
+        db.collection(ILANLAR).whereGreaterThan("ilanTarihi", zaman).get().await()
+            .documents.map { Urun.belgedenOlustur(it) }
+
     /** İlanın büyük fotoğrafları (sırayla). Eski ilanlarda boş liste döner. */
     suspend fun fotolariGetir(ilanId: String): List<ByteArray> {
         val sonuc = db.collection(ILANLAR).document(ilanId).collection(FOTOLAR)

@@ -28,7 +28,8 @@ object IlanFiltresi {
         val konum: SehirKoordinatlari.Konum? = null
     )
 
-    fun uygula(ilanlar: List<Urun>, kriter: Kriter): List<Urun> {
+    /** Süresi dolmuş ilanlar pazarda gösterilmez (satıcı yenileyince geri gelir). */
+    fun uygula(ilanlar: List<Urun>, kriter: Kriter, simdi: Long = System.currentTimeMillis()): List<Urun> {
         val aranan = MetinYardimcisi.aramaIcinDuzenle(kriter.aranan)
         val sehir = MetinYardimcisi.aramaIcinDuzenle(kriter.sehir)
 
@@ -39,11 +40,11 @@ object IlanFiltresi {
                 MetinYardimcisi.aramaIcinDuzenle(urun.sehir).contains(aranan)
             val kategoriUygun = kriter.kategori == TUMU || urun.kategori == kriter.kategori
             val sehirUygun = kriter.sehir == TUMU || MetinYardimcisi.aramaIcinDuzenle(urun.sehir) == sehir
-            aramaUygun && kategoriUygun && sehirUygun
+            urun.aktifMi(simdi) && aramaUygun && kategoriUygun && sehirUygun
         }
 
         return when (kriter.siralama) {
-            Siralama.EN_YENI -> uygunlar.sortedByDescending { it.ilanTarihi }
+            Siralama.EN_YENI -> uygunlar.sortedByDescending { it.yayinZamani }
             Siralama.FIYAT_ARTAN -> uygunlar.sortedBy { FiyatYardimcisi.sayiyaCevir(it.fiyat) ?: Double.MAX_VALUE }
             Siralama.FIYAT_AZALAN -> uygunlar.sortedByDescending { FiyatYardimcisi.sayiyaCevir(it.fiyat) ?: -1.0 }
             Siralama.YAKIN -> {
@@ -56,4 +57,18 @@ object IlanFiltresi {
             }
         }
     }
+
+    /** Kayıtlı bir aramaya uyan ve [sonBakis] anından sonra verilen ilanlar. */
+    fun yeniIlanlar(ilanlar: List<Urun>, kriter: Kriter, sonBakis: Long, simdi: Long = System.currentTimeMillis()): List<Urun> =
+        uygula(ilanlar.filter { it.ilanTarihi > sonBakis }, kriter.copy(siralama = Siralama.EN_YENI), simdi)
+
+    /** Kayıtlı arama için kısa başlık: "domates · Sebze · İzmir" */
+    fun baslik(kriter: Kriter): String = listOfNotNull(
+        kriter.aranan.trim().takeIf { it.isNotEmpty() },
+        kriter.kategori.takeIf { it != TUMU },
+        kriter.sehir.takeIf { it != TUMU }
+    ).joinToString(" · ").ifEmpty { "Tüm ilanlar" }
+
+    fun bosMu(kriter: Kriter): Boolean =
+        kriter.aranan.isBlank() && kriter.kategori == TUMU && kriter.sehir == TUMU
 }

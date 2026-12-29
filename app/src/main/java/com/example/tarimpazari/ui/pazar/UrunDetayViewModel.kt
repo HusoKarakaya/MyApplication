@@ -3,6 +3,7 @@ package com.example.tarimpazari.ui.pazar
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.tarimpazari.veri.GuvenilirSatici
 import com.example.tarimpazari.veri.Teklif
 import com.example.tarimpazari.veri.Urun
 import com.example.tarimpazari.veri.depo.DegerlendirmeDeposu
@@ -38,6 +39,7 @@ class UrunDetayViewModel(uygulama: Application) : AndroidViewModel(uygulama) {
         val saticiFoto: ByteArray? = null,
         val saticiYazisi: String = "Satıcı bilgileri yükleniyor...",
         val puanYazisi: String? = null,
+        val guvenilirSatici: Boolean = false,
         val halYazisi: String? = null,
         val favoride: Boolean = false,
         val favoriMesgul: Boolean = false,
@@ -123,7 +125,10 @@ class UrunDetayViewModel(uygulama: Application) : AndroidViewModel(uygulama) {
             }
             try {
                 val ozet = DegerlendirmeDeposu.ozetGetir(kullaniciId)
-                _durum.update { it.copy(puanYazisi = DegerlendirmeDeposu.yaziyaCevir(ozet)) }
+                _durum.update { it.copy(
+                    puanYazisi = DegerlendirmeDeposu.yaziyaCevir(ozet),
+                    guvenilirSatici = GuvenilirSatici.mi(ozet.ortalama, ozet.sayi)
+                )  }
             } catch (e: Exception) {
                 // Puan gelmezse sadece iletişim bilgisi kalır
             }
@@ -211,6 +216,20 @@ class UrunDetayViewModel(uygulama: Application) : AndroidViewModel(uygulama) {
             } catch (e: Exception) {
                 _durum.update { it.copy(teklifMesgul = false) }
                 _mesajlar.tryEmit("Teklif geri çekilemedi")
+            }
+        }
+    }
+
+    /** İlan sahibi süresi dolan ilanı 30 gün daha yayına alır. */
+    fun ilaniYenile() {
+        val urun = _durum.value.urun ?: return
+        viewModelScope.launch {
+            try {
+                IlanDeposu.yenile(urun.ilanId)
+                _durum.update { it.copy(urun = urun.copy(yenilenmeTarihi = System.currentTimeMillis())) }
+                _mesajlar.tryEmit("İlan 30 gün daha yayında")
+            } catch (e: Exception) {
+                _mesajlar.tryEmit("İlan yenilenemedi")
             }
         }
     }
