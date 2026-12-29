@@ -113,5 +113,25 @@ await t('kendi ilanına sohbet açılamaz', assertFails(setDoc(doc(ali, 'sohbetl
   sohbet({ aliciId: 'ali', katilimcilar: ['ali', 'ali'], sonGonderen: 'ali' }))));
 await t('sohbetin tarafları değiştirilemez', assertFails(updateDoc(doc(veli, 'sohbetler/m1_veli'), { katilimcilar: ['veli', 'ayse'] })));
 await t('mesaj silinemez', assertFails(deleteDoc(doc(veli, 'sohbetler/m1_veli/mesajlar/a1'))));
+// Yönetici
+await env.withSecurityRulesDisabled(async c => {
+  const db = c.firestore();
+  await setDoc(doc(db, 'yoneticiler/yonetici1'), {});
+  await setDoc(doc(db, 'ilanlar/s1'), ilan('ali', { fotoSayisi: 1 }));
+  await setDoc(doc(db, 'ilanlar/s1/fotolar/0'), { veri: 'abc', sira: 0 });
+  await setDoc(doc(db, 'sikayetler/k1'), { ilanId: 's1', sikayetEden: 'veli', sebep: 'Diğer', tarih: 1 });
+});
+const yon = env.authenticatedContext('yonetici1').firestore();
+await t('yönetici kendi kaydını görür', assertSucceeds(getDoc(doc(yon, 'yoneticiler/yonetici1'))));
+await t('kimse kendini yönetici yapamaz', assertFails(setDoc(doc(veli, 'yoneticiler/veli'), {})));
+await t('normal kullanıcı şikâyetleri okuyamaz', assertFails(getDocs(collection(veli, 'sikayetler'))));
+await t('yönetici şikâyetleri listeler', assertSucceeds(getDocs(collection(yon, 'sikayetler'))));
+await t('yönetici şikâyeti kapatır', assertSucceeds(updateDoc(doc(yon, 'sikayetler/k1'), { durum: 'incelendi', inceleyen: 'yonetici1', incelemeTarihi: Date.now() })));
+await t('normal kullanıcı şikâyeti kapatamaz', assertFails(updateDoc(doc(veli, 'sikayetler/k1'), { durum: 'incelendi', inceleyen: 'veli', incelemeTarihi: 1 })));
+await t('yönetici şikâyetin sebebini değiştiremez', assertFails(updateDoc(doc(yon, 'sikayetler/k1'), { sebep: 'x' })));
+await t('yönetici ilanı fotoğraflarıyla kaldırır', (async () => { const b = writeBatch(yon);
+  b.delete(doc(yon, 'ilanlar/s1/fotolar/0')); b.delete(doc(yon, 'ilanlar/s1'));
+  return assertSucceeds(b.commit()); })());
+await t('yönetici başkasının ilanını değiştiremez', assertFails(updateDoc(doc(yon, 'ilanlar/m1'), { fiyat: '1' })));
 console.log(`\n${ok} geçti, ${fail} başarısız`);
 await env.cleanup(); process.exit(fail ? 1 : 0);

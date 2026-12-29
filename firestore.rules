@@ -11,7 +11,8 @@ rules_version = '2';
 //  - kullanicilar/{uid}/favoriler/{ilanId}: favori ilanlar, sadece sahibi.
 //  - degerlendirmeler/{saticiId}_{puanlayanId}: satıcı puanları ve yorumları.
 //  - sohbetler/{ilanId}_{aliciId} (+ mesajlar): uygulama içi mesajlaşma, sadece iki taraf.
-//  - sikayetler/{id}: kullanıcı şikâyetleri; sadece oluşturulabilir, uygulamadan okunamaz.
+//  - sikayetler/{id}: kullanıcı şikâyetleri; herkes oluşturur, sadece yöneticiler okur/kapatır.
+//  - yoneticiler/{uid}: yönetici listesi; sadece Firebase konsolundan eklenir.
 //  - ilanlar/{ilanId}/fotolar/{n}: ilanın büyük fotoğrafları (en fazla 5); sadece ilan sahibi yazar/siler.
 //
 // Yayınlamak için: Firebase konsolu > Firestore Database > Kurallar sekmesine bu dosyanın
@@ -28,9 +29,21 @@ service cloud.firestore {
       return girisYapti() && request.auth.uid == uid;
     }
 
+    // Yönetici: Firebase konsolunda yoneticiler/{uid} belgesi olan kullanıcı.
+    // Uygulamadan kimse yoneticiler koleksiyonuna yazamaz.
+    function yonetici() {
+      return girisYapti() && exists(/databases/$(database)/documents/yoneticiler/$(request.auth.uid));
+    }
+
     // Boş olmayan ve makul uzunlukta metin
     function metin(deger, enFazla) {
       return deger is string && deger.size() > 0 && deger.size() <= enFazla;
+    }
+
+    // ---------------- Yöneticiler ----------------
+    match /yoneticiler/{uid} {
+      allow read: if sahibi(uid);   // kişi sadece kendisinin yönetici olup olmadığını görebilir
+      allow write: if false;        // sadece Firebase konsolundan eklenir
     }
 
     // ---------------- Kullanıcılar (özel) ----------------
@@ -81,7 +94,7 @@ service cloud.firestore {
         && request.resource.data.puan >= 1 && request.resource.data.puan <= 5
         && request.resource.data.yorum is string && request.resource.data.yorum.size() <= 500
         && request.resource.data.tarih is int;
-      allow delete: if girisYapti() && resource.data.puanlayanId == request.auth.uid;
+      allow delete: if (girisYapti() && resource.data.puanlayanId == request.auth.uid) || yonetici();
     }
 
     // ---------------- Mesajlaşma ----------------
@@ -143,7 +156,14 @@ service cloud.firestore {
         && request.resource.data.sebep in ['Uygunsuz veya alakasız fotoğraf', 'Yanıltıcı ya da sahte ilan',
                                            'Dolandırıcılık şüphesi', 'Hakaret veya uygunsuz yazı', 'Diğer']
         && request.resource.data.tarih is int;
-      allow read, update, delete: if false;
+      // Şikâyetleri sadece yöneticiler okur ve "incelendi" olarak kapatır
+      allow read: if yonetici();
+      allow update: if yonetici()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['durum', 'inceleyen', 'incelemeTarihi'])
+        && request.resource.data.durum == 'incelendi'
+        && request.resource.data.inceleyen == request.auth.uid
+        && request.resource.data.incelemeTarihi is int;
+      allow delete: if false;
     }
 
     // ---------------- İlanlar ----------------
@@ -161,7 +181,8 @@ service cloud.firestore {
              .hasOnly(['miktar', 'birim', 'fiyat', 'aciklama', 'guncellemeTarihi'])
         && gecerliIlan(request.resource.data);
 
-      allow delete: if sahibi(resource.data.kullaniciId);
+      // İlanı sahibi ya da (şikâyet üzerine) bir yönetici silebilir
+      allow delete: if sahibi(resource.data.kullaniciId) || yonetici();
 
       // ---- İlanın büyük fotoğrafları: ilanlar/{ilanId}/fotolar/{0..4} ----
       // Yazarken ilan da aynı batch içinde oluşturulduğu için getAfter() ile
@@ -176,7 +197,8 @@ service cloud.firestore {
           && request.resource.data.veri.size() <= 1000000
           && request.resource.data.sira is int
           && fotoId == string(request.resource.data.sira);
-        allow delete: if sahibi(get(/databases/$(database)/documents/ilanlar/$(ilanId)).data.kullaniciId);
+        allow delete: if sahibi(get(/databases/$(database)/documents/ilanlar/$(ilanId)).data.kullaniciId)
+          || yonetici();
         allow update: if false;
       }
 
