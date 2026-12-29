@@ -68,9 +68,15 @@ class KayitActivity : AppCompatActivity() {
                         "adres" to adres
                     )
 
-                    db.collection("kullanicilar")
-                        .document(kullaniciId)
-                        .set(kullaniciBilgileri)
+                    // Özel bilgiler (adres, e-posta) ve alıcıların göreceği satıcı profili
+                    // (ad soyad + telefon) tek işlemde yazılır.
+                    val batch = db.batch()
+                    batch.set(db.collection("kullanicilar").document(kullaniciId), kullaniciBilgileri)
+                    batch.set(
+                        db.collection(SaticiProfili.KOLEKSIYON).document(kullaniciId),
+                        SaticiProfili.veri(adSoyad, telefon)
+                    )
+                    batch.commit()
                         .addOnSuccessListener {
                             Toast.makeText(this, "Kayıt başarılı", Toast.LENGTH_SHORT).show()
 

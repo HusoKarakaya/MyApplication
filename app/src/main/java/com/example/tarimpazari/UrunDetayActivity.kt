@@ -56,21 +56,24 @@ class UrunDetayActivity : AppCompatActivity() {
         if (kullaniciId.isNullOrBlank()) {
             txtSatici.text = "Satıcı bilgisi bulunamadı"
         } else {
+            // Satıcının sadece herkese açık bilgileri okunur (ad soyad + telefon).
+            // Adres ve e-posta "kullanicilar" belgesinde kalır; güvenlik kuralları onları korur.
             FirebaseFirestore.getInstance()
-                .collection("kullanicilar")
+                .collection(SaticiProfili.KOLEKSIYON)
                 .document(kullaniciId)
                 .get()
                 .addOnSuccessListener { document ->
 
+                    if (!document.exists()) {
+                        txtSatici.text = "Satıcının iletişim bilgisi henüz yok"
+                        return@addOnSuccessListener
+                    }
+
                     val adSoyad = document.getString("adSoyad") ?: "Belirtilmemiş"
                     val telefon = document.getString("telefon") ?: "Belirtilmemiş"
                     telefonNumarasi = telefon
-                    val email = document.getString("email") ?: "Belirtilmemiş"
-                    val adres = document.getString("adres") ?: "Belirtilmemiş"
 
-                    txtSatici.text =
-                        "Satıcı: $adSoyad\nTelefon: $telefon\nE-posta: $email\nAdres: $adres"
-
+                    txtSatici.text = "Satıcı: $adSoyad\nTelefon: $telefon"
                 }
                 .addOnFailureListener {
                     txtSatici.text = "Satıcı bilgileri yüklenemedi"

@@ -58,9 +58,13 @@ class ProfilDuzenleActivity : AppCompatActivity() {
                 "adres" to adres
             )
 
-            db.collection("kullanicilar")
-                .document(kullaniciId)
-                .update(guncelBilgiler)
+            val batch = db.batch()
+            batch.update(db.collection("kullanicilar").document(kullaniciId), guncelBilgiler)
+            batch.set(
+                db.collection(SaticiProfili.KOLEKSIYON).document(kullaniciId),
+                SaticiProfili.veri(adSoyad, telefon)
+            )
+            batch.commit()
                 .addOnSuccessListener {
                     Toast.makeText(this, "Profil güncellendi", Toast.LENGTH_SHORT).show()
                     finish()

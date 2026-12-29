@@ -1,0 +1,94 @@
+rules_version = '2';
+
+// Tarım Pazarı – Cloud Firestore güvenlik kuralları
+//
+// Özet:
+//  - Giriş yapmamış kimse hiçbir veriyi okuyamaz/yazamaz.
+//  - kullanicilar/{uid}: kişinin tüm bilgileri (adres, e-posta dahil). Sadece sahibi okur/yazar.
+//  - saticilar/{uid}: ilan sayfasında alıcıya gösterilen herkese açık kısım (ad soyad + telefon).
+//    Giriş yapan herkes okur, sadece sahibi yazar.
+//  - ilanlar/{ilanId}: giriş yapan herkes okur; sadece ilanın sahibi oluşturur, düzenler, siler.
+//
+// Yayınlamak için: Firebase konsolu > Firestore Database > Kurallar sekmesine bu dosyanın
+// içeriğini yapıştırıp "Yayınla" deyin, ya da `firebase deploy --only firestore:rules`.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function girisYapti() {
+      return request.auth != null;
+    }
+
+    function sahibi(uid) {
+      return girisYapti() && request.auth.uid == uid;
+    }
+
+    // Boş olmayan ve makul uzunlukta metin
+    function metin(deger, enFazla) {
+      return deger is string && deger.size() > 0 && deger.size() <= enFazla;
+    }
+
+    // ---------------- Kullanıcılar (özel) ----------------
+    match /kullanicilar/{uid} {
+      allow read: if sahibi(uid);
+      allow create, update: if sahibi(uid) && gecerliKullanici(request.resource.data);
+      allow delete: if sahibi(uid);
+
+      function gecerliKullanici(d) {
+        return d.keys().hasOnly(['adSoyad', 'telefon', 'email', 'adres'])
+          && metin(d.adSoyad, 100)
+          && metin(d.telefon, 25)
+          && (!('email' in d) || metin(d.email, 200))
+          && metin(d.adres, 500);
+      }
+    }
+
+    // ---------------- Satıcı profili (herkese açık kısım) ----------------
+    match /saticilar/{uid} {
+      allow read: if girisYapti();
+      allow create, update: if sahibi(uid)
+        && request.resource.data.keys().hasOnly(['adSoyad', 'telefon'])
+        && metin(request.resource.data.adSoyad, 100)
+        && metin(request.resource.data.telefon, 25);
+      allow delete: if sahibi(uid);
+    }
+
+    // ---------------- İlanlar ----------------
+    match /ilanlar/{ilanId} {
+      allow read: if girisYapti();
+
+      allow create: if girisYapti()
+        && request.resource.data.kullaniciId == request.auth.uid
+        && gecerliIlan(request.resource.data);
+
+      // Sahibi sadece stok/fiyat/açıklama/fotoğraf alanlarını değiştirebilir;
+      // ilanın sahibi (kullaniciId), ürün adı, kategori vb. değiştirilemez.
+      allow update: if sahibi(resource.data.kullaniciId)
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['miktar', 'birim', 'fiyat', 'aciklama', 'guncellemeTarihi',
+                       'fotoUrl', 'fotoYolu', 'fotoBase64'])
+        && gecerliIlan(request.resource.data);
+
+      allow delete: if sahibi(resource.data.kullaniciId);
+
+      function gecerliIlan(d) {
+        return d.keys().hasOnly(['kullaniciId', 'urunAdi', 'urunCinsi', 'kategori', 'miktar',
+                                 'birim', 'sehir', 'fiyat', 'aciklama', 'ilanTarihi',
+                                 'guncellemeTarihi', 'fotoUrl', 'fotoYolu', 'fotoBase64'])
+          && metin(d.urunAdi, 100)
+          && metin(d.urunCinsi, 100)
+          && d.kategori in ['Sebze', 'Meyve', 'Tahıl', 'Bakliyat', 'Diğer']
+          && metin(d.miktar, 20)
+          && d.birim in ['Kg', 'Ton', 'Çuval', 'Kasa']
+          && metin(d.sehir, 50)
+          && metin(d.fiyat, 20)
+          && metin(d.aciklama, 2000)
+          && d.ilanTarihi is int
+          && (!('fotoUrl' in d) || (d.fotoUrl is string && d.fotoUrl.size() <= 2000))
+          && (!('fotoYolu' in d) || (d.fotoYolu is string && d.fotoYolu.size() <= 300))
+          // Eski sürümden kalan Base64 fotoğraflar için üst sınır (~300 KB)
+          && (!('fotoBase64' in d) || (d.fotoBase64 is string && d.fotoBase64.size() <= 400000));
+      }
+    }
+  }
+}

@@ -34,8 +34,9 @@ class GirisActivity : AppCompatActivity() {
             }
 
             auth.signInWithEmailAndPassword(email, sifre)
-                .addOnSuccessListener {
+                .addOnSuccessListener { sonuc ->
                     Toast.makeText(this, "Giriş başarılı", Toast.LENGTH_SHORT).show()
+                    sonuc.user?.uid?.let { SaticiProfili.senkronizeEt(it) }
 
                     val intent = Intent(this, RolSecimActivity::class.java)
                     startActivity(intent)
