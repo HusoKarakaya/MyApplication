@@ -1,6 +1,9 @@
 package com.example.tarimpazari.ui.mesaj
 
 import com.example.tarimpazari.R
+import com.example.tarimpazari.veri.depo.Moderasyon
+import com.example.tarimpazari.ortak.HataYardimcisi
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.example.tarimpazari.ortak.TemelActivity
 import com.example.tarimpazari.veri.Teklif
 import com.example.tarimpazari.veri.Urun
@@ -71,6 +74,22 @@ class SohbetActivity : TemelActivity() {
             }
             btnGonder.isEnabled = false
             lifecycleScope.launch {
+                // Küfür, hakaret, tehdit ve dolandırıcılık gönderilmeden önce engellenir
+                val denetim = Moderasyon.mesajKontrolEt(metin)
+                val engel = when (denetim) {
+                    is Moderasyon.Sonuc.Uygun -> null
+                    is Moderasyon.Sonuc.Uygunsuz -> denetim.sebep
+                    is Moderasyon.Sonuc.Hata -> if (Moderasyon.MESAJ_HATADA_GONDER) null else denetim.mesaj
+                }
+                if (engel != null) {
+                    btnGonder.isEnabled = true
+                    MaterialAlertDialogBuilder(this@SohbetActivity)
+                        .setTitle("Mesaj gönderilmedi")
+                        .setMessage(engel)
+                        .setPositiveButton("Düzenle", null)
+                        .show()
+                    return@launch
+                }
                 try {
                     MesajDeposu.mesajGonder(sohbetId, metin, if (sohbetHazir) null else yeniSohbet)
                     edtMesaj.setText("")
@@ -79,7 +98,7 @@ class SohbetActivity : TemelActivity() {
                         dinlemeyeBasla()
                     }
                 } catch (e: Exception) {
-                    Toast.makeText(this@SohbetActivity, "Mesaj gönderilemedi", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this@SohbetActivity, HataYardimcisi.aciklama(e, "Mesajı gönderme"), Toast.LENGTH_LONG).show()
                 }
                 btnGonder.isEnabled = true
             }

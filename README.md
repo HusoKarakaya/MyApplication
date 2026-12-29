@@ -34,7 +34,10 @@ Satış ve teslimat uygulama dışında, iki tarafın anlaşmasıyla yapılır.
   ilanlar, tekliflerin durum halkası, kategori, ürün ve şehir dağılımları.
 - Favorilerim ve ilan şikâyeti
 - Satıcı profili: 1-5 yıldız puan ve yorumlar (yorumlar da yapay zekayla denetlenir)
-- Uygulama içi mesajlaşma: telefon numarası paylaşmadan alıcı ile satıcı yazışır (anlık)
+- Uygulama içi mesajlaşma: telefon numarası paylaşmadan alıcı ile satıcı yazışır (anlık).
+  Mesajlar gönderilmeden önce denetlenir: açık küfürler internetsiz bir ön filtreyle hemen,
+  hakaret, tehdit ve dolandırıcılık yapay zekayla yakalanır. Yapay zekaya ulaşılamazsa mesaj
+  yine gönderilir (ön filtre çalışmaya devam eder). Tekliflerin otomatik mesajları denetlenmez.
 - Yakındaki ilanlar: OpenStreetMap haritasında il başına ilan sayısı, "Konumum" ve
   "Bana en yakın" sıralaması (API anahtarı ve kart gerekmez)
 - Hal fiyatları: İzmir Hali'nin günlük fiyatları, ilan detayında hal ortalamasıyla
