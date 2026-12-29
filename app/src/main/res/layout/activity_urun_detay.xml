@@ -186,6 +186,15 @@
             android:padding="16dp"
             android:background="@drawable/kart_arkaplan"/>
 
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnSaticiProfili"
+            style="@style/CerceveliButon"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="10dp"
+            android:text="Satıcının Profili ve Yorumları"
+            android:visibility="gone" />
+
         <Button
             android:id="@+id/btnSaticiyiAra"
             android:layout_width="match_parent"

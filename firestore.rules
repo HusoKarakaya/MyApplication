@@ -64,6 +64,24 @@ service cloud.firestore {
       allow delete: if sahibi(uid);
     }
 
+    // ---------------- Satıcı değerlendirmeleri ----------------
+    // Belge kimliği "{saticiId}_{puanlayanId}": herkes bir satıcıya tek değerlendirme yapar.
+    match /degerlendirmeler/{degerlendirmeId} {
+      allow read: if girisYapti();
+      allow create, update: if girisYapti()
+        && request.resource.data.keys().hasOnly(['saticiId', 'puanlayanId', 'puanlayanAdi', 'puan', 'yorum', 'tarih'])
+        && request.resource.data.puanlayanId == request.auth.uid
+        && request.resource.data.saticiId != request.auth.uid
+        && degerlendirmeId == request.resource.data.saticiId + '_' + request.auth.uid
+        && metin(request.resource.data.saticiId, 128)
+        && metin(request.resource.data.puanlayanAdi, 100)
+        && request.resource.data.puan is int
+        && request.resource.data.puan >= 1 && request.resource.data.puan <= 5
+        && request.resource.data.yorum is string && request.resource.data.yorum.size() <= 500
+        && request.resource.data.tarih is int;
+      allow delete: if girisYapti() && resource.data.puanlayanId == request.auth.uid;
+    }
+
     // ---------------- Şikâyetler ----------------
     // Giriş yapan herkes kendi adına şikâyet oluşturabilir; kimse uygulamadan okuyamaz
     // (şikâyetler Firebase konsolundan incelenir).

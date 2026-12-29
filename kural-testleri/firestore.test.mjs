@@ -76,5 +76,15 @@ await t('şikâyet oluşturur', assertSucceeds(addDoc(collection(veli, 'sikayetl
 await t('başkası adına şikâyet edilemez', assertFails(addDoc(collection(veli, 'sikayetler'), { ilanId: 'i9', sikayetEden: 'ali', sebep: 'Diğer', tarih: 1 })));
 await t('listede olmayan sebep reddedilir', assertFails(addDoc(collection(veli, 'sikayetler'), { ilanId: 'i9', sikayetEden: 'veli', sebep: 'x', tarih: 1 })));
 await t('şikâyetler okunamaz', assertFails(getDoc(doc(veli, 'sikayetler/herhangi'))));
+// Değerlendirmeler
+const deg = (satici, puanlayan, extra = {}) => ({ saticiId: satici, puanlayanId: puanlayan, puanlayanAdi: 'Veli', puan: 5, yorum: 'Çok iyi', tarih: Date.now(), ...extra });
+await t('satıcıyı değerlendirir', assertSucceeds(setDoc(doc(veli, 'degerlendirmeler/ali_veli'), deg('ali', 'veli'))));
+await t('değerlendirmeyi günceller', assertSucceeds(setDoc(doc(veli, 'degerlendirmeler/ali_veli'), deg('ali', 'veli', { puan: 3 }))));
+await t('değerlendirmeler okunur', assertSucceeds(getDoc(doc(ali, 'degerlendirmeler/ali_veli'))));
+await t('kendini değerlendiremez', assertFails(setDoc(doc(veli, 'degerlendirmeler/veli_veli'), deg('veli', 'veli'))));
+await t('başkası adına değerlendiremez', assertFails(setDoc(doc(veli, 'degerlendirmeler/ali_x'), deg('ali', 'x'))));
+await t('yanlış belge kimliği reddedilir', assertFails(setDoc(doc(veli, 'degerlendirmeler/ali_baska'), deg('ali', 'veli'))));
+await t('6 puan reddedilir', assertFails(setDoc(doc(veli, 'degerlendirmeler/ali_veli'), deg('ali', 'veli', { puan: 6 }))));
+await t('başkasının değerlendirmesi silinemez', assertFails(deleteDoc(doc(ali, 'degerlendirmeler/ali_veli'))));
 console.log(`\n${ok} geçti, ${fail} başarısız`);
 await env.cleanup(); process.exit(fail ? 1 : 0);

@@ -147,6 +147,19 @@ class UrunDetayActivity : TemelActivity() {
             val adSoyad = belge.getString("adSoyad") ?: "Belirtilmemiş"
             telefonNumarasi = belge.getString("telefon") ?: ""
             txtSatici.text = "Satıcı: $adSoyad\nTelefon: ${telefonNumarasi.ifBlank { "Belirtilmemiş" }}"
+
+            // Satıcının ortalama puanı ve profil sayfası
+            val btnProfil = findViewById<Button>(R.id.btnSaticiProfili)
+            btnProfil.visibility = View.VISIBLE
+            btnProfil.setOnClickListener {
+                startActivity(Intent(this, SaticiActivity::class.java).putExtra("saticiId", kullaniciId))
+            }
+            try {
+                val ozet = DegerlendirmeDeposu.ozetGetir(kullaniciId)
+                txtSatici.append("\nPuan: " + DegerlendirmeDeposu.yaziyaCevir(ozet))
+            } catch (e: Exception) {
+                // Puan gelmezse sadece iletişim bilgisi kalır
+            }
         } catch (e: Exception) {
             txtSatici.text = "Satıcı bilgileri yüklenemedi"
         }
