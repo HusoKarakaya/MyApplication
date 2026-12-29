@@ -42,7 +42,9 @@ class ProfilActivity : AppCompatActivity() {
         btnCikis.setOnClickListener {
             auth.signOut()
 
+            // Geri tuşuyla oturum kapalıyken iç ekranlara dönülmesin diye yığını temizle.
             val intent = Intent(this, GirisActivity::class.java)
+            intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
             startActivity(intent)
             finish()
         }

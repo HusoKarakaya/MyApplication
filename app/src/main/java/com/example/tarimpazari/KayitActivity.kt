@@ -80,7 +80,9 @@ class KayitActivity : AppCompatActivity() {
                         .addOnSuccessListener {
                             Toast.makeText(this, "Kayıt başarılı", Toast.LENGTH_SHORT).show()
 
-                            val intent = Intent(this, GirisActivity::class.java)
+                            // createUserWithEmailAndPassword oturumu zaten açar; tekrar giriş istemeye gerek yok.
+                            val intent = Intent(this, RolSecimActivity::class.java)
+                            intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
                             startActivity(intent)
                             finish()
                         }

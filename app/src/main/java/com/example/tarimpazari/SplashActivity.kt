@@ -5,6 +5,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import androidx.appcompat.app.AppCompatActivity
+import com.google.firebase.auth.FirebaseAuth
 
 class SplashActivity : AppCompatActivity() {
 
@@ -13,9 +14,16 @@ class SplashActivity : AppCompatActivity() {
         setContentView(R.layout.activity_splash)
 
         Handler(Looper.getMainLooper()).postDelayed({
-            val intent = Intent(this, GirisActivity::class.java)
-            startActivity(intent)
+            // Daha önce giriş yapılmışsa tekrar şifre sormadan içeri al.
+            val kullanici = FirebaseAuth.getInstance().currentUser
+            val hedef = if (kullanici != null) {
+                SaticiProfili.senkronizeEt(kullanici.uid)
+                RolSecimActivity::class.java
+            } else {
+                GirisActivity::class.java
+            }
+            startActivity(Intent(this, hedef))
             finish()
-        }, 3000)
+        }, 1500)
     }
 }
