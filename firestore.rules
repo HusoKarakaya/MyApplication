@@ -9,6 +9,8 @@ rules_version = '2';
 //    Giriş yapan herkes okur, sadece sahibi yazar.
 //  - ilanlar/{ilanId}: giriş yapan herkes okur; sadece ilanın sahibi oluşturur, düzenler, siler.
 //  - kullanicilar/{uid}/favoriler/{ilanId}: favori ilanlar, sadece sahibi.
+//  - degerlendirmeler/{saticiId}_{puanlayanId}: satıcı puanları ve yorumları.
+//  - sohbetler/{ilanId}_{aliciId} (+ mesajlar): uygulama içi mesajlaşma, sadece iki taraf.
 //  - sikayetler/{id}: kullanıcı şikâyetleri; sadece oluşturulabilir, uygulamadan okunamaz.
 //  - ilanlar/{ilanId}/fotolar/{n}: ilanın büyük fotoğrafları (en fazla 5); sadece ilan sahibi yazar/siler.
 //
@@ -80,6 +82,54 @@ service cloud.firestore {
         && request.resource.data.yorum is string && request.resource.data.yorum.size() <= 500
         && request.resource.data.tarih is int;
       allow delete: if girisYapti() && resource.data.puanlayanId == request.auth.uid;
+    }
+
+    // ---------------- Mesajlaşma ----------------
+    // sohbetler/{ilanId}_{aliciId}: sadece iki taraf (katilimcilar) görür.
+    match /sohbetler/{sohbetId} {
+      // Var olmayan sohbeti sorgulamak bir şey göstermez; "var mı?" kontrolü için izinli.
+      allow read: if girisYapti()
+        && (resource == null || request.auth.uid in resource.data.katilimcilar);
+
+      // Sohbeti alıcı açar; satıcı ilanın gerçek sahibi olmalı.
+      allow create: if girisYapti()
+        && request.resource.data.keys().hasOnly(['ilanId', 'ilanAdi', 'saticiId', 'aliciId', 'saticiAdi',
+                                                 'aliciAdi', 'katilimcilar', 'sonMesaj', 'sonTarih', 'sonGonderen'])
+        && request.resource.data.aliciId == request.auth.uid
+        && request.resource.data.saticiId != request.auth.uid
+        && sohbetId == request.resource.data.ilanId + '_' + request.auth.uid
+        && request.resource.data.katilimcilar == [request.resource.data.saticiId, request.auth.uid]
+        && get(/databases/$(database)/documents/ilanlar/$(request.resource.data.ilanId)).data.kullaniciId
+             == request.resource.data.saticiId
+        && metin(request.resource.data.ilanAdi, 100)
+        && metin(request.resource.data.saticiAdi, 100)
+        && metin(request.resource.data.aliciAdi, 100)
+        && metin(request.resource.data.sonMesaj, 1000)
+        && request.resource.data.sonTarih is int
+        && request.resource.data.sonGonderen == request.auth.uid;
+
+      // Taraflar sadece "son mesaj" özetini güncelleyebilir.
+      allow update: if girisYapti()
+        && request.auth.uid in resource.data.katilimcilar
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['sonMesaj', 'sonTarih', 'sonGonderen'])
+        && metin(request.resource.data.sonMesaj, 1000)
+        && request.resource.data.sonTarih is int
+        && request.resource.data.sonGonderen == request.auth.uid;
+
+      allow delete: if false;
+
+      match /mesajlar/{mesajId} {
+        allow read: if girisYapti()
+          && request.auth.uid in get(/databases/$(database)/documents/sohbetler/$(sohbetId)).data.katilimcilar;
+        // İlk mesaj sohbetle aynı batch'te yazıldığı için getAfter kullanılır.
+        allow create: if girisYapti()
+          && request.auth.uid in getAfter(/databases/$(database)/documents/sohbetler/$(sohbetId)).data.katilimcilar
+          && request.resource.data.keys().hasOnly(['gonderen', 'metin', 'tarih'])
+          && request.resource.data.gonderen == request.auth.uid
+          && metin(request.resource.data.metin, 1000)
+          && request.resource.data.tarih is int;
+        allow update, delete: if false;
+      }
     }
 
     // ---------------- Şikâyetler ----------------

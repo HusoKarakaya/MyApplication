@@ -1,6 +1,6 @@
 import { initializeTestEnvironment, assertSucceeds, assertFails } from '@firebase/rules-unit-testing';
 import { readFileSync } from 'node:fs';
-import { doc, getDoc, setDoc, updateDoc, deleteDoc, writeBatch, addDoc, collection } from 'firebase/firestore';
+import { doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, writeBatch, addDoc, collection, query, where } from 'firebase/firestore';
 
 const env = await initializeTestEnvironment({
   projectId: 'demo-tarim',
@@ -86,5 +86,32 @@ await t('başkası adına değerlendiremez', assertFails(setDoc(doc(veli, 'deger
 await t('yanlış belge kimliği reddedilir', assertFails(setDoc(doc(veli, 'degerlendirmeler/ali_baska'), deg('ali', 'veli'))));
 await t('6 puan reddedilir', assertFails(setDoc(doc(veli, 'degerlendirmeler/ali_veli'), deg('ali', 'veli', { puan: 6 }))));
 await t('başkasının değerlendirmesi silinemez', assertFails(deleteDoc(doc(ali, 'degerlendirmeler/ali_veli'))));
+// Mesajlaşma: ali'nin ilanına veli yazıyor, ayse dışarıda
+await env.withSecurityRulesDisabled(async c => { await setDoc(doc(c.firestore(), 'ilanlar/m1'), ilan('ali')); });
+const ayse = env.authenticatedContext('ayse').firestore();
+const sohbet = (extra = {}) => ({ ilanId: 'm1', ilanAdi: 'Domates', saticiId: 'ali', aliciId: 'veli', saticiAdi: 'Ali', aliciAdi: 'Veli',
+  katilimcilar: ['ali', 'veli'], sonMesaj: 'Merhaba', sonTarih: Date.now(), sonGonderen: 'veli', ...extra });
+await t('olmayan sohbet sorgulanabilir', assertSucceeds(getDoc(doc(veli, 'sohbetler/m1_veli'))));
+await t('alıcı ilk mesajla sohbet açar', (async () => { const b = writeBatch(veli);
+  b.set(doc(veli, 'sohbetler/m1_veli'), sohbet());
+  b.set(doc(veli, 'sohbetler/m1_veli/mesajlar/a1'), { gonderen: 'veli', metin: 'Merhaba', tarih: Date.now() });
+  return assertSucceeds(b.commit()); })());
+await t('satıcı sohbeti görür', assertSucceeds(getDoc(doc(ali, 'sohbetler/m1_veli'))));
+await t('satıcı mesajları okur', assertSucceeds(getDocs(collection(ali, 'sohbetler/m1_veli/mesajlar'))));
+await t('satıcı cevap yazar', (async () => { const b = writeBatch(ali);
+  b.update(doc(ali, 'sohbetler/m1_veli'), { sonMesaj: 'Buyrun', sonTarih: Date.now(), sonGonderen: 'ali' });
+  b.set(doc(ali, 'sohbetler/m1_veli/mesajlar/a2'), { gonderen: 'ali', metin: 'Buyrun', tarih: Date.now() });
+  return assertSucceeds(b.commit()); })());
+await t('sohbet listesi sorgusu (array-contains)', assertSucceeds(getDocs(query(collection(veli, 'sohbetler'), where('katilimcilar', 'array-contains', 'veli')))));
+await t('başkasının sohbeti okunamaz', assertFails(getDoc(doc(ayse, 'sohbetler/m1_veli'))));
+await t('başkası mesajları okuyamaz', assertFails(getDocs(collection(ayse, 'sohbetler/m1_veli/mesajlar'))));
+await t('başkası mesaj yazamaz', assertFails(setDoc(doc(ayse, 'sohbetler/m1_veli/mesajlar/x'), { gonderen: 'ayse', metin: 'x', tarih: 1 })));
+await t('başkası adına mesaj yazılamaz', assertFails(setDoc(doc(veli, 'sohbetler/m1_veli/mesajlar/x'), { gonderen: 'ali', metin: 'x', tarih: 1 })));
+await t('satıcıyı yanlış gösteren sohbet açılamaz', assertFails(setDoc(doc(ayse, 'sohbetler/m1_ayse'),
+  sohbet({ aliciId: 'ayse', saticiId: 'veli', katilimcilar: ['veli', 'ayse'], sonGonderen: 'ayse' }))));
+await t('kendi ilanına sohbet açılamaz', assertFails(setDoc(doc(ali, 'sohbetler/m1_ali'),
+  sohbet({ aliciId: 'ali', katilimcilar: ['ali', 'ali'], sonGonderen: 'ali' }))));
+await t('sohbetin tarafları değiştirilemez', assertFails(updateDoc(doc(veli, 'sohbetler/m1_veli'), { katilimcilar: ['veli', 'ayse'] })));
+await t('mesaj silinemez', assertFails(deleteDoc(doc(veli, 'sohbetler/m1_veli/mesajlar/a1'))));
 console.log(`\n${ok} geçti, ${fail} başarısız`);
 await env.cleanup(); process.exit(fail ? 1 : 0);

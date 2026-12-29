@@ -27,6 +27,10 @@
         <activity android:name=".GirisActivity" />
         <activity android:name=".FavorilerimActivity" />
         <activity android:name=".SaticiActivity" />
+        <activity android:name=".MesajlarimActivity" />
+        <activity
+            android:name=".SohbetActivity"
+            android:windowSoftInputMode="adjustResize" />
 
 
         <activity

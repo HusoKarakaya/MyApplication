@@ -12,6 +12,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.viewpager2.widget.ViewPager2
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.progressindicator.LinearProgressIndicator
+import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
@@ -22,6 +23,8 @@ import java.util.Locale
 class UrunDetayActivity : TemelActivity() {
 
     private var telefonNumarasi = ""
+    private var kendiIlani = false
+    private var saticiAdi = "Satıcı"
 
     private lateinit var fotoAdapter: FotoSayfaAdapter
     private lateinit var pagerFotolar: ViewPager2
@@ -32,7 +35,7 @@ class UrunDetayActivity : TemelActivity() {
         setContentView(R.layout.activity_urun_detay)
 
         val ilanId = intent.getStringExtra("ilanId")
-        val kendiIlani = intent.getBooleanExtra("kendiIlani", false)
+        kendiIlani = intent.getBooleanExtra("kendiIlani", false)
 
         pagerFotolar = findViewById(R.id.pagerFotolar)
         txtFotoSayac = findViewById(R.id.txtFotoSayac)
@@ -85,6 +88,7 @@ class UrunDetayActivity : TemelActivity() {
                 return@launch
             }
             bilgileriGoster(urun)
+            mesajDugmesiniKur(urun)
             icerik.visibility = View.VISIBLE
 
             // Önce elde olan küçük fotoğraf, ardından büyük fotoğraflar
@@ -145,6 +149,7 @@ class UrunDetayActivity : TemelActivity() {
                 return
             }
             val adSoyad = belge.getString("adSoyad") ?: "Belirtilmemiş"
+            if (adSoyad != "Belirtilmemiş") saticiAdi = adSoyad
             telefonNumarasi = belge.getString("telefon") ?: ""
             txtSatici.text = "Satıcı: $adSoyad\nTelefon: ${telefonNumarasi.ifBlank { "Belirtilmemiş" }}"
 
@@ -162,6 +167,17 @@ class UrunDetayActivity : TemelActivity() {
             }
         } catch (e: Exception) {
             txtSatici.text = "Satıcı bilgileri yüklenemedi"
+        }
+    }
+
+    private fun mesajDugmesiniKur(urun: Urun) {
+        val benimId = FirebaseAuth.getInstance().currentUser?.uid ?: return
+        // Kendi ilanına mesaj atılmaz (Ürünlerim'den açılan ya da satıcısı ben olan ilan)
+        if (kendiIlani || urun.kullaniciId == benimId || urun.kullaniciId.isBlank()) return
+        val btnMesaj = findViewById<Button>(R.id.btnDetayMesaj)
+        btnMesaj.visibility = View.VISIBLE
+        btnMesaj.setOnClickListener {
+            SohbetActivity.ilanIcinAc(this, urun, saticiAdi, benimId)
         }
     }
 
