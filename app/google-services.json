@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "343104706602",
+    "project_id": "tarimpazari-8bda3",
+    "storage_bucket": "tarimpazari-8bda3.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:343104706602:android:526297346daf4660de0b53",
+        "android_client_info": {
+          "package_name": "com.example.tarimpazari"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD60r3dcSZhsGmohC76cF4rsQQXZZKCDVA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#F4F6F3">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="190dp"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:background="#2E7D32"
+            android:padding="24dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="👤"
+                android:textSize="54sp"/>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Profilim"
+                android:textSize="30sp"
+                android:textStyle="bold"
+                android:textColor="#FFFFFF"/>
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="24dp">
+
+            <TextView
+                android:id="@+id/txtProfilAdSoyad"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Ad Soyad"
+                android:textSize="20sp"
+                android:padding="16dp"
+                android:background="@drawable/kart_arkaplan"
+                android:layout_marginBottom="12dp"/>
+
+            <TextView
+                android:id="@+id/txtProfilTelefon"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Telefon"
+                android:textSize="20sp"
+                android:padding="16dp"
+                android:background="@drawable/kart_arkaplan"
+                android:layout_marginBottom="12dp"/>
+
+            <TextView
+                android:id="@+id/txtProfilEmail"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="E-posta"
+                android:textSize="20sp"
+                android:padding="16dp"
+                android:background="@drawable/kart_arkaplan"
+                android:layout_marginBottom="22dp"/>
+            <TextView
+                android:id="@+id/txtProfilAdres"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Adres"
+                android:textSize="20sp"
+                android:padding="16dp"
+                android:background="@drawable/kart_arkaplan"
+                android:layout_marginBottom="22dp"/>
+            <Button
+                android:id="@+id/btnProfilDuzenle"
+                android:layout_width="match_parent"
+                android:layout_height="58dp"
+                android:text="Bilgilerimi Güncelle"
+                android:textSize="18sp"
+                android:layout_marginBottom="12dp"/>
+
+            <Button
+                android:id="@+id/btnProfilCikis"
+                android:layout_width="match_parent"
+                android:layout_height="58dp"
+                android:text="Çıkış Yap"
+                android:textSize="18sp"/>
+
+        </LinearLayout>
+
+    </LinearLayout>
+
+</ScrollView>

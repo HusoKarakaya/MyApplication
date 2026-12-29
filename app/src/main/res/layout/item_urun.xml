@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="@drawable/kart_arkaplan"
+    android:padding="14dp"
+    android:layout_margin="10dp">
+
+    <ImageView
+        android:id="@+id/imgUrunKartFoto"
+        android:layout_width="match_parent"
+        android:layout_height="170dp"
+        android:scaleType="centerCrop"
+        android:background="@drawable/kart_arkaplan"
+        android:layout_marginBottom="10dp"/>
+
+    <TextView
+        android:id="@+id/txtUrunAdi"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Ürün Adı"
+        android:textSize="22sp"
+        android:textStyle="bold"
+        android:textColor="#1B5E20"
+        android:layout_marginBottom="6dp"/>
+
+    <TextView
+        android:id="@+id/txtUrunCinsi"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Cinsi"
+        android:textSize="17sp"
+        android:textStyle="bold"
+        android:textColor="#222222"
+        android:layout_marginBottom="4dp"/>
+
+    <TextView
+        android:id="@+id/txtKategori"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Kategori"
+        android:textSize="17sp"
+        android:textStyle="bold"
+        android:textColor="#222222"
+        android:layout_marginBottom="4dp"/>
+
+    <TextView
+        android:id="@+id/txtMiktar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Miktar"
+        android:textSize="17sp"
+        android:textStyle="bold"
+        android:textColor="#222222"
+        android:layout_marginBottom="4dp"/>
+
+    <TextView
+        android:id="@+id/txtSehir"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Şehir"
+        android:textSize="17sp"
+        android:textStyle="bold"
+        android:textColor="#222222"
+        android:layout_marginBottom="4dp"/>
+
+    <TextView
+        android:id="@+id/txtFiyat"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Fiyat"
+        android:textSize="20sp"
+        android:textStyle="bold"
+        android:textColor="#D84315"
+        android:layout_marginTop="4dp"
+        android:layout_marginBottom="4dp"/>
+
+    <TextView
+        android:id="@+id/txtIlanTarihi"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="İlan Tarihi"
+        android:textSize="15sp"
+        android:textStyle="bold"
+        android:textColor="#555555"
+        android:layout_marginTop="4dp"/>
+
+</LinearLayout>

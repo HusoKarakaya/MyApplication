@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#F4F6F3">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="190dp"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:background="#2E7D32"
+            android:padding="24dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="👤"
+                android:textSize="54sp"
+                android:layout_marginBottom="6dp"/>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Hesap Oluştur"
+                android:textSize="30sp"
+                android:textStyle="bold"
+                android:textColor="#FFFFFF"/>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Tarım Pazarı'na kayıt olun"
+                android:textSize="16sp"
+                android:textColor="#E8F5E9"
+                android:layout_marginTop="6dp"/>
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="26dp">
+
+            <EditText
+                android:id="@+id/edtKayitAdSoyad"
+                android:layout_width="match_parent"
+                android:layout_height="58dp"
+                android:hint="Ad Soyad"
+                android:background="#FFFFFF"
+                android:padding="14dp"
+                android:layout_marginBottom="14dp"/>
+
+            <EditText
+                android:id="@+id/edtKayitTelefon"
+                android:layout_width="match_parent"
+                android:layout_height="58dp"
+                android:hint="Telefon Numarası"
+                android:inputType="phone"
+                android:background="#FFFFFF"
+                android:padding="14dp"
+                android:layout_marginBottom="14dp"/>
+            <EditText
+                android:id="@+id/edtKayitAdres"
+                android:layout_width="match_parent"
+                android:layout_height="90dp"
+                android:hint="Adres"
+                android:gravity="top"
+                android:background="#FFFFFF"
+                android:padding="14dp"
+                android:layout_marginBottom="14dp"/>
+
+            <EditText
+                android:id="@+id/edtKayitEmail"
+                android:layout_width="match_parent"
+                android:layout_height="58dp"
+                android:hint="E-posta"
+                android:inputType="textEmailAddress"
+                android:background="#FFFFFF"
+                android:padding="14dp"
+                android:layout_marginBottom="14dp"/>
+
+            <EditText
+                android:id="@+id/edtKayitSifre"
+                android:layout_width="match_parent"
+                android:layout_height="58dp"
+                android:hint="Şifre"
+                android:inputType="textPassword"
+                android:background="#FFFFFF"
+                android:padding="14dp"
+                android:layout_marginBottom="22dp"/>
+
+            <Button
+                android:id="@+id/btnKayitOl"
+                android:layout_width="match_parent"
+                android:layout_height="60dp"
+                android:text="Kayıt Ol"
+                android:textSize="18sp"
+                android:layout_marginBottom="14dp"/>
+
+            <Button
+                android:id="@+id/btnKayittanGiriseGit"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:text="Zaten hesabım var"
+                android:textSize="16sp"/>
+
+        </LinearLayout>
+
+    </LinearLayout>
+
+</ScrollView>

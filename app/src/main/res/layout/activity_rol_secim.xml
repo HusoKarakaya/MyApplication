@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="#F4F6F3">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="210dp"
+        android:orientation="vertical"
+        android:gravity="center"
+        android:background="#2E7D32"
+        android:padding="24dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="🌾"
+            android:textSize="56sp"
+            android:layout_marginBottom="8dp"/>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Tarım Pazarı"
+            android:textSize="32sp"
+            android:textStyle="bold"
+            android:textColor="#FFFFFF"/>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Devam etmek istediğiniz bölümü seçin"
+            android:textSize="16sp"
+            android:textColor="#E8F5E9"
+            android:layout_marginTop="6dp"/>
+
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:gravity="center"
+        android:padding="28dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Ne yapmak istiyorsunuz?"
+            android:textSize="24sp"
+            android:textStyle="bold"
+            android:textColor="#333333"
+            android:gravity="center"
+            android:layout_marginBottom="30dp"/>
+
+        <Button
+            android:id="@+id/btnRolCiftci"
+            android:layout_width="match_parent"
+            android:layout_height="65dp"
+            android:text="İlan Vermek İstiyorum"
+            android:textSize="18sp"
+            android:layout_marginBottom="18dp"/>
+
+        <Button
+            android:id="@+id/btnRolAlici"
+            android:layout_width="match_parent"
+            android:layout_height="65dp"
+            android:text="Ürün Satın Almak İstiyorum"
+            android:textSize="18sp"/>
+        <Button
+            android:id="@+id/btnProfilim"
+            android:layout_width="match_parent"
+            android:layout_height="58dp"
+            android:text="Profilim"
+            android:textSize="16sp"
+            android:layout_marginTop="22dp"/>
+        <Button
+            android:id="@+id/btnCikisYap"
+            android:layout_width="match_parent"
+            android:layout_height="58dp"
+            android:text="Çıkış Yap"
+            android:textSize="16sp"
+            android:layout_marginTop="22dp"/>
+
+    </LinearLayout>
+
+</LinearLayout>
