@@ -2,42 +2,52 @@ package com.example.tarimpazari
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.View
 import android.widget.Button
-import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.firebase.auth.FirebaseAuth
+import kotlinx.coroutines.launch
 
+/** Ana menü: giriş yaptıktan sonra açılan ekran. */
 class RolSecimActivity : TemelActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_rol_secim)
 
-        val btnCiftci = findViewById<Button>(R.id.btnRolCiftci)
-        val btnAlici = findViewById<Button>(R.id.btnRolAlici)
-        val btnCikisYap = findViewById<Button>(R.id.btnCikisYap)
-        val btnProfilim = findViewById<Button>(R.id.btnProfilim)
+        fun ac(dugme: Int, ekran: Class<*>) {
+            findViewById<Button>(dugme).setOnClickListener { startActivity(Intent(this, ekran)) }
+        }
+        ac(R.id.btnRolCiftci, CiftciPanelActivity::class.java)
+        ac(R.id.btnRolAlici, AliciAnaSayfaActivity::class.java)
+        ac(R.id.btnMenuMesajlar, MesajlarimActivity::class.java)
+        ac(R.id.btnMenuFavoriler, FavorilerimActivity::class.java)
+        ac(R.id.btnMenuHarita, HaritaActivity::class.java)
+        ac(R.id.btnMenuHal, HalFiyatlariActivity::class.java)
+        ac(R.id.btnProfilim, ProfilActivity::class.java)
+        ac(R.id.btnMenuYonetici, YoneticiActivity::class.java)
 
-        btnCiftci.setOnClickListener {
-            val intent = Intent(this, CiftciPanelActivity::class.java)
-            startActivity(intent)
+        findViewById<Button>(R.id.btnCikisYap).setOnClickListener {
+            MaterialAlertDialogBuilder(this)
+                .setTitle("Çıkış yapılsın mı?")
+                .setNegativeButton("Vazgeç", null)
+                .setPositiveButton("Çıkış Yap") { _, _ ->
+                    FirebaseAuth.getInstance().signOut()
+                    // Geri tuşuyla oturum kapalıyken iç ekranlara dönülmesin diye yığını temizle.
+                    val intent = Intent(this, GirisActivity::class.java)
+                    intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                    startActivity(intent)
+                    finish()
+                }
+                .show()
         }
 
-        btnAlici.setOnClickListener {
-            val intent = Intent(this, AliciAnaSayfaActivity::class.java)
-            startActivity(intent)
-        }
-        btnCikisYap.setOnClickListener {
-            FirebaseAuth.getInstance().signOut()
-
-            // Geri tuşuyla oturum kapalıyken iç ekranlara dönülmesin diye yığını temizle.
-            val intent = Intent(this, GirisActivity::class.java)
-            intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-            startActivity(intent)
-            finish()
-        }
-        btnProfilim.setOnClickListener {
-            val intent = Intent(this, ProfilActivity::class.java)
-            startActivity(intent)
+        // Yönetici düğmesi sadece yöneticilere görünür
+        lifecycleScope.launch {
+            if (YoneticiDeposu.yoneticiMiyim()) {
+                findViewById<Button>(R.id.btnMenuYonetici).visibility = View.VISIBLE
+            }
         }
     }
 }

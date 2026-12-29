@@ -1,91 +1,143 @@
 <?xml version="1.0" encoding="utf-8"?>
-
-<LinearLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:background="#F4F6F3">
+    android:background="@color/arkaplan">
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="210dp"
-        android:orientation="vertical"
-        android:gravity="center"
-        android:background="#2E7D32"
-        android:padding="24dp">
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="🌾"
-            android:textSize="56sp"
-            android:layout_marginBottom="8dp"/>
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Tarım Pazarı"
-            android:textSize="32sp"
-            android:textStyle="bold"
-            android:textColor="#FFFFFF"/>
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Devam etmek istediğiniz bölümü seçin"
-            android:textSize="16sp"
-            android:textColor="#E8F5E9"
-            android:layout_marginTop="6dp"/>
-
-    </LinearLayout>
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:orientation="vertical"
-        android:gravity="center"
-        android:padding="28dp">
-
-        <TextView
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Ne yapmak istiyorsunuz?"
-            android:textSize="24sp"
-            android:textStyle="bold"
-            android:textColor="#333333"
+            android:background="@color/yesil"
             android:gravity="center"
-            android:layout_marginBottom="30dp"/>
+            android:orientation="vertical"
+            android:paddingHorizontal="24dp"
+            android:paddingVertical="28dp">
 
-        <Button
-            android:id="@+id/btnRolCiftci"
-            android:layout_width="match_parent"
-            android:layout_height="65dp"
-            android:text="İlan Vermek İstiyorum"
-            android:textSize="18sp"
-            android:layout_marginBottom="18dp"/>
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="🌾"
+                android:textSize="48sp" />
 
-        <Button
-            android:id="@+id/btnRolAlici"
-            android:layout_width="match_parent"
-            android:layout_height="65dp"
-            android:text="Ürün Satın Almak İstiyorum"
-            android:textSize="18sp"/>
-        <Button
-            android:id="@+id/btnProfilim"
-            android:layout_width="match_parent"
-            android:layout_height="58dp"
-            android:text="Profilim"
-            android:textSize="16sp"
-            android:layout_marginTop="22dp"/>
-        <Button
-            android:id="@+id/btnCikisYap"
-            android:layout_width="match_parent"
-            android:layout_height="58dp"
-            android:text="Çıkış Yap"
-            android:textSize="16sp"
-            android:layout_marginTop="22dp"/>
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Tarım Pazarı"
+                android:textColor="#FFFFFF"
+                android:textSize="30sp"
+                android:textStyle="bold" />
 
+            <TextView
+                android:id="@+id/txtHosgeldin"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Ne yapmak istiyorsunuz?"
+                android:textColor="@color/yesil_acik"
+                android:textSize="16sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="22dp">
+
+            <Button
+                android:id="@+id/btnRolCiftci"
+                android:layout_width="match_parent"
+                android:layout_height="62dp"
+                android:text="İlan Vermek İstiyorum"
+                android:textSize="18sp" />
+
+            <Button
+                android:id="@+id/btnRolAlici"
+                android:layout_width="match_parent"
+                android:layout_height="62dp"
+                android:layout_marginTop="12dp"
+                android:text="Ürün Satın Almak İstiyorum"
+                android:textSize="18sp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
+                android:orientation="horizontal">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnMenuMesajlar"
+                    style="@style/CerceveliButon"
+                    android:layout_width="0dp"
+                    android:layout_height="58dp"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:text="Mesajlarım" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnMenuFavoriler"
+                    style="@style/CerceveliButon"
+                    android:layout_width="0dp"
+                    android:layout_height="58dp"
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1"
+                    android:text="Favorilerim" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:orientation="horizontal">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnMenuHarita"
+                    style="@style/CerceveliButon"
+                    android:layout_width="0dp"
+                    android:layout_height="58dp"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:text="Yakındaki İlanlar" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnMenuHal"
+                    style="@style/CerceveliButon"
+                    android:layout_width="0dp"
+                    android:layout_height="58dp"
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1"
+                    android:text="Hal Fiyatları" />
+            </LinearLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnProfilim"
+                style="@style/CerceveliButon"
+                android:layout_width="match_parent"
+                android:layout_height="58dp"
+                android:layout_marginTop="10dp"
+                android:text="Profilim" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnMenuYonetici"
+                android:layout_width="match_parent"
+                android:layout_height="58dp"
+                android:layout_marginTop="18dp"
+                android:backgroundTint="@color/turuncu"
+                android:text="Yönetici Paneli"
+                android:visibility="gone" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnCikisYap"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:layout_marginTop="14dp"
+                android:text="Çıkış Yap"
+                android:textColor="@color/hata" />
+        </LinearLayout>
     </LinearLayout>
-
-</LinearLayout>
+</ScrollView>
