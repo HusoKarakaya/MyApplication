@@ -38,6 +38,12 @@ object HataYardimcisi {
     /** Firebase AI Logic (Gemini) hataları. */
     fun yapayZekaHatasi(e: Throwable): String {
         Log.e(ETIKET, "Yapay zeka kontrolü başarısız", e)
+        val teknik = "\n\nTeknik ayrıntı: ${e::class.simpleName}: ${kisa(e.message)}" +
+            (e.cause?.let { " / ${it::class.simpleName}: ${kisa(it.message)}" } ?: "")
+        return yapayZekaSebebi(e) + teknik
+    }
+
+    private fun yapayZekaSebebi(e: Throwable): String {
         agHatasi(e)?.let { return it }
         val tur = e::class.simpleName ?: ""
         val ileti = (e.message ?: "") + " " + (e.cause?.message ?: "")
@@ -45,8 +51,10 @@ object HataYardimcisi {
         return when {
             tur == "ServiceDisabledException" || "has not been used" in kucuk || "is disabled" in kucuk ->
                 "Firebase AI Logic projede açık değil. Firebase konsolu > AI Logic > Başlayın ile Gemini Developer API'yi aç."
-            "app check" in kucuk || "appcheck" in kucuk || "app_check" in kucuk || "unauthenticated" in kucuk ->
-                "App Check bu cihazı tanımadı. Firebase konsolu > App Check'te bu telefonun debug kodunu ekle ya da AI Logic için zorunlu kılmayı kapat (Profilim > Bağlantı testi)."
+            "app check" in kucuk || "appcheck" in kucuk || "app_check" in kucuk || "attestation" in kucuk ->
+                "App Check isteği reddetti. Firebase konsolu > App Check > APIs'te Firebase AI Logic için zorunlu kılma kapalı olmalı."
+            "unauthenticated" in kucuk || "401" in kucuk || "permission_denied" in kucuk || "403" in kucuk ->
+                "Yapay zeka isteği yetki hatası aldı. Firebase konsolunda AI Logic > Başlayın ile Gemini Developer API kurulmuş olmalı; API anahtarı kısıtlıysa \"Firebase AI Logic API\" izinli listede olmalı."
             tur == "InvalidAPIKeyException" || "api key" in kucuk || "api_key" in kucuk || "blocked" in kucuk ->
                 "Firebase API anahtarı bu isteği engelledi. Google Cloud konsolunda anahtarın kısıtlamalarını (paket adı ve SHA-1) kontrol et."
             tur == "QuotaExceededException" || "quota" in kucuk || "resource_exhausted" in kucuk || "429" in kucuk ->

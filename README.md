@@ -115,8 +115,10 @@ yalnızca ~60 KB'lık önizleme indirilir.
 2. **Yapay zeka (Firebase AI Logic):** Konsolda *AI Logic* bölümünü açıp *Gemini Developer API*'yi
    seçin. Bu seçenek kart istemez ve ücretsiz kotası vardır. Kullanılan model
    `Moderasyon.MODEL_ADI` sabitinde yazılıdır.
-3. **App Check (isteğe bağlı ama önerilir):** App Check, isteklerin gerçekten bu uygulamadan
-   geldiğini doğrular. *App Check > APIs* altında Firebase AI Logic ya da Firestore için
+3. **App Check (şimdilik kapalı):** App Check, isteklerin gerçekten bu uygulamadan
+   geldiğini doğrular. Uygulamada `TarimPazariApp.APP_CHECK_KULLAN = false` olduğu için konsolda
+   bir şey yapmak gerekmez; kayıtlı olmayan App Check yapay zeka isteklerini bozuyordu. Açmak için
+   önce konsolda uygulamayı kaydedin, sonra bu sabiti `true` yapın. *App Check > APIs* altında Firebase AI Logic ya da Firestore için
    **Zorunlu kıl (Enforce)** seçiliyse, kayıtlı olmayan her telefon reddedilir.
    - Android Studio'dan kurulan sürümde her telefonun kendi debug kodu vardır. Uygulamada
      *Profilim > Bağlantı testi > App Check debug kodunu kopyala* ile kopyalayıp

@@ -11,6 +11,7 @@ import android.widget.Toast
 import androidx.lifecycle.lifecycleScope
 import com.example.tarimpazari.AppCheckKurulum
 import com.example.tarimpazari.R
+import com.example.tarimpazari.TarimPazariApp
 import com.example.tarimpazari.ortak.HataYardimcisi
 import com.example.tarimpazari.ortak.TemelActivity
 import com.example.tarimpazari.veri.depo.IlanDeposu
@@ -55,7 +56,7 @@ class BaglantiTestiActivity : TemelActivity() {
         btnDebugKodu.setOnClickListener {
             AppCheckKurulum.debugKodu(this)?.let { kopyala("App Check debug kodu", it) }
         }
-        debugKodunuGoster()
+        if (TarimPazariApp.APP_CHECK_KULLAN) debugKodunuGoster()
     }
 
     private fun kopyala(etiket: String, deger: String) {
@@ -108,24 +109,22 @@ class BaglantiTestiActivity : TemelActivity() {
                 )
             }
 
-            // 3) App Check
-            try {
-                FirebaseAppCheck.getInstance().getAppCheckToken(false).await()
-                yaz("✓ App Check jetonu alındı")
-            } catch (e: Exception) {
-                yaz("✗ App Check jetonu alınamadı: " + HataYardimcisi.aciklama(e, "App Check"))
+            // 3) App Check (şimdilik kapalı; açılırsa jeton denenir)
+            if (TarimPazariApp.APP_CHECK_KULLAN) {
+                try {
+                    FirebaseAppCheck.getInstance().getAppCheckToken(false).await()
+                    yaz("✓ App Check jetonu alındı")
+                } catch (e: Exception) {
+                    yaz("✗ App Check jetonu alınamadı: " + HataYardimcisi.aciklama(e, "App Check"))
+                }
+                debugKodunuGoster()
+            } else {
+                yaz("• App Check kapalı (şu an gerekmiyor)")
             }
-            debugKodunuGoster()
 
             // 4) Yapay zeka
             val yapayZeka = Moderasyon.baglantiTesti()
             yaz(if (yapayZeka == null) "✓ Yapay zeka (Gemini) çalışıyor" else "✗ Yapay zeka: $yapayZeka")
-            if (yapayZeka != null && AppCheckKurulum.debugKodu(this@BaglantiTestiActivity) != null) {
-                yaz(
-                    "İpucu: Bu telefonun App Check debug kodunu aşağıdaki düğmeyle kopyalayıp Firebase konsolu > " +
-                        "App Check > Uygulamalar > (uygulaman) > üç nokta > Debug token'larını yönet kısmına ekle."
-                )
-            }
 
             // 5) Yönetici mi?
             yaz(
