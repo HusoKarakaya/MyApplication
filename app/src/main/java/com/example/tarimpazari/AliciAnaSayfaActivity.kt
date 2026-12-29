@@ -1,5 +1,6 @@
 package com.example.tarimpazari
 
+import android.content.Intent
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
@@ -65,6 +66,10 @@ class AliciAnaSayfaActivity : TemelActivity() {
         swipeYenile.setOnRefreshListener { ilanlariFirebaseDenCek() }
 
         kategoriCipleriniKur()
+
+        findViewById<Button>(R.id.btnFavorilerim).setOnClickListener {
+            startActivity(Intent(this, FavorilerimActivity::class.java))
+        }
 
         btnSehirSec.setOnClickListener {
             SehirSecici.goster(this, tumuSecenegi = true) { secilen ->

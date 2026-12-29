@@ -65,5 +65,16 @@ await t('başkası fotoğraf silemez', assertFails(deleteDoc(doc(ali, 'ilanlar/f
 await t('sahibi ilanı fotoğraflarıyla siler', (async () => { const b = writeBatch(veli);
   b.delete(doc(veli, 'ilanlar/f1/fotolar/0')); b.delete(doc(veli, 'ilanlar/f1/fotolar/1')); b.delete(doc(veli, 'ilanlar/f1'));
   return assertSucceeds(b.commit()); })());
+// Favoriler
+await t('kendi favorisini ekler', assertSucceeds(setDoc(doc(veli, 'kullanicilar/veli/favoriler/x1'), { eklenmeTarihi: Date.now() })));
+await t('kendi favorilerini okur', assertSucceeds(getDoc(doc(veli, 'kullanicilar/veli/favoriler/x1'))));
+await t('başkasının favorileri okunamaz', assertFails(getDoc(doc(ali, 'kullanicilar/veli/favoriler/x1'))));
+await t('başkasına favori eklenemez', assertFails(setDoc(doc(ali, 'kullanicilar/veli/favoriler/x2'), { eklenmeTarihi: 1 })));
+await t('favoriden çıkarır', assertSucceeds(deleteDoc(doc(veli, 'kullanicilar/veli/favoriler/x1'))));
+// Şikâyetler
+await t('şikâyet oluşturur', assertSucceeds(addDoc(collection(veli, 'sikayetler'), { ilanId: 'i9', sikayetEden: 'veli', sebep: 'Dolandırıcılık şüphesi', tarih: Date.now() })));
+await t('başkası adına şikâyet edilemez', assertFails(addDoc(collection(veli, 'sikayetler'), { ilanId: 'i9', sikayetEden: 'ali', sebep: 'Diğer', tarih: 1 })));
+await t('listede olmayan sebep reddedilir', assertFails(addDoc(collection(veli, 'sikayetler'), { ilanId: 'i9', sikayetEden: 'veli', sebep: 'x', tarih: 1 })));
+await t('şikâyetler okunamaz', assertFails(getDoc(doc(veli, 'sikayetler/herhangi'))));
 console.log(`\n${ok} geçti, ${fail} başarısız`);
 await env.cleanup(); process.exit(fail ? 1 : 0);

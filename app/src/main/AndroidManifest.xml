@@ -25,6 +25,7 @@
         <activity android:name=".ProfilActivity" />
         <activity android:name=".ProfilDuzenleActivity" />
         <activity android:name=".GirisActivity" />
+        <activity android:name=".FavorilerimActivity" />
 
 
         <activity

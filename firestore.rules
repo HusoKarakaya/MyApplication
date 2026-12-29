@@ -8,6 +8,8 @@ rules_version = '2';
 //  - saticilar/{uid}: ilan sayfasında alıcıya gösterilen herkese açık kısım (ad soyad + telefon).
 //    Giriş yapan herkes okur, sadece sahibi yazar.
 //  - ilanlar/{ilanId}: giriş yapan herkes okur; sadece ilanın sahibi oluşturur, düzenler, siler.
+//  - kullanicilar/{uid}/favoriler/{ilanId}: favori ilanlar, sadece sahibi.
+//  - sikayetler/{id}: kullanıcı şikâyetleri; sadece oluşturulabilir, uygulamadan okunamaz.
 //  - ilanlar/{ilanId}/fotolar/{n}: ilanın büyük fotoğrafları (en fazla 5); sadece ilan sahibi yazar/siler.
 //
 // Yayınlamak için: Firebase konsolu > Firestore Database > Kurallar sekmesine bu dosyanın
@@ -35,6 +37,14 @@ service cloud.firestore {
       allow create, update: if sahibi(uid) && gecerliKullanici(request.resource.data);
       allow delete: if sahibi(uid);
 
+      // Favori ilanlar: sadece kullanıcının kendisi görür ve değiştirir
+      match /favoriler/{ilanId} {
+        allow read, delete: if sahibi(uid);
+        allow create, update: if sahibi(uid)
+          && request.resource.data.keys().hasOnly(['eklenmeTarihi'])
+          && request.resource.data.eklenmeTarihi is int;
+      }
+
       function gecerliKullanici(d) {
         return d.keys().hasOnly(['adSoyad', 'telefon', 'email', 'adres'])
           && metin(d.adSoyad, 100)
@@ -52,6 +62,20 @@ service cloud.firestore {
         && metin(request.resource.data.adSoyad, 100)
         && metin(request.resource.data.telefon, 25);
       allow delete: if sahibi(uid);
+    }
+
+    // ---------------- Şikâyetler ----------------
+    // Giriş yapan herkes kendi adına şikâyet oluşturabilir; kimse uygulamadan okuyamaz
+    // (şikâyetler Firebase konsolundan incelenir).
+    match /sikayetler/{sikayetId} {
+      allow create: if girisYapti()
+        && request.resource.data.keys().hasOnly(['ilanId', 'sikayetEden', 'sebep', 'tarih'])
+        && request.resource.data.sikayetEden == request.auth.uid
+        && metin(request.resource.data.ilanId, 100)
+        && request.resource.data.sebep in ['Uygunsuz veya alakasız fotoğraf', 'Yanıltıcı ya da sahte ilan',
+                                           'Dolandırıcılık şüphesi', 'Hakaret veya uygunsuz yazı', 'Diğer']
+        && request.resource.data.tarih is int;
+      allow read, update, delete: if false;
     }
 
     // ---------------- İlanlar ----------------

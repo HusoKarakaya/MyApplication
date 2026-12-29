@@ -10,6 +10,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.lifecycle.lifecycleScope
 import androidx.viewpager2.widget.ViewPager2
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.progressindicator.LinearProgressIndicator
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.launch
@@ -48,6 +49,15 @@ class UrunDetayActivity : TemelActivity() {
             btnWhatsapp.visibility = View.GONE
         }
         btnSaticiyiAra.setOnClickListener { saticiyiAra() }
+
+        val btnFavori = findViewById<Button>(R.id.btnFavori)
+        val btnSikayet = findViewById<Button>(R.id.btnSikayet)
+        if (!kendiIlani && !ilanId.isNullOrBlank()) {
+            btnFavori.visibility = View.VISIBLE
+            btnSikayet.visibility = View.VISIBLE
+            favoriDugmesiniKur(btnFavori, ilanId)
+            btnSikayet.setOnClickListener { sikayetPenceresi(ilanId) }
+        }
         btnWhatsapp.setOnClickListener { whatsappAc() }
 
         if (ilanId.isNullOrBlank()) {
@@ -140,6 +150,49 @@ class UrunDetayActivity : TemelActivity() {
         } catch (e: Exception) {
             txtSatici.text = "Satıcı bilgileri yüklenemedi"
         }
+    }
+
+    private fun favoriDugmesiniKur(btnFavori: Button, ilanId: String) {
+        var favoride = false
+        fun yaziyiGuncelle() {
+            btnFavori.text = if (favoride) "Favorilerde ✓" else "Favorilere Ekle"
+        }
+        lifecycleScope.launch {
+            favoride = try { FavoriDeposu.favorideMi(ilanId) } catch (e: Exception) { false }
+            yaziyiGuncelle()
+        }
+        btnFavori.setOnClickListener {
+            btnFavori.isEnabled = false
+            lifecycleScope.launch {
+                try {
+                    if (favoride) FavoriDeposu.cikar(ilanId) else FavoriDeposu.ekle(ilanId)
+                    favoride = !favoride
+                    yaziyiGuncelle()
+                } catch (e: Exception) {
+                    Toast.makeText(this@UrunDetayActivity, "Favoriler güncellenemedi", Toast.LENGTH_SHORT).show()
+                }
+                btnFavori.isEnabled = true
+            }
+        }
+    }
+
+    private fun sikayetPenceresi(ilanId: String) {
+        var secilen = 0
+        MaterialAlertDialogBuilder(this)
+            .setTitle("İlanı neden şikâyet ediyorsun?")
+            .setSingleChoiceItems(SikayetDeposu.SEBEPLER.toTypedArray(), 0) { _, konum -> secilen = konum }
+            .setNegativeButton("Vazgeç", null)
+            .setPositiveButton("Gönder") { _, _ ->
+                lifecycleScope.launch {
+                    try {
+                        SikayetDeposu.sikayetEt(ilanId, SikayetDeposu.SEBEPLER[secilen])
+                        Toast.makeText(this@UrunDetayActivity, "Şikâyetin alındı, teşekkürler", Toast.LENGTH_LONG).show()
+                    } catch (e: Exception) {
+                        Toast.makeText(this@UrunDetayActivity, "Şikâyet gönderilemedi", Toast.LENGTH_SHORT).show()
+                    }
+                }
+            }
+            .show()
     }
 
     private fun saticiyiAra() {
