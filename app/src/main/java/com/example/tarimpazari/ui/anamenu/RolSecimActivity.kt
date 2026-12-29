@@ -10,6 +10,7 @@ import com.example.tarimpazari.ui.pazar.FavorilerimActivity
 import com.example.tarimpazari.ui.pazar.HaritaActivity
 import com.example.tarimpazari.ui.profil.ProfilActivity
 import com.example.tarimpazari.ui.arama.KayitliAramalarActivity
+import com.example.tarimpazari.ui.arama.UrunlerActivity
 import com.example.tarimpazari.ui.satici.CiftciPanelActivity
 import com.example.tarimpazari.veri.depo.KayitliAramaDeposu
 import android.widget.TextView
@@ -41,7 +42,8 @@ class RolSecimActivity : TemelActivity() {
         ac(R.id.btnRolAlici, AliciAnaSayfaActivity::class.java)
         ac(R.id.btnMenuMesajlar, MesajlarimActivity::class.java)
         ac(R.id.btnMenuFavoriler, FavorilerimActivity::class.java)
-        ac(R.id.btnMenuHarita, HaritaActivity::class.java)
+        ac(R.id.btnHizliHarita, HaritaActivity::class.java)
+        ac(R.id.btnHizliUrunler, UrunlerActivity::class.java)
         ac(R.id.btnMenuHal, HalFiyatlariActivity::class.java)
         ac(R.id.btnProfilim, ProfilActivity::class.java)
         ac(R.id.btnMenuYonetici, YoneticiActivity::class.java)

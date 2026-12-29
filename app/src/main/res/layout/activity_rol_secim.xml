@@ -208,6 +208,105 @@
                 android:layout_marginStart="4dp"
                 android:layout_marginTop="22dp"
                 android:layout_marginBottom="4dp"
+                android:text="Hızlı erişim"
+                android:textAppearance="@style/Yazi.Bolum" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/btnHizliHarita"
+                    style="@style/KutuKart"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_margin="5dp"
+                    android:layout_weight="1"
+                    android:clickable="true"
+                    android:focusable="true">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="14dp">
+
+                        <ImageView
+                            android:layout_width="44dp"
+                            android:layout_height="44dp"
+                            android:background="@drawable/simge_kutusu"
+                            android:backgroundTint="@color/kutu_yesil"
+                            android:contentDescription="@null"
+                            android:padding="10dp"
+                            android:src="@drawable/ic_harita"
+                            android:tint="@color/yesil_acik_ustu" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:text="Türkiye Haritası"
+                            android:textAppearance="@style/Yazi.Govde"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="Şehre göre ilanlar"
+                            android:textAppearance="@style/Yazi.Kucuk" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/btnHizliUrunler"
+                    style="@style/KutuKart"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_margin="5dp"
+                    android:layout_weight="1"
+                    android:clickable="true"
+                    android:focusable="true">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="14dp">
+
+                        <ImageView
+                            android:layout_width="44dp"
+                            android:layout_height="44dp"
+                            android:background="@drawable/simge_kutusu"
+                            android:backgroundTint="@color/kutu_bugday"
+                            android:contentDescription="@null"
+                            android:padding="10dp"
+                            android:src="@drawable/ic_yaprak"
+                            android:tint="@color/bugday_acik_ustu" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:text="Ürünler"
+                            android:textAppearance="@style/Yazi.Govde"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="Sebze, meyve, tahıl…"
+                            android:textAppearance="@style/Yazi.Kucuk" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:layout_marginTop="22dp"
+                android:layout_marginBottom="4dp"
                 android:text="Kısayollar"
                 android:textAppearance="@style/Yazi.Bolum" />
 
@@ -342,7 +441,7 @@
                 android:layout_height="wrap_content"
                 android:orientation="horizontal">
                 <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/btnMenuHarita"
+                    android:id="@+id/btnMenuKayitliAramalar"
                     style="@style/KutuKart"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
@@ -363,11 +462,11 @@
                             android:layout_width="44dp"
                             android:layout_height="44dp"
                             android:background="@drawable/simge_kutusu"
-                            android:backgroundTint="@color/kutu_yesil"
+                            android:backgroundTint="@color/kutu_bugday"
                             android:contentDescription="@null"
                             android:padding="10dp"
-                            android:src="@drawable/ic_harita"
-                            android:tint="@color/yesil_acik_ustu" />
+                            android:src="@drawable/ic_kaydet"
+                            android:tint="@color/bugday_acik_ustu" />
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -375,7 +474,7 @@
                             android:layout_marginTop="8dp"
                             android:gravity="center"
                             android:maxLines="2"
-                            android:text="Yakındaki İlanlar"
+                            android:text="Kayıtlı Aramalar"
                             android:textAppearance="@style/Yazi.Govde"
                             android:textSize="14sp"
                             android:textStyle="bold" />
@@ -463,61 +562,6 @@
                 </com.google.android.material.card.MaterialCardView>
             </LinearLayout>
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal">
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/btnMenuKayitliAramalar"
-                    style="@style/KutuKart"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_margin="5dp"
-                    android:layout_weight="1"
-                    android:clickable="true"
-                    android:focusable="true">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="center_horizontal"
-                        android:orientation="vertical"
-                        android:paddingHorizontal="6dp"
-                        android:paddingVertical="14dp">
-
-                        <ImageView
-                            android:layout_width="44dp"
-                            android:layout_height="44dp"
-                            android:background="@drawable/simge_kutusu"
-                            android:backgroundTint="@color/kutu_bugday"
-                            android:contentDescription="@null"
-                            android:padding="10dp"
-                            android:src="@drawable/ic_kaydet"
-                            android:tint="@color/bugday_acik_ustu" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
-                            android:gravity="center"
-                            android:maxLines="2"
-                            android:text="Kayıtlı Aramalar"
-                            android:textAppearance="@style/Yazi.Govde"
-                            android:textSize="14sp"
-                            android:textStyle="bold" />
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
-                <Space
-                    android:layout_width="0dp"
-                    android:layout_height="0dp"
-                    android:layout_margin="5dp"
-                    android:layout_weight="1" />
-                <Space
-                    android:layout_width="0dp"
-                    android:layout_height="0dp"
-                    android:layout_margin="5dp"
-                    android:layout_weight="1" />
-            </LinearLayout>
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnMenuYonetici"

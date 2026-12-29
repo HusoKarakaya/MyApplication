@@ -42,6 +42,7 @@
         <activity android:name=".ui.istatistik.IstatistikActivity" />
         <activity android:name=".ui.pazar.FiyatGecmisiActivity" />
         <activity android:name=".ui.arama.KayitliAramalarActivity" />
+        <activity android:name=".ui.arama.UrunlerActivity" />
         <activity
             android:name=".ui.mesaj.SohbetActivity"
             android:windowSoftInputMode="adjustResize" />

@@ -32,6 +32,9 @@ Satış ve teslimat uygulama dışında, iki tarafın anlaşmasıyla yapılır.
   satıcılar ilan detayında ve satıcı profilinde rozetle gösterilir.
 - **Yönetici istatistikleri:** kullanıcı, ilan, teklif ve şikâyet sayıları; son 14 günde verilen
   ilanlar, tekliflerin durum halkası, kategori, ürün ve şehir dağılımları.
+- **Hızlı erişim (ana menü):** Türkiye haritası (şehre göre ilanlar) ve Ürünler: kategori seç
+  (Sebze, Meyve, Tahıl, Bakliyat, Diğer), ilk akla gelen ürünler listelenir; ilanı olan ürünler
+  yeşil ve ilan sayısıyla en üstte, ürüne dokununca o ürünün ilanları açılır.
 - Favorilerim ve ilan şikâyeti
 - Satıcı profili: 1-5 yıldız puan ve yorumlar (yorumlar da yapay zekayla denetlenir)
 - Uygulama içi mesajlaşma: telefon numarası paylaşmadan alıcı ile satıcı yazışır (anlık).

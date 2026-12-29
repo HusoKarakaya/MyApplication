@@ -66,6 +66,15 @@ class TurkiyeHaritasiView @JvmOverloads constructor(
         textSize = renk.sp(10f)
         textAlign = Paint.Align.CENTER
     }
+    /** Yazının arkasındaki ince açık kenar: renkli illerin üstünde de okunsun. */
+    private val adKenarBoya = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = context.getColor(R.color.yuzey)
+        textAlign = Paint.Align.CENTER
+        style = Paint.Style.STROKE
+        strokeWidth = renk.dp(2.5f)
+        alpha = 200
+    }
+    private var genislikler: FloatArray = FloatArray(0)
     private val konumBoya = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = context.getColor(R.color.hata) }
     private val konumKenarBoya = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = context.getColor(R.color.yesil_ustu)
@@ -88,8 +97,10 @@ class TurkiyeHaritasiView @JvmOverloads constructor(
         }
         sinir.setEmpty()
         val r = RectF()
+        genislikler = FloatArray(yollar.size)
         yollar.forEachIndexed { i, yol ->
             yol.computeBounds(r, true)
+            genislikler[i] = r.width()
             if (i == 0) sinir.set(r) else sinir.union(r)
         }
         temeliHesapla()
@@ -150,14 +161,19 @@ class TurkiyeHaritasiView @JvmOverloads constructor(
 
         // Yazılar ekran koordinatında çizilir (yakınlaşınca büyümesin)
         val nokta = FloatArray(2)
-        iller.forEach { il ->
+        // Yazı boyu yakınlaştıkça 7sp'den 11sp'ye büyür; ilk açılışta da her il adı görünür
+        adBoya.textSize = renk.sp(7f + 4f * ((olcek - 1f) / 1.5f).coerceIn(0f, 1f))
+        adKenarBoya.textSize = adBoya.textSize
+        iller.forEachIndexed { i, il ->
             val (ex, ey) = il.etiketNoktasi
             nokta[0] = ex; nokta[1] = ey
             toplam.mapPoints(nokta)
             val sayi = sayilar[il.ad] ?: 0
-            if (olcek >= 2.2f) {
-                canvas.drawText(il.ad, nokta[0], nokta[1] - if (sayi > 0) renk.dp(12f) else 0f, adBoya)
-            }
+            val ekranGenisligi = genislikler.getOrElse(i) { 0f } * temelOlcek
+            val ad = etiketSec(il.ad, ekranGenisligi)
+            val yaziY = nokta[1] + if (sayi > 0) -renk.dp(12f) else adBoya.textSize / 3
+            canvas.drawText(ad, nokta[0], yaziY, adKenarBoya)
+            canvas.drawText(ad, nokta[0], yaziY, adBoya)
             if (sayi > 0) {
                 val yazi = sayi.toString()
                 val yaricap = maxOf(renk.dp(9f), rozetYaziBoya.measureText(yazi) / 2 + renk.dp(4f))
@@ -171,6 +187,12 @@ class TurkiyeHaritasiView @JvmOverloads constructor(
             canvas.drawCircle(nokta[0], nokta[1], renk.dp(6f), konumBoya)
             canvas.drawCircle(nokta[0], nokta[1], renk.dp(6f), konumKenarBoya)
         }
+    }
+
+    /** İlin ekrandaki genişliğine sığmayan uzun adlar kısaltılır (Kahramanmaraş → K.Maraş). */
+    private fun etiketSec(ad: String, genislik: Float): String {
+        if (adBoya.measureText(ad) <= genislik) return ad
+        return KISA_ADLAR[ad] ?: if (ad.length > 6) ad.take(4) + "." else ad
     }
 
     private fun karistir(a: Int, b: Int, oran: Float): Int {
@@ -257,5 +279,12 @@ class TurkiyeHaritasiView @JvmOverloads constructor(
 
     companion object {
         private const val EN_FAZLA_OLCEK = 6f
+
+        private val KISA_ADLAR = mapOf(
+            "Kahramanmaraş" to "K.Maraş", "Afyonkarahisar" to "Afyon", "Şanlıurfa" to "Ş.Urfa",
+            "Gümüşhane" to "G.hane", "Kırıkkale" to "K.kale", "Kırklareli" to "K.eli",
+            "Eskişehir" to "Eskiş.", "Diyarbakır" to "D.bakır", "Çanakkale" to "Ç.kale",
+            "Zonguldak" to "Zong.", "Kastamonu" to "Kast."
+        )
     }
 }
