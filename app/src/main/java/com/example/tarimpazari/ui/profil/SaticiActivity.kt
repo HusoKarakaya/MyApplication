@@ -155,7 +155,7 @@ class SaticiActivity : TemelActivity() {
                     is Moderasyon.Sonuc.Uygunsuz -> denetim.sebep
                     is Moderasyon.Sonuc.Hata ->
                         if (Moderasyon.HATADA_YAYINLA) null
-                        else "Yorumunuz şu an kontrol edilemedi. Lütfen tekrar deneyin."
+                        else "Yorumunuz kontrol edilemedi.\n\nSebep: ${denetim.mesaj}"
                 }
                 if (engel != null) {
                     yukleniyor.kapat()

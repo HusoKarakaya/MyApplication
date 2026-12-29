@@ -1,6 +1,7 @@
 package com.example.tarimpazari.ui.satici
 
 import com.example.tarimpazari.R
+import com.example.tarimpazari.ortak.HataYardimcisi
 import com.example.tarimpazari.ortak.FotoIsleyici
 import com.example.tarimpazari.ortak.SehirSecici
 import com.example.tarimpazari.ortak.TemelActivity
@@ -196,7 +197,7 @@ class UrunEkleActivity : TemelActivity() {
                         btnKaydet.isEnabled = true
                         MaterialAlertDialogBuilder(this@UrunEkleActivity)
                             .setTitle("İlan kontrol edilemedi")
-                            .setMessage("İlanınız şu an kontrol edilemediği için yayınlanmadı. İnternet bağlantınızı kontrol edip tekrar deneyin.\n\n(${denetim.mesaj})")
+                            .setMessage("İlanınız yapay zeka kontrolünden geçemediği için yayınlanmadı.\n\nSebep: ${denetim.mesaj}")
                             .setPositiveButton("Tamam", null)
                             .show()
                         return@launch
@@ -217,7 +218,7 @@ class UrunEkleActivity : TemelActivity() {
                 btnKaydet.isEnabled = true
                 MaterialAlertDialogBuilder(this@UrunEkleActivity)
                     .setTitle("İlan kaydedilemedi")
-                    .setMessage(e.localizedMessage ?: "Bilinmeyen bir hata oluştu. Lütfen tekrar deneyin.")
+                    .setMessage(HataYardimcisi.aciklama(e, "İlanı kaydetme"))
                     .setPositiveButton("Tamam", null)
                     .show()
             }

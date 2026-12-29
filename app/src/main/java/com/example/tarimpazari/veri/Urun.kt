@@ -1,6 +1,7 @@
 package com.example.tarimpazari.veri
 
 import com.example.tarimpazari.ortak.FotoGosterici
+import com.google.firebase.Timestamp
 import com.google.firebase.firestore.DocumentSnapshot
 
 data class Urun(
@@ -50,23 +51,46 @@ data class Urun(
         private const val BIR_GUN_MS = 24L * 60 * 60 * 1000
         const val ILAN_SURESI_MS = ILAN_SURESI_GUN * BIR_GUN_MS
 
-        /** Firestore'daki "ilanlar" belgesini Urun nesnesine çevirir (tek yerde). */
+        /**
+         * Firestore'daki "ilanlar" belgesini Urun nesnesine çevirir (tek yerde).
+         * Eski sürümlerde ya da konsoldan elle eklenen belgelerde alan türleri farklı olabilir
+         * (fiyat sayı, tarih Timestamp gibi); tek bir bozuk belge bütün listeyi düşürmesin diye
+         * değerler türüne bakılmadan okunur.
+         */
         fun belgedenOlustur(belge: DocumentSnapshot): Urun = Urun(
             ilanId = belge.id,
-            kullaniciId = belge.getString("kullaniciId") ?: "",
-            urunAdi = belge.getString("urunAdi") ?: "",
-            urunCinsi = belge.getString("urunCinsi") ?: "",
-            kategori = belge.getString("kategori") ?: "",
-            miktar = belge.getString("miktar") ?: "",
-            birim = belge.getString("birim") ?: "",
-            sehir = belge.getString("sehir") ?: "",
-            fiyat = belge.getString("fiyat") ?: "",
-            aciklama = belge.getString("aciklama") ?: "",
-            ilanTarihi = belge.getLong("ilanTarihi") ?: 0L,
-            fotoBase64 = belge.getString("fotoBase64") ?: "",
-            fotoOnizleme = belge.getString("fotoOnizleme") ?: "",
-            fotoSayisi = (belge.getLong("fotoSayisi") ?: 0L).toInt(),
-            yenilenmeTarihi = belge.getLong("yenilenmeTarihi") ?: 0L
+            kullaniciId = metin(belge, "kullaniciId"),
+            urunAdi = metin(belge, "urunAdi"),
+            urunCinsi = metin(belge, "urunCinsi"),
+            kategori = metin(belge, "kategori"),
+            miktar = metin(belge, "miktar"),
+            birim = metin(belge, "birim"),
+            sehir = metin(belge, "sehir"),
+            fiyat = metin(belge, "fiyat"),
+            aciklama = metin(belge, "aciklama"),
+            ilanTarihi = sayi(belge, "ilanTarihi"),
+            fotoBase64 = metin(belge, "fotoBase64"),
+            fotoOnizleme = metin(belge, "fotoOnizleme"),
+            fotoSayisi = sayi(belge, "fotoSayisi").toInt(),
+            yenilenmeTarihi = sayi(belge, "yenilenmeTarihi")
         )
+
+        private fun metin(belge: DocumentSnapshot, alan: String): String =
+            when (val deger = belge.get(alan)) {
+                null -> ""
+                is String -> deger
+                is Long, is Int -> deger.toString()
+                is Double -> if (deger % 1.0 == 0.0) deger.toLong().toString() else deger.toString()
+                else -> deger.toString()
+            }
+
+        private fun sayi(belge: DocumentSnapshot, alan: String): Long =
+            when (val deger = belge.get(alan)) {
+                is Number -> deger.toLong()
+                is String -> deger.trim().toLongOrNull() ?: 0L
+                is Timestamp -> deger.toDate().time
+                is java.util.Date -> deger.time
+                else -> 0L
+            }
     }
 }

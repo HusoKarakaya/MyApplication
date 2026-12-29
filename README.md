@@ -115,11 +115,15 @@ yalnızca ~60 KB'lık önizleme indirilir.
 2. **Yapay zeka (Firebase AI Logic):** Konsolda *AI Logic* bölümünü açıp *Gemini Developer API*'yi
    seçin. Bu seçenek kart istemez ve ücretsiz kotası vardır. Kullanılan model
    `Moderasyon.MODEL_ADI` sabitinde yazılıdır.
-3. **App Check:** AI Logic kurulumu App Check'i zorunlu kılar.
-   - Geliştirirken uygulamayı bir kez çalıştırın, Logcat'te
-     `DebugAppCheckProvider: Enter this debug secret ...` satırındaki kodu kopyalayın ve
-     *App Check > Uygulamalar > Debug token'larını yönet* kısmına ekleyin. Bu kodu paylaşmayın.
-   - Yayın sürümü için *App Check > Uygulamalar* altında uygulamayı **Play Integrity** ile kaydedin.
+3. **App Check (isteğe bağlı ama önerilir):** App Check, isteklerin gerçekten bu uygulamadan
+   geldiğini doğrular. *App Check > APIs* altında Firebase AI Logic ya da Firestore için
+   **Zorunlu kıl (Enforce)** seçiliyse, kayıtlı olmayan her telefon reddedilir.
+   - Android Studio'dan kurulan sürümde her telefonun kendi debug kodu vardır. Uygulamada
+     *Profilim > Bağlantı testi > App Check debug kodunu kopyala* ile kopyalayıp
+     *App Check > Uygulamalar > üç nokta > Debug token'larını yönet* kısmına ekleyin
+     (ya da Logcat'te `DebugAppCheckProvider` satırına bakın). Bu kodu paylaşmayın.
+   - Yayın sürümü için uygulamayı **Play Integrity** ile kaydedin.
+   - Geliştirme bitene kadar zorunlu kılmayı kapalı (Unenforced) bırakmak da mümkündür.
 4. **API anahtarı:** `google-services.json` herkese açık depoda olduğu için Google Cloud konsolu >
    *API'ler ve Hizmetler > Kimlik bilgileri* altındaki Android anahtarına "Android uygulamaları"
    kısıtlaması (paket adı `com.example.tarimpazari` + SHA-1) eklenmesi önerilir.
@@ -138,6 +142,13 @@ yalnızca ~60 KB'lık önizleme indirilir.
   Fiyatları" servisi. Anahtar gerekmez. Türkiye geneli için ücretsiz ve güvenilir bir servis
   bulunmadığından İzmir Hali referans alınır.
 - **Yapay zeka:** Firebase AI Logic, Gemini Developer API (ücretsiz katman).
+
+## Sorun giderme
+
+Uygulamada *Profilim > Bağlantı testi* Firestore'a erişimi, güvenlik kurallarının güncel olup
+olmadığını, App Check'i ve yapay zekayı sırayla dener ve her adımın sebebini Türkçe yazar.
+Hata mesajları da artık gerçek sebebi gösterir (izin, kota, App Check, kapalı servis); ayrıntı
+Logcat'te `TarimPazari` etiketiyle yazılır. Aynı ekran yönetici yapmak için gereken UID'yi kopyalar.
 
 ## Kural testleri
 

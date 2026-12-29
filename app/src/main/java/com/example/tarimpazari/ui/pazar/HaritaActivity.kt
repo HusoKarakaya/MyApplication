@@ -1,7 +1,7 @@
 package com.example.tarimpazari.ui.pazar
 
 import com.example.tarimpazari.R
-import com.example.tarimpazari.veri.Urun
+import com.example.tarimpazari.ortak.HataYardimcisi
 import com.example.tarimpazari.ortak.KonumYardimcisi
 import com.example.tarimpazari.ortak.SehirKoordinatlari
 import com.example.tarimpazari.ortak.TemelActivity
@@ -15,9 +15,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.lifecycle.lifecycleScope
-import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.tasks.await
 import org.osmdroid.config.Configuration
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory
 import org.osmdroid.util.GeoPoint
@@ -52,7 +50,8 @@ class HaritaActivity : TemelActivity() {
         // osmdroid ayarları: OpenStreetMap kuralları gereği uygulama kendini tanıtmalı;
         // harita parçaları uygulamanın kendi önbellek klasöründe tutulur (depolama izni gerekmez).
         val ayar = Configuration.getInstance()
-        ayar.userAgentValue = packageName
+        // OpenStreetMap genel adlı istemcileri engelleyebildiği için uygulamayı adıyla tanıtıyoruz.
+        ayar.userAgentValue = "TarimPazari-Android/1.3 ($packageName)"
         ayar.osmdroidBasePath = File(cacheDir, "osmdroid")
         ayar.osmdroidTileCache = File(ayar.osmdroidBasePath, "tiles")
 
@@ -82,8 +81,7 @@ class HaritaActivity : TemelActivity() {
         lifecycleScope.launch {
             try {
                 // Süresi dolan ilanlar haritada da sayılmaz
-                val belgeler = FirebaseFirestore.getInstance().collection(IlanDeposu.ILANLAR).get().await()
-                    .documents.map { Urun.belgedenOlustur(it) }.filter { it.aktifMi() }
+                val belgeler = IlanDeposu.tumIlanlar().filter { it.aktifMi() }
                 sehirIlanSayilari.clear()
                 belgeler.map { it.sehir }.filter { it.isNotBlank() }.forEach { sehir ->
                     sehirIlanSayilari[sehir] = (sehirIlanSayilari[sehir] ?: 0) + 1
@@ -95,7 +93,7 @@ class HaritaActivity : TemelActivity() {
                     null
                 )
             } catch (e: Exception) {
-                kartiGoster("İlanlar yüklenemedi", "İnternet bağlantınızı kontrol edip tekrar açın.", null)
+                kartiGoster("İlanlar yüklenemedi", HataYardimcisi.aciklama(e, "İlanları yükleme"), null)
             }
         }
     }

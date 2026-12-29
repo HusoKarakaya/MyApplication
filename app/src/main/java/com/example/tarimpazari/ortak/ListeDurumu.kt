@@ -20,9 +20,13 @@ class ListeDurumu(private val kok: View) {
         kok.visibility = View.VISIBLE
     }
 
-    fun hata(baslik: String, tekrarDene: () -> Unit) {
+    fun hata(
+        baslik: String,
+        aciklama: String = "Tekrar dene. Sorun sürerse Profilim > Bağlantı testi sebebini gösterir.",
+        tekrarDene: () -> Unit
+    ) {
         txtBaslik.text = baslik
-        txtAciklama.text = "İnternet bağlantınızı kontrol edip tekrar deneyin."
+        txtAciklama.text = aciklama
         txtAciklama.visibility = View.VISIBLE
         btnTekrar.visibility = View.VISIBLE
         btnTekrar.setOnClickListener { tekrarDene() }

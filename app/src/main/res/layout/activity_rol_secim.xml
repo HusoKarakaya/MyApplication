@@ -177,16 +177,6 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnMenuIlanVer"
-                android:layout_width="match_parent"
-                android:layout_height="60dp"
-                android:layout_marginTop="14dp"
-                android:text="Yeni İlan Ver"
-                android:textSize="17sp"
-                app:icon="@drawable/ic_ekle"
-                app:iconGravity="textStart" />
-
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/kartYeniIlanlar"
                 android:layout_width="match_parent"

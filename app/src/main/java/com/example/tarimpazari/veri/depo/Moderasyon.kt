@@ -1,5 +1,6 @@
 package com.example.tarimpazari.veri.depo
 
+import com.example.tarimpazari.ortak.HataYardimcisi
 import com.example.tarimpazari.veri.IlanMetni
 import android.graphics.Bitmap
 import com.google.firebase.Firebase
@@ -109,7 +110,7 @@ object Moderasyon {
             when (e::class.simpleName) {
                 "PromptBlockedException", "ResponseStoppedException" ->
                     Sonuc.Uygunsuz("İlanınızdaki fotoğraf veya yazılar uygunsuz içerik barındırıyor.")
-                else -> Sonuc.Hata(e.localizedMessage ?: "Yapay zeka kontrolü yapılamadı")
+                else -> Sonuc.Hata(HataYardimcisi.yapayZekaHatasi(e))
             }
         }
     }
@@ -147,7 +148,7 @@ object Moderasyon {
             when (e::class.simpleName) {
                 "PromptBlockedException", "ResponseStoppedException" ->
                     Sonuc.Uygunsuz("Yorumunuz uygunsuz ifadeler içeriyor.")
-                else -> Sonuc.Hata(e.localizedMessage ?: "Yapay zeka kontrolü yapılamadı")
+                else -> Sonuc.Hata(HataYardimcisi.yapayZekaHatasi(e))
             }
         }
     }
@@ -189,7 +190,7 @@ object Moderasyon {
             when (e::class.simpleName) {
                 "PromptBlockedException", "ResponseStoppedException" ->
                     Sonuc.Uygunsuz("Bu fotoğraf profil fotoğrafı olarak kullanılamaz.")
-                else -> Sonuc.Hata(e.localizedMessage ?: "Yapay zeka kontrolü yapılamadı")
+                else -> Sonuc.Hata(HataYardimcisi.yapayZekaHatasi(e))
             }
         }
     }
@@ -211,4 +212,14 @@ object Moderasyon {
             Sonuc.Hata("Yapay zeka yanıtı okunamadı")
         }
     }
+
+    /**
+     * Bağlantı testi: zararsız kısa bir yorumu gerçek ayarlarla (aynı model, aynı şema)
+     * denetletir. Sorun yoksa null, varsa kullanıcıya gösterilecek sebebi döndürür.
+     */
+    suspend fun baglantiTesti(): String? =
+        when (val sonuc = yorumKontrolEt("Domatesler çok tazeydi, teşekkürler.")) {
+            is Sonuc.Hata -> sonuc.mesaj
+            else -> null
+        }
 }

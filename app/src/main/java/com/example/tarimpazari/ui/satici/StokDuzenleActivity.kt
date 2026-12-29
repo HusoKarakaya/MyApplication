@@ -140,7 +140,7 @@ class StokDuzenleActivity : TemelActivity() {
                         is Moderasyon.Sonuc.Uygunsuz -> denetim.sebep
                         is Moderasyon.Sonuc.Hata ->
                             if (Moderasyon.HATADA_YAYINLA) null
-                            else "Açıklama şu an kontrol edilemedi. Lütfen tekrar deneyin.\n\n(${denetim.mesaj})"
+                            else "Açıklama kontrol edilemedi.\n\nSebep: ${denetim.mesaj}"
                     }
                     if (engelMesaji != null) {
                         btnStokKaydet.isEnabled = true

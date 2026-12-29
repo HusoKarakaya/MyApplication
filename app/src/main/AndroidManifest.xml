@@ -32,6 +32,7 @@
         <activity android:name=".ui.giris.GirisActivity" />
         <activity android:name=".ui.pazar.FavorilerimActivity" />
         <activity android:name=".ui.profil.SaticiActivity" />
+        <activity android:name=".ui.profil.BaglantiTestiActivity" />
         <activity android:name=".ui.mesaj.MesajlarimActivity" />
         <activity android:name=".ui.yonetici.YoneticiActivity" />
         <activity android:name=".ui.yonetici.YoneticiIstatistikActivity" />

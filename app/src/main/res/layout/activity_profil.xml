@@ -157,6 +157,17 @@
                 app:iconGravity="textStart" />
 
             <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnProfilBaglantiTesti"
+                style="@style/TonluButon"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="16dp"
+                android:layout_marginTop="8dp"
+                android:text="Bağlantı testi"
+                app:icon="@drawable/ic_kalkan"
+                app:iconGravity="textStart" />
+
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnProfilCikis"
                 style="@style/MetinButon"
                 android:layout_width="match_parent"

@@ -124,7 +124,9 @@ class UrunDetayActivity : TemelActivity() {
             FotoGosterici.profilGoster(findViewById(R.id.imgDetaySatici), d.saticiFoto)
         }
         val txtSatici = findViewById<TextView>(R.id.txtDetaySatici)
-        txtSatici.text = d.saticiYazisi + (d.puanYazisi?.let { "\nPuan: $it" } ?: "")
+        txtSatici.text = d.saticiYazisi + (d.puanYazisi?.let { "\nPuan: $it" } ?: "") +
+            // Kendi ilanında iletişim düğmeleri gizlenir; neden görünmediği anlaşılsın
+            (if (d.benimIlanim) "\n\nBu senin ilanın. Ara, WhatsApp ve Mesaj düğmeleri başka kullanıcıların ilanlarında görünür." else "")
         findViewById<TextView>(R.id.txtDetayRozet).visibility =
             if (d.guvenilirSatici) View.VISIBLE else View.GONE
         val btnProfil = findViewById<Button>(R.id.btnSaticiProfili)

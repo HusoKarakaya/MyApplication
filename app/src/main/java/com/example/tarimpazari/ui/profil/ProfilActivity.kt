@@ -12,6 +12,7 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.lifecycle.lifecycleScope
 import com.example.tarimpazari.R
+import com.example.tarimpazari.ortak.HataYardimcisi
 import com.example.tarimpazari.ortak.FotoGosterici
 import com.example.tarimpazari.ortak.FotoIsleyici
 import com.example.tarimpazari.ortak.TemelActivity
@@ -70,6 +71,10 @@ class ProfilActivity : TemelActivity() {
             startActivity(Intent(this, ProfilDuzenleActivity::class.java))
         }
 
+        findViewById<Button>(R.id.btnProfilBaglantiTesti).setOnClickListener {
+            startActivity(Intent(this, BaglantiTestiActivity::class.java))
+        }
+
         findViewById<Button>(R.id.btnProfilCikis).setOnClickListener {
             auth.signOut()
 
@@ -121,11 +126,11 @@ class ProfilActivity : TemelActivity() {
                     }
                     is Moderasyon.Sonuc.Hata -> {
                         yukleniyor.kapat()
-                        Toast.makeText(
-                            this@ProfilActivity,
-                            "Fotoğraf şu an kontrol edilemedi, tekrar dene",
-                            Toast.LENGTH_LONG
-                        ).show()
+                        MaterialAlertDialogBuilder(this@ProfilActivity)
+                            .setTitle("Fotoğraf kontrol edilemedi")
+                            .setMessage(denetim.mesaj)
+                            .setPositiveButton("Tamam", null)
+                            .show()
                         return@launch
                     }
                     Moderasyon.Sonuc.Uygun -> Unit
@@ -135,7 +140,11 @@ class ProfilActivity : TemelActivity() {
                 fotografiGoster(FotoGosterici.base64Coz(hazir.base64))
                 Toast.makeText(this@ProfilActivity, "Profil fotoğrafın güncellendi", Toast.LENGTH_SHORT).show()
             } catch (e: Exception) {
-                Toast.makeText(this@ProfilActivity, "Fotoğraf kaydedilemedi", Toast.LENGTH_SHORT).show()
+                MaterialAlertDialogBuilder(this@ProfilActivity)
+                    .setTitle("Fotoğraf kaydedilemedi")
+                    .setMessage(HataYardimcisi.aciklama(e, "Fotoğrafı kaydetme"))
+                    .setPositiveButton("Tamam", null)
+                    .show()
             } finally {
                 yukleniyor.kapat()
             }
